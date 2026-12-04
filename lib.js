@@ -5612,7 +5612,7 @@ button:disabled{opacity:.45}
 <div class="sec">
 <div class="row">
 <div class="half"><span class="hint">السرعة</span>
-<select id="spd"><option value="f">سريعة</option><option value="n" selected>عادية (مُوصى بها)</option><option value="s">بطيئة وآمنة</option></select></div>
+<select id="spd"><option value="x">🚀 سريعة جداً (3 مع بعض)</option><option value="f">سريعة</option><option value="n" selected>عادية (مُوصى بها)</option><option value="s">بطيئة وآمنة</option></select></div>
 <div class="half"><span class="hint">عدد المباريات للتجربة (0 = الكل)</span><input type="number" id="lim" value="0" min="0"></div>
 </div>
 <label class="c"><input type="checkbox" id="o-force"> تجاهل المحفوظ وإعادة التحميل</label>
@@ -6295,26 +6295,26 @@ if (hasLU(lu)) { det.lineups = lu; LUF = 0; log(`👥 جبت التشكيلات 
 async function stepDetails() {
 const lim = parseInt(G('lim').value, 10) || 0;
 let list = D.matches.filter(m => m.url);
-if (!checked('o-force')) list = list.filter(m => !m.hasDetail);
+if (!checked('o-force')) list = list.filter(m => !m.hasDetail && (m.status === 'played' || (m.score && m.score.ft)));
 if (lim) list = list.slice(0, lim);
-if (!list.length) { log('لا توجد مباريات (بروابط) لجلب تفاصيلها'); return; }
-let fails = 0, cool = 0;
-for (let i = 0; i < list.length; i++) {
-const m = list[i];
-if (m.hasDetail && !checked('o-force')) continue;
-status(`تفاصيل المباريات ${i + 1} / ${list.length} — ${m.home.name} ${m.score.text || ''} ${m.away.name}`, 20 + (i / list.length) * 60);
+if (!list.length) { log('لا توجد مباريات جديدة انلعبت لجلب تفاصيلها'); return; }
+let fails = 0, cool = 0, next = 0, doneN = 0;
+const par = () => (G('spd').value === 'x' && (stat.slow || 1) < 1.5) ? 3 : 1;
+if (par() > 1) log(`🚀 سرعة عالية: بجيب ${par()} مباريات مع بعض (${list.length} مباراة انلعبت وناقصها تفاصيل)`);
+const one = async m => {
 try {
 const doc = await getDoc(m.url);
 const det = parseMatchPage(doc);
 await luFallback(m, det);
 mergeMatch(m, det);
 if (!diag.match) diag.match = { url: m.url, hits: det.hits, home: det.home && det.home.name, away: det.away && det.away.name, score: det.score.text, stadium: det.stadium && det.stadium.name, goals: det.goals.length, sampleGoal: det.goals[0] || null, lineups: !!det.lineups };
-fails = 0;
+fails = 0; m.err = '';
 log(`✓ ${m.home.name} ${(m.score.ft || ['-', '-']).join(':')} ${m.away.name} | ${m.stadium ? m.stadium.name : 'ملعب؟'} | أهداف ${m.goals.length}`);
 } catch (e) {
 if (e.message === 'STOP') throw e;
 m.err = e.message; fails = e.block ? fails + 1 : 0;
 log(`✗ ${m.url} — ${e.message}`, 'e');
+if (e.block) stat.slow = Math.max(2, stat.slow || 1);
 if (fails >= 2 && e.block) {
 cool++;
 if (cool > 6) {
@@ -6326,11 +6326,21 @@ await gate(); cool = 0;
 for (let t = 120; t > 0; t -= 5) { status(`الموقع يحظر مؤقتاً — استراحة ${t} ثانية ثم أكمل تلقائياً (مرة ${cool}/6)`); await sleep(5000); await gate(); }
 }
 fails = 0; stat.slow = Math.min(4, (stat.slow || 1) * 1.5);
-i = Math.max(-1, i - 2);
 }
 }
+};
+const worker = async wid => {
+while (next < list.length) {
+if (wid >= par()) { await sleep(400); if (wid >= par()) return; }
+const i = next++; const m = list[i];
+if (m.hasDetail && !checked('o-force')) continue;
+status(`تفاصيل المباريات ${doneN + 1} / ${list.length} — ${m.home.name} ${m.score.text || ''} ${m.away.name}`, 20 + (doneN / list.length) * 60);
+await one(m); doneN++;
 await pause();
 }
+};
+const W = par();
+await Promise.all(Array.from({ length: W }, (_, k) => (async () => { if (k) await sleep(k * 350); return worker(k); })()));
 const miss = list.filter(m => !m.hasDetail && m.err);
 if (miss.length && !ctl.stop) {
 log(`↻ إعادة محاولة ${miss.length} مباراة فشلت`, 'w'); stat.slow = Math.max(stat.slow || 1, 2);
@@ -8760,7 +8770,8 @@ G('pz').textContent = ctl.paused ? '▶ متابعة' : '⏸ إيقاف مؤقت
 status(ctl.paused ? 'متوقف مؤقتاً' : 'يكمل…');
 };
 G('sp').onclick = () => { ctl.stop = true; ctl.paused = false; };
-G('spd').onchange = () => { opt.delay = { f: [300, 700], n: [700, 1500], s: [1500, 3200] }[G('spd').value]; };
+G('spd').onchange = () => { opt.delay = { x: [250, 600], f: [300, 700], n: [700, 1500], s: [1500, 3200] }[G('spd').value]; try { localStorage.setItem('tmw-spd', G('spd').value); } catch (e) {} };
+try { const sv = localStorage.getItem('tmw-spd'); if (sv && G('spd').querySelector('option[value="' + sv + '"]')) { G('spd').value = sv; G('spd').onchange(); } } catch (e) {}
 async function reuseSaved() {
 if (!D || !D.meta || checked('o-force')) return;
 const key = [D.meta.slug || '', D.meta.id || 'x', D.meta.season || ''].join('|');
