@@ -915,7 +915,7 @@ function TM_CUSTOM() {
   return (Array.isArray(L) ? L : []).filter(x => x && x.code && x.n).map(x => ({ g: x.g || '⭐ بطولات أضفتها', n: x.n, code: x.code, kind: x.kind || 'pokalwettbewerb', slug: x.slug || '', q: [x.n], x: '', y: !!x.y, custom: 1 }));
 }
 function TM_ALIAS() { return { EPL: 'CL', UEFA: 'EL' }; }
-const DAY=864e5;
+const DAY=864e5;const Q30V=3;// نسخة طريقة تجهيز الأسئلة — إذا تغيّرت، بنطلب تحديث الأسئلة
 // ---------- أدوات ----------
 function H(t,a,...k){const e=document.createElement(t);if(a)for(const x in a){const v=a[x];if(v==null||v===false)continue;if(x==='text')e.textContent=v;else if(x==='html')e.innerHTML=v;else if(x.startsWith('on'))e[x]=v;else if(x==='class')e.className=v;else if(x==='style')e.style.cssText=v;else e.setAttribute(x,v===true?'':v)}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e}
 function hash(s){let h=2166136261>>>0;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
@@ -1358,7 +1358,7 @@ async function build(prog){const B=Bank();imgReset();const st={tours:0,finals:0,
   prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}
   prog('⏳ بحفظ الأسئلة…');await clearBank();const decks=[];let total=0;
   for(const o of B.D.values()){delete o.seen;const nb=o.qs.filter(q=>q.k==='b').length,nl=o.qs.filter(q=>q.k==='l').length,ns=o.qs.filter(q=>q.k==='s').length,nr=o.qs.filter(q=>q.k==='r').length;if(!o.qs.length)continue;total+=nb+nl+nr;await kv('bank',o.id,o.qs);decks.push({id:o.id,name:o.name,grp:o.grp,sub:o.sub||undefined,nb,nl,ns,nr,ids:o.qs.filter(q=>q.k!=='s'&&q.k!=='r').map(q=>q.i)})}
-  const meta={at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);return meta}
+  const meta={v:Q30V,at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);return meta}
 async function signature(){let s='';try{if(typeof FINSRC!=='undefined'){await FINSRC.refresh();s+=FINSRC.comps().map(c=>c.code+c.n).join(',')}}catch(e){}const d=await openDB('tm-viewer');if(d){if(d.objectStoreNames.contains('tours'))s+='|t'+await new Promise(res=>{const q=d.transaction('tours').objectStore('tours').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)});d.close()}let c=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('tmCareerQuiz14:')===0)c+=(localStorage.getItem(k)||'').length}s+='|c'+Math.round(c/1000);const a=await openDB('tmAwardsCollect');if(a){if(a.objectStoreNames.contains('c'))s+='|a'+await new Promise(res=>{const q=a.transaction('c').objectStore('c').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)});a.close()}return s}
 // ---------- التكرار المتباعد والنقاط ----------
 const IV=[0,1,3,7,16,35];
@@ -1514,6 +1514,7 @@ function home(){EXITH=null;try{metaView()}catch(e){}try{syncSaved()}catch(e){}if
   const allIds=META?META.decks.flatMap(d=>d.ids):[];const due=dueOf(allIds),mas=mastery(allIds),stk=streak(),todayN=ST.days[today()]||0;
   w.append(H('div',{class:'hero'},H('div',{class:'stat'},H('b',null,'⭐ '+lv),H('span',null,'المستوى · '+(ST.xp||0)+' نقطة'),H('div',{class:'xpbar'},H('i',{style:'width:'+pct+'%'}))),H('div',{class:'stat'},H('b',null,'🔥 '+stk),H('span',null,'أيام ورا بعض')),H('div',{class:'stat'},H('b',null,'📅 '+due),H('span',null,'مراجعة مستحقة')),H('div',{class:'stat'},H('b',null,'🎯 '+mas+'%'),H('span',null,'الإتقان · اليوم '+todayN))));
   {const th=topHere();if(th)w.append(th)}
+  if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea;border-color:#e8a29a'},H('h3',{style:'color:#8a1c12'},'⚠️ الأسئلة اللي عندك قديمة'),H('div',{class:'mut',style:'line-height:1.8;color:#5b1a12'},'فيها أغلاط انصلحت (زي «Ray Wilkins بيلعب هالموسم») وناقصها الأنماط الجديدة. لازم تجهّزها من جديد مرة وحدة.'),H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'red',onclick:()=>rebuild()},'🔄 حدّث الأسئلة هلّق',H('small',null,'بياخد دقيقة أو دقيقتين')))));
   if(META){w.append(pathCard());w.append(patCard())}
   if(!META){w.append(H('div',{class:'card'},H('h3',null,'🧠 أهلا بتحدي 30'),H('div',{class:'mut',style:'line-height:1.9'},'هون بتتدرّب على أسئلة زي البرنامج بالزبط، والأسئلة بتنعمل من كل اللي جمعته: البطولات (أدوار، مجموعات، تشكيلات)، النهائيات، المسيرات، الجوائز.'),H('div',{class:'big',style:'margin-top:10px'},H('button',{class:'go',onclick:()=>rebuild()},'🔄 جهّز الأسئلة أول مرة',H('small',null,'بياخد دقيقة تقريبًا')))));return}
   if(API&&API.liveAll)w.append(H('button',{class:'live',onclick:()=>liveConfirm()},'🔄 حدّث كل الشغّال',H('small',null,'بيجيب الجديد من البطولات اللي موسمها شغّال، وآخر نهائي لكل بطولة محفوظة، وبعدين بيجهّز الأسئلة لحاله')));
