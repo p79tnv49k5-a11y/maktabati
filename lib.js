@@ -95,6 +95,25 @@ async function carInfo(m,html){const CO=m.kind==='coach',LK=CO?'trainer':'spiele
       [...need].forEach(id=>{const p=P[id];const cs=p&&Array.isArray(p.clubs)?p.clubs.filter(x=>x&&x.n):null;if(!cs||!cs.length)return;const E=cs.map(x=>({n:x.n,c:x.country||'',lg:x.logo||(x.id?'https://tmssl.akamaized.net/images/wappen/small/'+x.id+'.png':''),fl:x.flagImg||''}));
         I[id]={E,A:E.map(x=>({n:(typeof AR==='function'&&AR(x.n))||x.n,c:x.c?(typeof NX==='function'?NX(x.c):x.c):'',lg:x.lg,fl:typeof NX==='function'?'':x.fl}))};need.delete(id)})}}
   return Object.keys(I).length?I:null}
+/* 📐 عرض مضغوط: كل شاشات المكتبة — الفلاتر بتنطوى بزر، والأزرار أصغر، عشان تشوف المحتوى كله (خصوصًا بالعرض) */
+function compactFr(d){try{if(d.__tmCompact)return;d.__tmCompact=1;const st=d.createElement('style');st.textContent=`
+.snnav{padding:5px 6px!important;gap:4px!important;margin-bottom:6px!important}
+.snnav select,.snnav input{font-size:15px!important;padding:6px 9px!important}
+.snnav button{font-size:14px!important;padding:6px 11px!important}
+.snck{font-size:13.5px!important;padding:4px 8px!important}
+.snnav.tmcol>.snrow:not(:first-child){display:none!important}
+.tmfold{flex:none!important;font-size:14px!important;padding:6px 10px!important;border-radius:10px;border:1px solid #0e6b45;background:#e9f5ee;color:#0e6b45;font-weight:800}
+@media (orientation:landscape) and (max-height:600px){
+ .snnav{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important}
+ .snnav>.snrow{flex:1 1 260px!important;flex-wrap:nowrap!important}
+ .snnav>.snrow:last-child{flex-wrap:wrap!important}
+ .snfix{padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px))!important;gap:6px!important}
+ .snfix button{font-size:14px!important;padding:5px 12px!important;min-height:0!important}
+ h1,h2{font-size:18px!important;margin:4px 0!important}
+}
+@media (max-width:700px) and (orientation:portrait){.snfix button{padding:7px 10px!important;font-size:14px!important}}
+`;(d.head||d.body).append(st);
+  const tryNav=k=>{const nav=d.querySelector('.snnav');if(!nav){if(k<20)setTimeout(()=>tryNav(k+1),250);return}if(nav.querySelector('.tmfold'))return;const rows=nav.querySelectorAll(':scope>.snrow');if(rows.length<2)return;const b=d.createElement('button');b.type='button';b.className='tmfold';const set=c=>{nav.classList.toggle('tmcol',c);b.textContent=c?'⚙️ الفلاتر ▾':'⚙️ إخفاء ▴';try{localStorage.setItem('tmFold1',c?'1':'0')}catch(e){}};let c0;try{c0=localStorage.getItem('tmFold1')}catch(e){}set(c0==null?(d.defaultView||window).innerHeight<620:c0==='1');b.onclick=()=>set(!nav.classList.contains('tmcol'));rows[0].prepend(b)};tryNav(0)}catch(e){}}
 function navFor(tool){return tool==='car'?NAV_CAR:tool==='fin'?NAV_FIN:tool==='aw'?NAV_AW:NAV_PLY}
 function NAV_CAR(document){(function(){try{
 var D=document;function $(s,r){return (r||D).querySelector(s)}function $$(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))}
@@ -509,6 +528,7 @@ const CSS=`:host{all:initial}*{box-sizing:border-box}
 button,.b{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer;white-space:nowrap}
 .top .hr button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 button.p{background:var(--ac);border-color:var(--ac);color:#fff}button:disabled{opacity:.45}
+@media (orientation:landscape) and (max-height:600px){.top{padding:calc(4px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px));gap:4px;flex-direction:row;flex-wrap:wrap;align-items:center}.top>.hr{flex:1 1 auto}.ttl{font-size:16px}.top .hr button{padding:4px 10px;font-size:13px}}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.12);border-radius:12px;padding:4px}.tabs::-webkit-scrollbar{display:none}
 .top .tabs button{flex:1 0 auto;white-space:nowrap;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#fff;font-weight:600;font-size:14.5px}
 .top .tabs button[aria-selected=true]{background:#fff;color:var(--ac2);font-weight:700}
@@ -780,7 +800,7 @@ async function open(pref,ext){if(ext)DEFEXT=ext;ext=ext||DEFEXT||{};if(window.__
     let CINFO=null,PLYPH=null,COACH=null;if((m.tool||detect(html))==='ply'){try{COACH=await coachInfo(m)}catch(e){COACH=null}}if((m.tool||detect(html))==='ply'&&m.kind==='coach'){try{CINFO=await carInfo(m,html)}catch(e){CINFO=null}if(COACH&&COACH.car){CINFO=CINFO||{};Object.keys(COACH.car).forEach(id=>{if(!CINFO[id]&&(COACH.car[id].A||COACH.car[id].E))CINFO[id]=COACH.car[id]})}}else if((m.tool||detect(html))==='ply'){try{CINFO=await carInfo(m,html)}catch(e){CINFO=null}
       try{const pr=await natcProf();PLYPH={};String(html).replace(/profil\/spieler\/(\d+)/g,(_,id)=>{const o=pr[id];const t=o&&o.ph;if(t&&!PLYPH[id])PLYPH[id]=/^https?:/.test(t)?t:(/^\d+-\d+$/.test(t)?'https://img.a.transfermarkt.technology/portrait/header/'+t+'.jpg?lm=1':'');return _})}catch(e){PLYPH=null}}
     const ifr=document.createElement('iframe');ifr.setAttribute('title',m.group);
-    ifr.onload=()=>{try{const d=ifr.contentDocument;if(!d||!d.body)return;if(d.__tmNav)return;d.__tmNav=1;if(ORD&&ORD.length)d.__plyOrder=ORD;if(PINFO)d.__plyInfo=PINFO;if(CINFO)d.__carInfo=CINFO;if(PLYPH)d.__plyPh=PLYPH;try{d.__clubAr=window.__CLUBAR||(typeof CLUBAR==='function'?CLUBAR:null);d.__clubKey=clubKey;if(COACH)d.__plyCoach=COACH;if(window.__TMUNDER)d.__under=window.__TMUNDER;d.__coachSt=coachStations}catch(e){}navFor(m.tool||detect(html))(d);if(COACH)coachPhFetch(COACH,d)}catch(e){}};
+    ifr.onload=()=>{try{const d=ifr.contentDocument;if(!d||!d.body)return;if(d.__tmNav)return;d.__tmNav=1;if(ORD&&ORD.length)d.__plyOrder=ORD;if(PINFO)d.__plyInfo=PINFO;if(CINFO)d.__carInfo=CINFO;if(PLYPH)d.__plyPh=PLYPH;try{d.__clubAr=window.__CLUBAR||(typeof CLUBAR==='function'?CLUBAR:null);d.__clubKey=clubKey;if(COACH)d.__plyCoach=COACH;if(window.__TMUNDER)d.__under=window.__TMUNDER;d.__coachSt=coachStations}catch(e){}navFor(m.tool||detect(html))(d);compactFr(d);if(COACH)coachPhFetch(COACH,d)}catch(e){}};
     ifr.srcdoc=strip(html);fr.replaceChildren(ifr);
   }
   home();
