@@ -1679,8 +1679,8 @@ function profNat(doc){const lab=[...doc.querySelectorAll('.info-table__content--
 // صورة وجنسية من صفحته (طلب واحد) لما ما تكون عندنا
 async function carvProf(id){const M=await carvAll();const e=M[id];if(!e||(e.ph&&e.nat)||e.pt)return e;e.pt=Date.now();try{const d=await tmDoc('/-/profil/spieler/'+id);e.ph=e.ph||profPh(d);e.nat=e.nat||profNat(d)}catch(x){delete e.pt;if(/HUMAN|BUSY/.test(String(x&&x.message)))throw x}await carvSave();return e}
 async function coachPh(id){let C={};try{C=JSON.parse(localStorage.getItem('tmCoachPh1')||'{}')||{}}catch(e){}if(C[id])return C[id];if(!TMH)return '';const u=profPh(await tmDoc('/-/profil/trainer/'+id));if(u){C[id]=u;try{localStorage.setItem('tmCoachPh1',JSON.stringify(C))}catch(e){}}return u}
-async function carvGet(o,force){const id=String(o.id||'');if(!/^\d+$/.test(id))throw Error('NOID');const M=await carvAll();const c=M[id];if(c&&!force&&Date.now()-c.at<30*DAY)return c;
-  let st=[];try{st=carvParse(await tmJson('/ceapi/transferHistory/list/'+id))}catch(x){if(/HUMAN|BUSY|NOTM/.test(String(x&&x.message)))throw x}let src='tm';if(st.filter(s=>!s.end).length<=1){try{const w=await wikiCareer({id,name:o.name||(c&&c.name)||'',team:o.team||'',kind:'player'});if(w.length>st.filter(s=>!s.end).length){st=w;src='wiki'}}catch(x){}}if(!st.length)throw Error('EMPTY');try{const C=JSON.parse(localStorage.getItem('tmClubCt1')||'{}')||{};let ch=0;st.forEach(x=>{if(x.id&&x.ct&&!C[x.id]){C[x.id]=x.ct;ch=1}});if(ch)localStorage.setItem('tmClubCt1',JSON.stringify(C))}catch(x){}const e={at:Date.now(),src,name:T(o.name||(c&&c.name)||''),st,ph:o.ph||(c&&c.ph)||'',nat:o.nat||(c&&c.nat)||''};M[id]=e;await carvSave();return e}
+async function carvGet(o,force){const id=String(o.id||'');if(!/^\d+$/.test(id))throw Error('NOID');const M=await carvAll();const c=M[id];if(c&&!force&&Date.now()-c.at<(c.src==='wiki'||c.tmFail?DAY:30*DAY))return c;
+  let st=[],tmFail=false;try{st=carvParse(await tmJson('/ceapi/transferHistory/list/'+id))}catch(x){if(/HUMAN|BUSY|NOTM/.test(String(x&&x.message)))throw x;tmFail=true}if(tmFail&&c&&c.src==='tm')return c;let src='tm';if(st.filter(s=>!s.end).length<=1){try{const w=await wikiCareer({id,name:o.name||(c&&c.name)||'',team:o.team||'',kind:'player'});if(w.length>st.filter(s=>!s.end).length){st=w;src='wiki'}}catch(x){}}if(!st.length)throw Error('EMPTY');try{const C=JSON.parse(localStorage.getItem('tmClubCt1')||'{}')||{};let ch=0;st.forEach(x=>{if(x.id&&x.ct&&!C[x.id]){C[x.id]=x.ct;ch=1}});if(ch)localStorage.setItem('tmClubCt1',JSON.stringify(C))}catch(x){}const e={at:Date.now(),src,tmFail:tmFail?1:0,name:T(o.name||(c&&c.name)||''),st,ph:o.ph||(c&&c.ph)||'',nat:o.nat||(c&&c.nat)||''};M[id]=e;await carvSave();return e}
 /* رقم لاعب من اسمه (لما الاسم مش رابط): بحث ترانسفيرماركت، وبنفضّل اللي ناديه نفس فريق المباراة */
 async function playerIdOf(name,team){name=T(name);if(!name)return '';const ck=name+'|'+T(team);let C={};try{C=JSON.parse(localStorage.getItem('tmPlyId1')||'{}')||{}}catch(e){}if(C[ck])return C[ck];
   const doc=await tmDoc('/schnellsuche/ergebnis/schnellsuche?query='+encodeURIComponent(name));const want=nrm(name);const rows=[...doc.querySelectorAll('tr')].filter(tr=>tr.querySelector('a[href*="/profil/spieler/"]'));const nmOf=tr=>{const a=tr.querySelector('a[href*="/profil/spieler/"]');return nrm(a.getAttribute('title')||a.textContent)};
@@ -1706,7 +1706,7 @@ const ACH_T=[[/^world cup winner$/i,'كأس العالم',100],[/ballon d.or/i,'
 function achAr(t){t=T(t);for(const [re,a,pr] of ACH_T)if(re.test(t))return{a,pr};let m=t.match(/^(.+?) champion$/i);if(m&&ACH_C[m[1]])return{a:'الدوري '+ACH_C[m[1]][0],pr:83};m=t.match(/^(.+?) (?:super ?cup|supercup) winner$/i);if(m&&ACH_C[m[1]])return{a:'السوبر '+ACH_C[m[1]][0],pr:58};m=t.match(/^(.+?) league cup winner$/i);if(m&&ACH_C[m[1]])return{a:'كأس الرابطة '+ACH_C[m[1]][0].replace(/ي$/,'ية'),pr:62};m=t.match(/^(.+?) (?:fa )?cup winner$/i);if(m&&ACH_C[m[1]])return{a:'كأس '+ACH_C[m[1]][1],pr:72};m=t.match(/^(.+?) second tier champion|^(.+?) 2nd tier/i);if(m)return{a:'',pr:20};return{a:'',pr:30}}
 function achParse(doc){const out=[];doc.querySelectorAll('.box').forEach(b=>{const h=b.querySelector('h2.content-box-headline');if(!h)return;const m=T(h.textContent).match(/^(\d+)\s*x\s+(.+)$/i);if(!m)return;const im=b.querySelector('.erfolg_bild_box img');const s=[...b.querySelectorAll('table tr')].map(tr=>{const sa=T((tr.querySelector('.erfolg_table_saison')||{}).textContent);const as=[...tr.querySelectorAll('td a')];const la=as[as.length-1];const cl=T((la||{}).textContent)||T(la&&la.getAttribute('title'));const ci=tr.querySelector('img');const src=ci?(ci.getAttribute('data-src')||ci.getAttribute('src')||''):'';const hr=la?la.getAttribute('href')||'':'';return sa?[sa,cl,/^https?:|^\//.test(src)&&!/flagge/.test(src)?src:'',/\/wettbewerb\//.test(hr)?'c':'']:null}).filter(Boolean);out.push({n:+m[1],t:T(m[2]),ic:im?(im.getAttribute('src')||im.getAttribute('data-src')||''):'',s})});return out}
 function achCache(){try{return JSON.parse(localStorage.getItem('tmTitles2')||'{}')||{}}catch(e){return{}}}
-async function achGet(kind,id){const k=(kind==='coach'?'c':'p')+id;const C=achCache();if(C[k]&&Date.now()-C[k].at<30*DAY)return C[k].L;if(!TMH)return C[k]?C[k].L:null;const d=await tmDoc('/-/erfolge/'+(kind==='coach'?'trainer':'spieler')+'/'+id);const L=achParse(d);let hn='';try{const h1=d.querySelector('h1.data-header__headline-wrapper,h1');if(h1){const c=h1.cloneNode(true);c.querySelectorAll('span,.data-header__shirt-number').forEach(x=>x.remove());hn=T(c.textContent).replace(/^#\d+\s*/,'')}}catch(e){}C[k]={at:Date.now(),L,nm:hn};if(hn){try{const PN=JSON.parse(localStorage.getItem('tmPName1')||'{}');PN[id]=hn;localStorage.setItem('tmPName1',JSON.stringify(PN))}catch(e){}}try{localStorage.setItem('tmTitles2',JSON.stringify(C))}catch(e){try{const ks=Object.keys(C).sort((a,b)=>C[a].at-C[b].at);ks.slice(0,Math.ceil(ks.length/3)).forEach(x=>delete C[x]);localStorage.setItem('tmTitles2',JSON.stringify(C))}catch(e2){}}return L}
+async function achGet(kind,id){const k=(kind==='coach'?'c':'p')+id;const C=achCache();if(C[k]&&Date.now()-C[k].at<((C[k].L||[]).length?30*DAY:6*3600e3))return C[k].L;if(!TMH)return C[k]?C[k].L:null;const d=await tmDoc('/-/erfolge/'+(kind==='coach'?'trainer':'spieler')+'/'+id);const L=achParse(d);if(!L.length){const okPage=!!d.querySelector('h1')&&/erfolge|titles|achievements/i.test((d.querySelector('title')||{}).textContent||'');if(!okPage)throw Error('ACHFAIL')}let hn='';try{const h1=d.querySelector('h1.data-header__headline-wrapper,h1');if(h1){const c=h1.cloneNode(true);c.querySelectorAll('span,.data-header__shirt-number').forEach(x=>x.remove());hn=T(c.textContent).replace(/^#\d+\s*/,'')}}catch(e){}C[k]={at:Date.now(),L,nm:hn};if(hn){try{const PN=JSON.parse(localStorage.getItem('tmPName1')||'{}');PN[id]=hn;localStorage.setItem('tmPName1',JSON.stringify(PN))}catch(e){}}try{localStorage.setItem('tmTitles2',JSON.stringify(C))}catch(e){try{const ks=Object.keys(C).sort((a,b)=>C[a].at-C[b].at);ks.slice(0,Math.ceil(ks.length/3)).forEach(x=>delete C[x]);localStorage.setItem('tmTitles2',JSON.stringify(C))}catch(e2){}}return L}
 const ACOMP={'serie a':'الدوري الإيطالي','laliga':'الدوري الإسباني','la liga':'الدوري الإسباني','premier league':'الدوري الإنجليزي','bundesliga':'الدوري الألماني','ligue 1':'الدوري الفرنسي','uefa champions league':'دوري الأبطال','champions league':'دوري الأبطال',"european champion clubs' cup":'كأس أوروبا للأندية الأبطال','italy cup':'كأس إيطاليا','coppa italia':'كأس إيطاليا','supercopa':'السوبر الإسباني','copa del rey':'كأس ملك إسبانيا','fa cup':'كأس الاتحاد الإنجليزي','dfb-pokal':'كأس ألمانيا','coupe de france':'كأس فرنسا','world cup':'كأس العالم','fifa world cup':'كأس العالم','euro':'اليورو','uefa euro':'اليورو','copa américa':'كوبا أمريكا','copa america':'كوبا أمريكا','europa league':'الدوري الأوروبي','uefa europa league':'الدوري الأوروبي','uefa cup':'كأس الاتحاد الأوروبي','liga portugal':'الدوري البرتغالي','eredivisie':'الدوري الهولندي','saudi pro league':'الدوري السعودي','club world cup':'كأس العالم للأندية'};
 function achYear(t){t=T(t);let m=t.match(/^(\d{2})\/(\d{2})$/);if(m){const yy=+m[1],cur=new Date().getFullYear()%100;const y=(yy>cur+1?1900:2000)+yy;return{y,s:y+'/'+m[2]}}m=t.match(/^(\d{4})\/(\d{2,4})$/);if(m)return{y:+m[1],s:m[1]+'/'+m[2].slice(-2)};m=t.match(/^(\d{4})$/);if(m)return{y:+m[1],s:m[1]};return{y:9999,s:t}}
 function achWho(z){if(!z[1])return '';if(z[3]==='c')return ACOMP[String(z[1]).toLowerCase()]||z[1];return cvClub(z[1],'')||z[1]}
@@ -2564,10 +2564,10 @@ EDST.CL={name:'دوري أبطال أوروبا',short:'دوري الأبطال'
  hk:'🇫🇷 «راس بولي»: أول نجمة فرنسية… وبعدها فضيحة',
  qa:[['مين سجّل هدف نهائي دوري الأبطال 1993؟','بازيل بولي (مارسيليا) براسه — د 44'],['مين أول نادي فرنسي فاز بدوري الأبطال؟','مارسيليا (1993)'],['ليش ما دافع مارسيليا عن لقب دوري الأبطال 1993/94؟','انمنع بسبب فضيحة الرشوة بالدوري الفرنسي (مباراة فالنسيان)'],['مين النجم اللي لعب آخر مباراة بمسيرته بنهائي 1993؟','ماركو فان باستن (ميلان)']]},
 1994:{h:'الملعب الأولمبي — أثينا',n:8,f:'ميلان 4–0 برشلونة',c:'فابيو كابيلو',s:'رونالد كومان (برشلونة) وفينتون روفر (فيردر بريمن) — 8 أهداف',
- st:'برشلونة «فريق الأحلام» تبع كرويف بروماريو وستويتشكوف كان المرشح الأول، وميلان داخل النهائي بلا باريزي وكوستاكورتا (موقوفين) وبلا فان باستن المصاب. بس ميلان فرم برشلونة 4–0: ماسارو هدفين، ودييان سافيتشيفيتش لوب من بعيد من أجمل أهداف النهائيات، ومارسيل ديسايي سجّل الرابع. ديسايي صار أول لاعب بيفوز باللقب سنتين ورا بعض مع ناديين مختلفين (مارسيليا 93 وميلان 94).',
+ st:'برشلونة «فريق الأحلام» تبع كرويف بروماريو وستويتشكوف كان المرشح الأول، وميلان داخل النهائي بلا باريزي وكوستاكورتا (موقوفين) وبلا فان باستن المصاب. بس ميلان فرم برشلونة 4–0: ماسارو هدفين، وديان سافيتشيفيتش لوب من بعيد من أجمل أهداف النهائيات، ومارسيل ديسايي سجّل الرابع. ديسايي صار أول لاعب بيفوز باللقب سنتين ورا بعض مع ناديين مختلفين (مارسيليا 93 وميلان 94).',
  fx:['4–0 من أكبر نتايج النهائيات بالتاريخ','ميلان لعب بلا باريزي وكوستاكورتا الموقوفين','ديسايي فاز باللقب مع مارسيليا 93 وميلان 94 ورا بعض'],
  hk:'🎯 «لوب سافيتشيفيتش»: فريق الأحلام صحي على كابوس 4–0',
- qa:[['قديش غلب ميلان برشلونة بنهائي 1994؟','4–0'],['مين سجّل هدف اللوب المشهور بنهائي 1994؟','دييان سافيتشيفيتش'],['مين أول لاعب فاز بدوري الأبطال سنتين ورا بعض مع ناديين مختلفين؟','مارسيل ديسايي (مارسيليا 1993 وميلان 1994)'],['مين سجّل هدفين لميلان بنهائي 1994؟','دانييلي ماسارو']]},
+ qa:[['قديش غلب ميلان برشلونة بنهائي 1994؟','4–0'],['مين سجّل هدف اللوب المشهور بنهائي 1994؟','ديان سافيتشيفيتش'],['مين أول لاعب فاز بدوري الأبطال سنتين ورا بعض مع ناديين مختلفين؟','مارسيل ديسايي (مارسيليا 1993 وميلان 1994)'],['مين سجّل هدفين لميلان بنهائي 1994؟','دانييلي ماسارو']]},
 1995:{h:'إرنست هابل — فيينا',n:16,f:'أياكس 1–0 ميلان',c:'لويس فان خال',s:'جورج ويا (باريس سان جيرمان) — 7 أهداف',
  st:'أياكس الشاب تبع فان خال (فان دير سار، دي بور، دافيدز، سيدورف، ليتمانين، كلويفرت) ما خسر ولا مباراة بالبطولة كلها. غلب ميلان مرتين بدور المجموعات، وبالنهائي باتريك كلويفرت (18 سنة) دخل بديل وسجّل هدف الفوز بالدقيقة 85 — أصغر لاعب سجّل بنهائي دوري الأبطال.',
  fx:['أياكس ما خسر ولا مباراة بالبطولة','كلويفرت سجّل بعمر 18 — أصغر هداف بنهائي','أياكس غلب ميلان 3 مرات بنفس الموسم (مرتين بالمجموعات والنهائي)'],
@@ -8130,6 +8130,20 @@ const t = e.sitelinks && e.sitelinks.arwiki && e.sitelinks.arwiki.title;
 const res = t ? arCl(t) : (e.labels && e.labels.ar && e.labels.ar.value ? arCl(e.labels.ar.value) : '');
 return res && arPlaus(q, res) ? res : '';
 }
+function playerIds(d) {
+const M = {}; const add = p => { if (p && p.name && p.id && /^\d+$/.test(String(p.id))) M[p.name] = String(p.id); };
+d.matches.forEach(m => { (m.goals || []).forEach(g => { add(g.p); add(g.a); }); (m.cards || []).forEach(c => add(c.p)); (m.subs || []).forEach(x => { add(x.in); add(x.out); });
+if (m.lineups) ['home', 'away'].forEach(k => { const L = m.lineups[k]; if (L) (L.starters || []).concat(L.subs || []).forEach(add); }); });
+return M;
+}
+async function lookupArId(id) {
+const j = await wdCall('action=query&list=search&srlimit=1&srsearch=' + encodeURIComponent('haswbstatement:P2446=' + id));
+const q = j && j.query && j.query.search && j.query.search[0]; if (!q || !/^Q\d+$/.test(q.title)) return '';
+const j2 = await wdCall('action=wbgetentities&ids=' + q.title + '&props=sitelinks|labels&sitefilter=arwiki&languages=ar');
+const e = (j2.entities && j2.entities[q.title]) || {};
+const t = e.sitelinks && e.sitelinks.arwiki && e.sitelinks.arwiki.title;
+return t ? arCl(t) : (e.labels && e.labels.ar && e.labels.ar.value ? arCl(e.labels.ar.value) : '');
+}
 function allNames(d) { return playerNames(d).concat(Array.from(clubNames(d)), Array.from(stadNames(d))); }
 let WD_OK = null;
 async function runArabic() {
@@ -8138,7 +8152,8 @@ arOn = true; store.set('tmv-aron', true); render();
 if (arBusy) return;
 CLUBSET = clubNames(cur.data);
 const SNS = stadNames(cur.data); const PNS = new Set(playerNames(cur.data));
-const todo = allNames(cur.data).filter(n => !(n in arMap) && (CLUBSET.has(n) || n.trim().indexOf(' ') > 0) && !clubExact(n) && !(SNS.has(n) && stadDict(n)));
+const PID = playerIds(cur.data); const idTried = store.get('tmv-arid', {});
+const todo = allNames(cur.data).filter(n => (PID[n] && !idTried[PID[n]]) || (!(n in arMap) && (CLUBSET.has(n) || n.trim().indexOf(' ') > 0) && !clubExact(n) && !(SNS.has(n) && stadDict(n))));
 if (!todo.length) return;
 arBusy = true;
 try {
@@ -8149,14 +8164,17 @@ const worker = async () => {
 while (i < todo.length && fails < 8 && arOn) {
 const n = todo[i++];
 try {
-const a = await lookupAr(n, SNS.has(n) ? 'st' : ''); arMap[n] = a; fails = 0;
+let a = '';
+if (PID[n] && !idTried[PID[n]]) { a = await lookupArId(PID[n]); idTried[PID[n]] = 1; if (!a && arMap[n]) a = arMap[n]; }
+if (!a && !(n in arMap)) a = await lookupAr(n, SNS.has(n) ? 'st' : '');
+if (a || !(n in arMap)) arMap[n] = a; fails = 0;
 if (a) { found++; const e = n.trim().split(/\s+/), r = a.trim().split(/\s+/); if (PNS.has(n) && e.length === r.length) e.forEach((w, j) => { if (w.length > 2 && !(w in arMap) && hasAr(r[j])) arMap[w] = r[j]; }); }
 } catch (e) { fails++; }
-if (++done % 20 === 0) store.set('tmv-ar', arMap);
+if (++done % 20 === 0) { store.set('tmv-ar', arMap); store.set('tmv-arid', idTried); }
 }
 };
 await Promise.all([worker(), worker()]);
-store.set('tmv-ar', arMap);
+store.set('tmv-ar', arMap); store.set('tmv-arid', idTried);
 if (found && arOn) render();
 } finally { arBusy = false; }
 }
@@ -8621,7 +8639,7 @@ if (!evs.length) { out.append(h('div', { class: 'muted small' }, 'لا أحدا�
 const tl = h('div', { class: 'tl' });
 evs.forEach(({ k, ev }) => {
 const n = minNum(ev), bad = n != null && (n < 1 || n > 135), side = ev.side || 'h';
-let node; const tmN = sd => { const t = sd === 'a' || sd === 'away' ? m.away : m.home; return t && t.name || ''; }; const pn = (p, sd) => p && p.name ? h('span', { 'data-cvp': String(pkey(p)), 'data-team': tmN(sd), class: 'cvn' }, bdi(p.name)) : '؟'; const og2 = ev.og ? (side === 'a' || side === 'away' ? 'h' : 'a') : side;
+let node; const tmN = sd => { const t = sd === 'a' || sd === 'away' ? m.away : m.home; return t && t.name || ''; }; const pn = (p, sd) => p && p.name ? h('span', { 'data-cvp': String(pkey(p)), 'data-full': p.name, 'data-team': tmN(sd), class: 'cvn' }, bdi(p.name)) : '؟'; const og2 = ev.og ? (side === 'a' || side === 'away' ? 'h' : 'a') : side;
 if (k === 'g') node = h('span', null, h('span', { html: ICON_GOAL }), pn(ev.p, og2), ev.pen ? h('span', { class: 'tag' }, 'ركلة جزاء') : null, ev.og ? h('span', { class: 'tag og' }, 'هدف عكسي') : null, ev.score ? h('span', { class: 'sc' }, ev.score) : null, ev.a ? h('span', { class: 'as' }, 'صنع: ', pn(ev.a, side)) : null);
 else if (k === 'c') node = h('span', null, h('i', { class: 'ci ' + (ev.type === 'Y' ? 'y' : 'r') }), pn(ev.p, side), ev.type === '2Y' ? h('span', { class: 'tag og' }, 'إنذار ثانٍ') : null);
 else node = h('span', { class: 'sub-t' }, h('span', { class: 'subic' }, '⇄'), ev.in ? pn(ev.in, side) : '', ev.out ? h('span', { class: 'as' }, 'بدل: ', pn(ev.out, side)) : null);
@@ -9431,7 +9449,7 @@ e.preventDefault(); C.show({ kind: mc ? 'coach' : 'player', id: (mp || mc)[1], n
 }
 const co = e.target.closest('[data-coach]'); if (co) { e.preventDefault(); C.show({ kind: 'coach', name: co.getAttribute('data-coach') }); return; }
 const sp = e.target.closest('[data-pid],[data-cvp]'); if (!sp) return; const id = sp.dataset.pid || sp.dataset.cvp; if (!/^\d+$/.test(id)) { const nm = (sp.getAttribute('data-full') || sp.textContent || '').trim(); if (!nm) return; e.preventDefault(); C.show({ kind: 'player', name: nm, team: sp.getAttribute('data-team') || '' }); return; }
-const o = (NATP.P || {})[id] || {}; e.preventDefault(); C.show({ kind: 'player', id, name: (o.nm || sp.getAttribute('data-full') || sp.textContent || '').trim(), ph: o.ph || '', nat: o.n || '' });
+const o = (NATP.P || {})[id] || {}; e.preventDefault(); C.show({ kind: 'player', id, name: (sp.getAttribute('data-full') || o.nm || sp.textContent || '').trim(), ph: o.ph || '', nat: o.n || '' });
 });
 }
 function render() {
