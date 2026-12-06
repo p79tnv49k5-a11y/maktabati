@@ -24,7 +24,7 @@ n=("s.ev && s.ev.length ? h('div', { class: 'edev' }, h('b', null, '🎢 غرا�
  "s.dis && s.dis.length ? h('div', { class: 'edev eddis' }, h('b', null, '⚖️ مختلف عليه بين المصادر'), h('ul', { class: 'edf' }, s.dis.map(x => h('li', null, x)))) : null,"
  "s.src && s.src.length ? h('details', { class: 'edq' }, h('summary', null, '📚 المصادر (' + s.src.length + ')' + (s.vf ? ' · ✔︎ متحقق' : '')), s.vf ? h('div', { class: 'muted small' }, s.vf) : null, h('ul', { class: 'edf' }, s.src.map(([t, u]) => h('li', null, h('a', { class: 'lk', href: u, target: '_blank', rel: 'noopener' }, t))))) : null,"
  "(() => { const SC = "+HT+" ? "+HT+".score(s) : null; return SC ? h('div', { class: 'muted small', style: 'margin-top:6px' }, '📊 عمق النسخة: ' + SC.v + '/100 (' + SC.g + ') — ' + SC.own + ' غريبة بمصدرها · ' + SC.cats.length + ' أنواع قصص · ' + SC.med + ' صورة/فيديو/جريدة') : null; })(),"
- "window.__TMHIST ? h('div', { class: 'row', style: 'margin-top:8px;gap:6px;flex-wrap:wrap' }, h('button', { class: 'btn sm', onclick: () => window.__TMHIST.year(s.year, { fromViewer: true, focus: s.comp }) }, '🕰 الخط الزمني ' + s.year), h('button', { class: 'btn sm', onclick: () => window.__TMHIST.prog() }, '📋 سجل التقدم')) : null,")
+ "window.__TMHIST ? h('div', { class: 'row', style: 'margin-top:8px;gap:6px;flex-wrap:wrap' }, h('button', { class: 'btn sm', onclick: () => window.__TMHIST.year(s.year, { fromViewer: true, focus: s.comp }) }, '🕰 الخط الزمني ' + s.year), h('button', { class: 'btn sm', onclick: () => window.__TMHIST.stories(s.comp, null, { fromViewer: true }) }, '📖 كل قصص البطولة'), h('button', { class: 'btn sm', onclick: () => window.__TMHIST.prog() }, '📋 سجل التقدم')) : null,")
 rep(o,n)
 css=('.tmv .edsl{display:inline-block;margin-inline-start:6px;font-size:11px;color:var(--accent);text-decoration:none}.tmv .edmd{color:#8a2f6a}'
  '.tmv .edlv{display:inline-block;font-size:10px;padding:0 6px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700}.tmv .edlv.l3{background:var(--warn-soft);color:var(--warn)}.tmv .edlv.l4{background:#ece4ff;color:#5b3aa8}'
@@ -48,6 +48,6 @@ o="async function showResult() {"
 rep(o,"window.__TMTOURIDX = async () => { try { return await ensureViewer(true).index(); } catch (e) { return []; } };\nwindow.__TMTOUROPEN = (key, back) => { const v = ensureViewer(); if (back) HUBBACK = back; vhost.style.display = 'block'; try { host.style.display = 'none'; } catch (e) {} v.openKey(key); };\n"+o)
 # مكتبتي ← البطولات: زر الخط الزمني جنب «أداة جمع البطولات»
 o="ext.tours.collect?el('button',{onclick:()=>{close();ext.tours.collect()}},'⚽ أداة جمع البطولات'):null"
-rep(o,o+",window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.year(null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'🕰 الخط الزمني'):null")
+rep(o,o+",window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.year(null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'🕰 الخط الزمني'):null,window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.stories(null,null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'📖 مكتبة القصص'):null")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

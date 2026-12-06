@@ -142,6 +142,27 @@ function hGroups(items){const out=[];for(const [c,t] of HCONT){let L=items.filte
   const cont=L.filter(o=>!o.g.k),ks=[...new Set(L.filter(o=>o.g.k).map(o=>o.g.k))];
   out.push(H('details',{class:'grp',open:true},H('summary',null,t+' ',H('span',{class:'mut'},'· '+L.length)),cont.length&&ks.length?H('div',{class:'sub'},'🏟 القارية'):null,cont.map(o=>o.node),ks.map(k=>[H('div',{class:'sub'},HCTRY[k]||k),L.filter(o=>o.g.k===k).map(o=>o.node)])))}
  return out}
+
+// ---------- 📖 مكتبة القصص: كل البطولات ← النسخ ← القصة كاملة (ومربوطة بالخط الزمني) ----------
+const HSORD=['AFCN','AFAC','FIWC','CL','EURO','COPA','GOLD','KLUB','CONC'];
+function storyView(SV,goY,redraw){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
+ const all=[];keys.forEach(k=>Object.keys(EDST[k].ed||{}).forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(s)all.push(s)}));
+ const back=H('button',{class:'btn',onclick:()=>{if(SV.y){SV.y=0}else if(SV.k){SV.k=''}else if(SV.f){SV.f=''}redraw()}},'→ رجوع');
+ const toY=(s)=>H('button',{class:'btn',onclick:()=>goY(s.year,s.k)},'🕰 شوف سنة '+s.year+' كاملة');
+ if(SV.k&&SV.y){const s=all.find(o=>o.k===SV.k&&o.year===SV.y);const C=EDST[SV.k];const ys=Object.keys(C.ed).map(Number).sort((a,b)=>a-b);const i=ys.indexOf(SV.y);
+  return [H('div',{class:'nav'},H('button',{onclick:()=>{if(i>0){SV.y=ys[i-1];redraw()}}},'→ '+(ys[i-1]||'')),H('b',null,(s?s.compName:C.name)+' '+(s?s.yl:SV.y)),H('button',{onclick:()=>{if(i<ys.length-1){SV.y=ys[i+1];redraw()}}},(ys[i+1]||'')+' ←')),
+   H('div',{class:'chips',style:'margin:6px 0'},back,s?toY(s):null),s?edBlock(s,s.year,true,goY):H('div',{class:'mut'},'—')]}
+ if(SV.k){const C=EDST[SV.k];const L=all.filter(o=>o.k===SV.k).sort((a,b)=>a.year-b.year);const avg=Math.round(L.reduce((t,o)=>t+edScore(o).v,0)/(L.length||1));
+  return [H('div',{class:'chips',style:'margin:6px 0'},back),H('h3',null,'📖 '+C.name+' ',H('span',{class:'mut'},'· '+L.length+' نسخة · العمق '+avg+'/100')),
+   L.map(o=>{const sc=edScore(o);const ev=o.ev||[];const dis=ev.filter(e=>edRel(e,o)==='d').length;return H('div',{class:'row',style:'cursor:pointer',onclick:()=>{SV.y=o.year;redraw()}},H('span',{class:'ic'},'📖'),H('div',{class:'tx'},H('b',null,o.compName+' '+o.yl),H('br'),H('small',null,o.f||''),o.hk?H('div',{class:'mut'},o.hk):null,H('small',{class:'mut'},'🎢 '+ev.length+' قصة · 📊 '+sc.v+' '+sc.g+(dis?' · ⚖️ '+dis+' مختلف عليها':'')+(sc.med?' · 🎞 '+sc.med:''))))})]}
+ if(SV.f){const F={d:['⚖️ القصص المختلف عليها',(e,s)=>edRel(e,s)==='d'],l1:['⭐ أشهر القصص (مستوى 1)',(e)=>edEvL(e)===1],m:['🎞 قصص إلها صور وفيديو وجرايد',(e)=>edEvM(e).length>0],u:['❔ غير المؤكدة',(e,s)=>edRel(e,s)==='u']}[SV.f];
+  const R=[];all.forEach(s=>(s.ev||[]).forEach(e=>{if(F[1](e,s))R.push([s,e])}));
+  return [H('div',{class:'chips',style:'margin:6px 0'},back),H('h3',null,F[0]+' ',H('span',{class:'mut'},'· '+R.length)),R.slice(0,300).map(([s,e])=>H('div',{class:'row'},H('span',{class:'ic'},EDREL[edRel(e,s)][1]),H('div',{class:'tx'},edEvT(e),H('br'),H('a',{onclick:()=>{SV.k=s.k;SV.y=s.year;redraw()}},'📖 '+s.compName+' '+s.yl))))]}
+ const pick=()=>{const s=all[Math.floor(Math.random()*all.length)];SV.k=s.k;SV.y=s.year;redraw()};
+ return [H('div',{class:'mut'},'كل قصص البطولات بمكان واحد. نفس القصة بتلاقيها كمان لما تفتح موسم البطولة بالمكتبة، وبسنتها بالخط الزمني.'),
+  H('div',{class:'chips',style:'margin:8px 0'},H('button',{class:'chip',onclick:pick},'🎲 قصة عشوائية'),[['l1','⭐ الأشهر'],['d','⚖️ المختلف عليها'],['m','🎞 بالصور والفيديو'],['u','❔ غير المؤكدة']].map(([k,t])=>H('button',{class:'chip',onclick:()=>{SV.f=k;redraw()}},t))),
+  keys.map(k=>{const C=EDST[k];const L=all.filter(o=>o.k===k);if(!L.length)return null;const ys=L.map(o=>o.year);const avg=Math.round(L.reduce((t,o)=>t+edScore(o).v,0)/L.length);const n=L.reduce((t,o)=>t+(o.ev||[]).length,0);
+   return H('div',{class:'row',style:'cursor:pointer',onclick:()=>{SV.k=k;redraw()}},hImg(hLogo({FIWC:'FIWC',CL:'CL'}[k]),null,'lg','')||H('span',{class:'ic'},EDNT.has(k)?'🏳️':'🛡'),H('div',{class:'tx'},H('b',null,C.name),H('br'),H('small',{class:'mut'},L.length+' نسخة ('+Math.min(...ys)+'–'+Math.max(...ys)+') · 🎢 '+n+' قصة · 📊 العمق '+avg+'/100')))})]}
 // ---------- 🕰 الخط الزمني: من 1863 لليوم، كل اللي صار بكل سنة ومربوط ببعضه ----------
 let HTL=null;
 async function histYear(y0,opts){opts=opts||{};const M=hModal('🕰 الخط الزمني لكرة القدم');M.onClose=()=>{if(opts.onBack)opts.onBack()};
@@ -152,7 +173,8 @@ async function histYear(y0,opts){opts=opts||{};const M=hModal('🕰 الخط ا�
   const cnt=v=>(EY.has(v)?edByYear(v).length:0)+HMS.filter(m=>m.y===v).length+D.fin.filter(f=>f.y===v).length+D.aw.filter(a=>a.y===v).length;
   const srch=H('input',{class:'srch',type:'search',placeholder:'🔎 دوّر: لاعب، مدرب، منتخب، نادي، بطولة، أو قصة…',enterkeyhint:'search'});let st=0;srch.addEventListener('input',()=>{clearTimeout(st);st=setTimeout(()=>{q=srch.value.trim();draw()},250)});
   const decs=[...new Set(Ys.map(v=>Math.floor(v/10)*10))];
-  const goY=(v,k)=>{y=v;focus=k||'';q='';srch.value='';draw()};
+  const goY=(v,k)=>{y=v;focus=k||'';q='';srch.value='';if(flt==='st')flt='all';draw()};
+  const SV={k:'',y:0,f:'',top:0};if(opts.stories){flt='st';if(opts.focus){SV.k=opts.focus;SV.y=+y0||0}}
   const openTour=key=>{if(typeof window.__TMTOUROPEN!=='function')return;const back=opts.fromViewer?null:()=>{histYear(y,opts)};M.onClose=null;M.close();if(opts.onGo)opts.onGo();window.__TMTOUROPEN(key,back)};
   function rowEd(s){const tr=D.tours.filter(t=>t.y1===s.year&&tourComp(t)===s.k);const box=H('div');let shown=false;const tg=()=>{shown=!shown;rc(box,shown?edBlock(s,s.year,true,goY):null)};
     const r=H('div',{class:'row','data-k':s.k},hImg(hLogo({FIWC:'FIWC',CL:'CL'}[s.k]),null,'lg','')||H('span',{class:'ic'},EDNT.has(s.k)?'🏳️':'🛡'),H('div',{class:'tx'},H('b',null,s.compName+' '+(s.yl||s.year)),H('br'),H('small',null,s.f||''),s.hk?H('div',{class:'mut'},s.hk):null),
@@ -179,9 +201,10 @@ async function histYear(y0,opts){opts=opts||{};const M=hModal('🕰 الخط ا�
     R.sort((a,b)=>a.y-b.y);const cut=t=>{t=String(t);return t.length>170?t.slice(0,170)+'…':t};
     return [H('div',{class:'mut',style:'margin:8px 0'},R.length?R.length+' نتيجة لـ«'+q+'» — اكبس أي وحدة لتروح لسنتها':'ما لقيت «'+q+'» — جرّب كتابة ثانية للاسم'),R.slice(0,150).map(o=>H('div',{class:'row',style:'cursor:pointer',onclick:()=>goY(o.y,o.k)},H('span',{class:'ic'},o.ic),H('div',{class:'tx'},H('b',null,o.lab),H('br'),H('small',null,cut(o.t)))))]}
   function draw(){HTL={y,flt};const i=Ys.indexOf(y);
+    if(flt==='st'){rc(M.top,srch,H('div',{class:'chips',style:'margin:6px 0'},[['st','📖 القصص'],['all','🕰 رجوع للخط الزمني']].map(([k,t])=>H('button',{class:'chip'+(flt===k?' on':''),onclick:()=>{flt=k;draw()}},t))));if(q.length>=2){rc(M.body,...searchView().flat(9));M.sh.scrollTop=0;return}rc(M.body,...storyView(SV,goY,()=>draw()).flat(9).filter(Boolean));M.sh.scrollTop=SV.top||0;SV.top=0;return}
     rc(M.top,srch,H('div',{class:'yr dc'},decs.map(d=>H('button',{class:Math.floor(y/10)*10===d?'on':'',onclick:()=>{const v=Ys.find(x=>x>=d);if(v)goY(v)}},d+'s'))),
       H('div',{class:'yr ys'},Ys.filter(v=>Math.floor(v/10)*10===Math.floor(y/10)*10).map(v=>H('button',{class:v===y?'on':'',onclick:()=>goY(v)},String(v),H('small',null,' ·'+cnt(v))))),
-      H('div',{class:'chips',style:'margin:2px 0 6px'},[['all','الكل'],['nt','🏳️ منتخبات'],['club','🛡 أندية'],['aw','🎖 جوايز'],['hist','📜 تاريخ اللعبة']].map(([k,t])=>H('button',{class:'chip'+(flt===k?' on':''),onclick:()=>{flt=k;draw()}},t))));
+      H('div',{class:'chips',style:'margin:2px 0 6px'},[['st','📖 القصص'],['all','الكل'],['nt','🏳️ منتخبات'],['club','🛡 أندية'],['aw','🎖 جوايز'],['hist','📜 تاريخ اللعبة']].map(([k,t])=>H('button',{class:'chip'+(flt===k?' on':''),onclick:()=>{flt=k;draw()}},t))));
     if(q.length>=2){rc(M.body,...searchView().flat(9));M.sh.scrollTop=0;return}
     rc(M.body,H('div',{class:'nav'},H('button',{onclick:()=>{if(i>0)goY(Ys[i-1])}},'→ '+(Ys[i-1]||'')),H('b',null,String(y)),H('button',{onclick:()=>{if(i<Ys.length-1)goY(Ys[i+1])}},(Ys[i+1]||'')+' ←')),
       H('div',{class:'mut'},'كل اللي صار سنة '+y+': تاريخ اللعبة، أبطال البطولات (دوري الأبطال حسب سنة النهائي)، نهائياتك المجموعة، والجوايز من مكتبتك. ✅ مؤكدة · 🟢 مرجحة · ⚖️ مختلف عليها · ❔ غير مؤكدة.'),yearView());
@@ -200,4 +223,4 @@ function histProg(){const M=hModal('📋 سجل التقدم');const rows=[];let
       H('div',{class:'ln'},'الموثوقية: ✅ '+r.rel.c+' · 🟢 '+r.rel.p+' · ⚖️ '+r.rel.d+' · ❔ '+r.rel.u),H('div',{class:'ln'},'🎯 '+r.q+' سؤال'))),
     H('p',null,H('b',null,'المجموع: '),tE+' نسخة · '+tEv+' غريبة ('+tSv+' بمصدرها الخاص) · '+tM+' صورة/فيديو/جريدة · '+tQ+' سؤال · '+tD+' نسخة عميقة'),
     H('div',{class:'mut'},'✅ خلصت: أمم أفريقيا، الكأس الذهبية (مع بطولة الكونكاكاف القديمة). الجاي: الدوري الأوروبي/كأس الاتحاد ← كأس الكؤوس ← ليبرتادوريس ← أبطال آسيا وأفريقيا ← الكؤوس والسوبر ← الدوريات. وبعدها رجعة لتعميق كأس العالم واليورو ودوري الأبطال بمصدر لكل قصة.'))}
-window.__TMHIST={year:histYear,prog:histProg,rel:(e,s)=>{const r=edRel(e,s);return{k:r,lab:EDREL[r][0],ic:EDREL[r][1]}},score:edScore,ents:(k,y)=>edEnts(k,y),edst:()=>EDST};
+window.__TMHIST={stories:(k,y,o)=>histYear(y||null,Object.assign({},o||{},{stories:true,focus:k||''})),year:histYear,prog:histProg,rel:(e,s)=>{const r=edRel(e,s);return{k:r,lab:EDREL[r][0],ic:EDREL[r][1]}},score:edScore,ents:(k,y)=>edEnts(k,y),edst:()=>EDST};
