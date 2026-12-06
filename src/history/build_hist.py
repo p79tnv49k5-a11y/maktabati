@@ -15,7 +15,7 @@ rep("(s.ev||[]).map(f=>'🎢 '+f)","(s.ev||[]).map(f=>'🎢 '+(typeof f==='strin
 # edCard بعارض المكتبة: مستوى + موثوقية + مصدر خاص + وسائط، والروابط والخلافات والمصادر، وعمق النسخة، والأسماء اللي بتربطها، وأزرار الخط الزمني
 LV="['','أساسي','متقدم','خبراء','موسوعي']"
 o="s.ev && s.ev.length ? h('div', { class: 'edev' }, h('b', null, '🎢 غرائب البطولة'), h('ul', { class: 'edf' }, s.ev.map(x => h('li', null, x)))) : null,"
-HT="(window.__TMHIST || null)"
+HT="(window.__TMED || null)"
 n=("s.ev && s.ev.length ? h('div', { class: 'edev' }, h('b', null, '🎢 غرائب البطولة'), h('ul', { class: 'edf' }, s.ev.map(x => { const X = typeof x === 'string' ? { t: x, l: 3 } : x; const R = "+HT+" ? "+HT+".rel(x, s) : null; const MI = { 'فيديو': '🎞', 'صورة': '📷', 'جريدة': '📰', 'صوت': '🎧' };"
    " return h('li', null, h('span', { class: 'edlv l' + (X.l || 3) }, "+LV+"[X.l || 3]), R ? h('span', { class: 'edrl ' + R.k, title: 'درجة الموثوقية' }, R.ic + ' ' + R.lab) : null, ' ', X.t, (X.s || []).map(([t, u]) => h('a', { class: 'edsl', href: u, target: '_blank', rel: 'noopener' }, '📎 ' + t)), (X.m || []).map(([t, u, ty]) => h('a', { class: 'edsl edmd', href: u, target: '_blank', rel: 'noopener' }, (MI[ty] || '🎞') + ' ' + t))); }))) : null,"
  "s.med && s.med.length ? h('div', { class: 'edev' }, h('b', null, '🎞 صور وفيديوهات وجرايد من وقتها'), h('div', null, s.med.map(([t, u, ty]) => h('a', { class: 'edsl edmd', href: u, target: '_blank', rel: 'noopener' }, ({ 'فيديو': '🎞', 'صورة': '📷', 'جريدة': '📰', 'صوت': '🎧' }[ty] || '🎞') + ' ' + t)))) : null,"
@@ -24,7 +24,7 @@ n=("s.ev && s.ev.length ? h('div', { class: 'edev' }, h('b', null, '🎢 غرا�
  "s.dis && s.dis.length ? h('div', { class: 'edev eddis' }, h('b', null, '⚖️ مختلف عليه بين المصادر'), h('ul', { class: 'edf' }, s.dis.map(x => h('li', null, x)))) : null,"
  "s.src && s.src.length ? h('details', { class: 'edq' }, h('summary', null, '📚 المصادر (' + s.src.length + ')' + (s.vf ? ' · ✔︎ متحقق' : '')), s.vf ? h('div', { class: 'muted small' }, s.vf) : null, h('ul', { class: 'edf' }, s.src.map(([t, u]) => h('li', null, h('a', { class: 'lk', href: u, target: '_blank', rel: 'noopener' }, t))))) : null,"
  "(() => { const SC = "+HT+" ? "+HT+".score(s) : null; return SC ? h('div', { class: 'muted small', style: 'margin-top:6px' }, '📊 عمق النسخة: ' + SC.v + '/100 (' + SC.g + ') — ' + SC.own + ' غريبة بمصدرها · ' + SC.cats.length + ' أنواع قصص · ' + SC.med + ' صورة/فيديو/جريدة') : null; })(),"
- "window.__TMHIST ? h('div', { class: 'row', style: 'margin-top:8px;gap:6px;flex-wrap:wrap' }, h('button', { class: 'btn sm', onclick: () => window.__TMHIST.year(s.year, { fromViewer: true, focus: s.comp }) }, '🕰 الخط الزمني ' + s.year), h('button', { class: 'btn sm', onclick: () => window.__TMHIST.stories(s.comp, null, { fromViewer: true }) }, '📖 كل قصص البطولة'), h('button', { class: 'btn sm', onclick: () => window.__TMHIST.prog() }, '📋 سجل التقدم')) : null,")
+ "window.__TMED ? h('div', { class: 'row', style: 'margin-top:8px;gap:6px;flex-wrap:wrap' }, h('button', { class: 'btn sm', onclick: () => window.__TMED.year(s.year, { fromViewer: true, focus: s.comp }) }, '🕰 الخط الزمني ' + s.year), h('button', { class: 'btn sm', onclick: () => window.__TMED.stories(s.comp, null, { fromViewer: true }) }, '📖 كل قصص البطولة'), h('button', { class: 'btn sm', onclick: () => window.__TMED.prog() }, '📋 سجل التقدم')) : null,")
 rep(o,n)
 css=('.tmv .edsl{display:inline-block;margin-inline-start:6px;font-size:11px;color:var(--accent);text-decoration:none}.tmv .edmd{color:#8a2f6a}'
  '.tmv .edlv{display:inline-block;font-size:10px;padding:0 6px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700}.tmv .edlv.l3{background:var(--warn-soft);color:var(--warn)}.tmv .edlv.l4{background:#ece4ff;color:#5b3aa8}'
@@ -48,10 +48,35 @@ o="async function showResult() {"
 rep(o,"window.__TMTOURIDX = async () => { try { return await ensureViewer(true).index(); } catch (e) { return []; } };\nwindow.__TMTOUROPEN = (key, back) => { const v = ensureViewer(); if (back) HUBBACK = back; vhost.style.display = 'block'; try { host.style.display = 'none'; } catch (e) {} v.openKey(key); };\n"+o)
 # مكتبتي ← البطولات: زر الخط الزمني جنب «أداة جمع البطولات»
 o="ext.tours.collect?el('button',{onclick:()=>{close();ext.tours.collect()}},'⚽ أداة جمع البطولات'):null"
-rep(o,o+",window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.year(null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'🕰 الخط الزمني'):null,window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.stories(null,null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'📖 مكتبة القصص'):null")
+rep(o,o+",window.__TMED?el('button',{onclick:()=>{try{window.__TMED.year(null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'🕰 الخط الزمني'):null,window.__TMED?el('button',{onclick:()=>{try{window.__TMED.stories(null,null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'📖 مكتبة القصص'):null")
 # عارض المكتبة: إذا صار خطأ بعرض موسم، اعرض الخطأ وقصة البطولة بدل صفحة فاضية
 rep("if (!q) { const ec = edCard(d); if (ec) out.push(ec); }","if (!q) { let ec = null; try { ec = edCard(d); } catch (e) { ec = h('div', { class: 'muted small' }, '⚠️ القصة ما انعرضت: ' + (e && e.message)); } if (ec) out.push(ec); }")
 o="const v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz }[tab](d);"
 rep(o,"let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }")
+# 🔒 بطلب المستخدم: ما في حذف مواسم من المكتبة نهائيًا (لا ✕ ولا «حذف من المكتبة» ولا «امسح الغلط»)
+rep("h('button', { class: 'btn sm', 'aria-label': 'حذف هذا الموسم', onclick: () => removeKey(cur.key) }, '✕')","null")
+rep("h('button', { class: 'btn sm', onclick: () => removeKey(cur.key) }, 'حذف من المكتبة')","null")
+rep("function badBtn(real) {","function badBtn(real) { return null;")
+rep("const nb = v.badCount();","const nb = 0;")
+rep("async function removeKey(key) {","async function removeKey(key) { return; /* الحذف مقفول */")
+# 🔎 شو ناقص من المواسم: لكل بطولة، النسخ الناقصة (البطولات اللي إلها قصص: حسب نسخها الحقيقية؛ الباقي: الفجوات بين أول وآخر موسم)
+rep("badBtn(real),","badBtn(real), missRep(tours),")
+rep("function libNav() {",r"""function missRep(tours) {
+const box = h('div', { class: 'small', style: 'margin-top:6px' });
+const det = h('details', { class: 'card pad', style: 'margin:6px 0' }, h('summary', null, h('b', null, '🔎 شو ناقص من المواسم؟')), box);
+det.addEventListener('toggle', () => { if (!det.open || box.childNodes.length) return; const H = window.__TMED, E = H ? H.edst() : {}; const rows = [];
+[...tours.values()].forEach(t => { const recs = t.recs.filter(x => !x.data.meta.sample); if (!recs.length) return; const m0 = recs[0].data.meta; const K = H && H.comp ? H.comp(m0) : ''; let miss = [], basis = '';
+ if (K && E[K]) { const have = new Set(); recs.forEach(x => { try { const s = window.__TMEDST(x.data.meta, x.data.matches); if (s) have.add(+s.year); } catch (e) {} }); const exp = Object.keys(E[K].ed).map(Number).filter(y => y <= 2026); miss = exp.filter(y => !have.has(y)).map(String); basis = 'حسب كل نسخها من أول ما بلشت'; }
+ else { const ys = [...new Set(recs.map(x => parseInt(x.data.meta.season, 10)).filter(Boolean))].sort((a, b) => a - b); if (ys.length > 1) { const d = ys.slice(1).map((y, i) => y - ys[i]).sort((a, b) => a - b)[Math.floor((ys.length - 1) / 2)]; if (d === 1 || recs.every(x => /^\d{2}\/\d{2}$|^\d{4}\/\d{2,4}$/.test(String(x.data.meta.seasonLabel || '')))) for (let y = ys[0]; y <= ys[ys.length - 1]; y++) if (!ys.includes(y)) miss.push(y + '/' + String(y + 1).slice(2)); basis = 'فجوات بين أول موسم (' + ys[0] + ') وآخر موسم عندك'; } }
+ rows.push({ t, n: recs.length, miss, basis }); });
+rows.sort((a, b) => b.miss.length - a.miss.length);
+const bad = rows.filter(r => r.miss.length);
+box.append(h('div', { class: 'muted' }, bad.length ? '⚠️ ' + bad.length + ' بطولة فيها مواسم ناقصة. البطولات اللي إلها قصص بنعرف كل نسخها بالضبط؛ الباقي بنشوف الفجوات بين أول وآخر موسم عندك، فالمواسم اللي قبل أول موسم ما بتبين.' : '✅ ما لقيت فجوات.'));
+bad.forEach(r => box.append(h('div', { style: 'margin:6px 0;line-height:1.7' }, h('b', null, r.t.name), h('span', { class: 'muted' }, ' · عندك ' + r.n + ' · ناقص ' + r.miss.length + ' (' + r.basis + ')'), h('div', { dir: 'ltr', style: 'text-align:right' }, r.miss.join(' · ')))));
+box.append(h('div', { class: 'muted', style: 'margin-top:8px' }, '✅ كاملين: ' + rows.filter(r => !r.miss.length).map(r => r.t.name + ' (' + r.n + ')').join('، ')));
+});
+return det;
+}
+function libNav() {""")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
