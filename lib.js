@@ -10017,7 +10017,7 @@ const out = [];
 const rounds = d.rounds;
 const q = query.trim().toLowerCase();
 out.push(h('input', { class: 'search', id: 'q', type: 'search', placeholder: 'ابحث عن فريق أو لاعب أو ملعب…', value: query, oninput: e => { query = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } } }));
-if (!q) { const ec = edCard(d); if (ec) out.push(ec); }
+if (!q) { let ec = null; try { ec = edCard(d); } catch (e) { ec = h('div', { class: 'muted small' }, '⚠️ القصة ما انعرضت: ' + (e && e.message)); } if (ec) out.push(ec); }
 if (q) {
 const hit = d.matches.filter(m => [tname(m.home), tname(m.away), m.stadium && m.stadium.name, ...m.goals.flatMap(g => [g.p && g.p.name, g.a && g.a.name])].filter(Boolean).some(s => s.toLowerCase().includes(q)));
 out.push(h('div', { class: 'muted small' }, hit.length + ' مباراة'));
@@ -10601,7 +10601,7 @@ if (lib.length > 1) app.append(libNav());
 else if (lib.length === 1 && !d.meta.sample) app.append(h('div', { class: 'row' }, exportBtn('all'), h('span', { class: 'spacer' }), h('button', { class: 'btn sm', onclick: () => removeKey(cur.key) }, 'حذف من المكتبة')));
 const mc = cur.mc;
 if (mc && mc.n && mc.bad / mc.n > .25 && d.matches.some(m => m.goals.some(g => g.sp))) app.append(h('div', { class: 'banner' }, h('span', null, 'أرقام الدقائق في ' + mc.bad + ' من ' + mc.n + ' مباراة تبدو غير منطقية.'), h('button', { class: 'btn sm', onclick: openSettings }, 'معايرة الدقائق')));
-const v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz }[tab](d);
+let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }
 app.append(...v.filter(Boolean));
 const act = $('#rchips .chip[aria-pressed="true"]'); if (act && act.scrollIntoView) { try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
 applyAr();

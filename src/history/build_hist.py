@@ -49,5 +49,9 @@ rep(o,"window.__TMTOURIDX = async () => { try { return await ensureViewer(true).
 # مكتبتي ← البطولات: زر الخط الزمني جنب «أداة جمع البطولات»
 o="ext.tours.collect?el('button',{onclick:()=>{close();ext.tours.collect()}},'⚽ أداة جمع البطولات'):null"
 rep(o,o+",window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.year(null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'🕰 الخط الزمني'):null,window.__TMHIST?el('button',{onclick:()=>{try{window.__TMHIST.stories(null,null,{onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})}catch(e){}}},'📖 مكتبة القصص'):null")
+# عارض المكتبة: إذا صار خطأ بعرض موسم، اعرض الخطأ وقصة البطولة بدل صفحة فاضية
+rep("if (!q) { const ec = edCard(d); if (ec) out.push(ec); }","if (!q) { let ec = null; try { ec = edCard(d); } catch (e) { ec = h('div', { class: 'muted small' }, '⚠️ القصة ما انعرضت: ' + (e && e.message)); } if (ec) out.push(ec); }")
+o="const v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz }[tab](d);"
+rep(o,"let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
