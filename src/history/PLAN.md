@@ -50,3 +50,16 @@ User workflow: user records stories with iPhone Voice Memos (single file, Resume
 Thursday order: 1) Arabic lineup names 2) logos 3) completeness rec lines (hat-tricks/awards/biggest wins) for EURO, CL, AFCN, AFAC, COPA, GOLD
 4) Tier A tournaments merging user's ChatGPT files (Gulf Cup, Arab Cup, Asian Cup, AFC CL, Arab Club Cup, CAF CL; COPA/Libertadores pre-1970)
 5) European Tier A from knowledge (EL, CWC) 6) Tier B cups/leagues light. Keep replies short to save usage.
+
+## Technical map (so a new session needs no rediscovery)
+- Work dir: copy repo, then mod/ = src/history/*.js, base0.js = `git show 29bb6ff:lib.js`, run build_hist.py there (it reads base0/base and writes out.js).
+- hist_core.js: EDST helpers (edAdd merges ev/qa/src/ln/dis/med/vf/rec; edPatch), reliability (edRel), depth (edScore), entities (edEnts),
+  milestones HMS, timeline histYear(), groups hClass/HCONT/HID (Arab-first, individual, continent->country), stories storyView(),
+  record script recView()/hFinals() (finals from FINSRC + saved seasons via window.__TMTOURGET), progress histProg().
+  Export: window.__TMED = {comp, rec, stories, year, prog, rel, score, ents, edst}.
+- Tournament modules: wc_euro.js, cl_src.js, afcon.js, afcon_x.js, gold.js, wc_rec.js (rec lines: [icon,label,text]).
+  New tournament = new module file + add to MODS in build_hist.py + edComp mapping (TM code/slug -> key) + HSORD order.
+- build_hist.py patches the viewer: edCard rendering, buttons, removeKey disabled, missRep(), getRec/index, error panel.
+- Tests (Playwright Chromium, iPhone/iPad emulation): src/history/tests/*.js. Serve page via route
+  https://www.transfermarkt.com/** (needed: some modules only run on TM host) and addScriptTag out.js.
+- Ship: build -> node --check -> cp to lib.js -> commit+push -> publish artifact (index.html + lib.js) to the artifact URL.

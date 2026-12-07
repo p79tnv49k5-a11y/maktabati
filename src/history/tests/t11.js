@@ -1,0 +1,3 @@
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();for(const [n,o] of [['ipadL',{viewport:{width:1180,height:820},deviceScaleFactor:1,isMobile:true,hasTouch:true}],['iphone',devices['iPhone 13']]]){const p=await (await b.newContext(o)).newPage();
+await p.route('https://test.local/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><meta name=viewport content="width=device-width,initial-scale=1"></head><body>x</body></html>'}));await p.goto('https://test.local/');await p.addScriptTag({path:'/home/claude/work/out.js'});await p.waitForTimeout(800);
+await p.evaluate(()=>window.__TMED.year(1974,{}));await p.waitForTimeout(1200);await p.screenshot({path:__dirname+'/w_'+n+'.png'})}await b.close()})();

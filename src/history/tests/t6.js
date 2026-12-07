@@ -1,0 +1,15 @@
+const {chromium,devices}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://test.local/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><meta name=viewport content="width=device-width,initial-scale=1"></head><body><p>x</p></body></html>'}));await p.goto('https://test.local/');
+await p.addScriptTag({path:'/home/claude/work/out.js'});await p.waitForTimeout(1000);
+const R=()=>p.evaluate(()=>[...document.querySelectorAll('*')].find(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh')).shadowRoot);
+const txt=async()=>p.evaluate(()=>{const r=[...document.querySelectorAll('*')].find(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh')).shadowRoot;return r.querySelector('.sh').innerText.slice(0,700)});
+const click=async(t)=>p.evaluate(t=>{const r=[...document.querySelectorAll('*')].find(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh')).shadowRoot;const el=[...r.querySelectorAll('button,.row,a')].find(x=>x.innerText.includes(t));el.click();return !!el},t);
+await p.evaluate(()=>window.__TMED.stories());await p.waitForTimeout(900);console.log(await txt());await p.screenshot({path:SP+'st1.png'});
+await click('الكأس الذهبية');await p.waitForTimeout(400);console.log('---',await txt());
+await click('1973');await p.waitForTimeout(400);console.log('---',await txt());await p.screenshot({path:SP+'st2.png'});
+await click('شوف سنة 1973');await p.waitForTimeout(400);console.log('---',(await txt()).slice(0,300));
+await p.evaluate(()=>{[...document.querySelectorAll('*')].filter(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh')).forEach(e=>e.remove())});await p.evaluate(()=>window.__TMED.stories());await p.waitForTimeout(500);await click('⚖️ المختلف عليها');await p.waitForTimeout(400);console.log('---',(await txt()).slice(0,400));
+await p.evaluate(()=>{[...document.querySelectorAll('*')].filter(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh')).forEach(e=>e.remove())});
+await p.evaluate(()=>window.__TMED.stories('AFCN',2010,{fromViewer:true}));await p.waitForTimeout(800);console.log('---',(await txt()).slice(0,300));
+console.log('ERR',errs);await b.close()})();

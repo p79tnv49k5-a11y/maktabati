@@ -1,0 +1,23 @@
+const {chromium,devices}=require('playwright');const SP=__dirname+'/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://test.local/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><meta name=viewport content="width=device-width,initial-scale=1"></head><body><p>x</p></body></html>'}));
+await p.route('https://tmssl.akamaized.net/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#c33"/></svg>'}));
+await p.goto('https://test.local/');
+await p.evaluate(async()=>{const op=(n,s)=>new Promise(r=>{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>q.result.createObjectStore(s);q.onsuccess=()=>r(q.result)});
+ const sv=c=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="'+c+'"/></svg>');
+ const a=await op('tmAwardsCollect','c');const P=(k,v)=>new Promise(r=>{const t=a.transaction('c','readwrite');t.objectStore('c').put(v,k);t.oncomplete=r});
+ await P('afccup|2010',{y:2010,s:'2010',l:[{a:'نادي أهلي حلب',n:'سوريا'},{a:'نادي القادسية',n:'الكويت'}]});
+ await P('afcon|2010',{y:2010,s:'2010',l:[{a:'منتخب مصر لكرة القدم'},{a:'منتخب نيجيريا لكرة القدم'}]});
+ await P('arg|2010',{y:2010,s:'2010',l:[{a:'إستوديانتس لا بلاتا'},{a:'فيليز سارسفيلد'},{a:'أرسنال ساراندي'}]});
+ await P('bcoach|2010',{y:2010,s:'2010',l:[{a:'جوزيه مورينيو',i:'u1'},{a:'فيسنتي ديل بوسكي'},{a:'بيب غوارديولا'}]});
+ await P('bdo|2010',{y:2010,s:'2010',l:[{a:'ليونيل ميسي',c:'نادي برشلونة',cl:'u2'},{a:'أندريس إنييستا',c:'نادي برشلونة'},{a:'تشافي هيرنانديز',c:'نادي برشلونة'}]});
+ await P('bl|2010',{y:2010,s:'2009/10',l:[{a:'بايرن ميونخ'},{a:'شالكه 04'},{a:'فيردر بريمن'}]});
+ await P('pl|2010',{y:2010,s:'2009/10',l:[{a:'تشيلسي'},{a:'مانشستر يونايتد'}]});
+ await P('fac|1874',{y:1874,s:'1873/74',l:[{e:'Oxford University A.F.C.'},{e:'Royal Engineers A.F.C.'}]});
+ await P('img|u1',sv('#3a6'));await P('img|u2',sv('#a33'));
+ const f=await op('tm-finals','comps');await new Promise(r=>{const t=f.transaction('comps','readwrite');t.objectStore('comps').put({name:'كأس الاتحاد الإنجليزي (FA Cup)',finals:{a:{W:{name:'Royal Engineers'},R:{name:'Oxford University'},date:'14/03/1874',season:'73/74'}}},'FAC');t.oncomplete=r})});
+await p.addScriptTag({path:'/home/claude/work/out.js'});await p.waitForTimeout(1200);
+for(const y of [2010,1874]){await p.evaluate(y=>window.__TMED.year(y,{}),y);await p.waitForTimeout(1200);
+ const t=await p.evaluate(()=>{const h=[...document.querySelectorAll('*')].find(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh'));const r=h.shadowRoot;r.querySelector('.sh').scrollTop=(window.__Y===1874?0:1050);return r.querySelector('.sh').innerText.slice(0,2500)});console.log('=====',y,'\n',t);
+ await p.screenshot({path:SP+'grp'+y+'.png'});await p.evaluate(()=>{[...document.querySelectorAll('*')].filter(e=>e.shadowRoot&&e.shadowRoot.querySelector('.sh')).forEach(e=>e.remove())})}
+console.log('ERR',errs);await b.close()})();
