@@ -25,3 +25,11 @@ FIWC, EURO, CL (thin per-story sources), COPA, AFAC (no ev stories yet), KLUB, C
 16-20. Premier League, La Liga, Serie A, Bundesliga, Ligue 1 (season stories)
 Then deepen: AFAC + COPA (add ev stories), FIWC / EURO / CL (per-story sources, contemporary press).
 Each new tournament also needs: edComp() mapping in build_hist.py (Transfermarkt code/slug -> key), HSORD order in hist_core.js.
+
+## Agreed method (2026-12-08)
+- Tier A (full): Europa League, Libertadores, Gulf Cup, Asian Cup, Copa America, Cup Winners' Cup, Arab Cup, AFC CL.
+  Claude writes stories (Jordanian dialect) from knowledge + merges user's ChatGPT source lists (year | fact | source | date | URL);
+  include a ChatGPT item only if important; sourced -> c, conflict -> d + dis.
+- Tier B (light): domestic cups, super cups, Intercontinental, CAF CL, Arab club cup, top-5 leagues.
+  Short: champion, final/top scorer, 1-3 key stories only for notable seasons, from knowledge (r:'p'), few sources.
+- Claude, not ChatGPT, writes and arranges everything in the library.
