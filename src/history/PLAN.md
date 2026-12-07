@@ -63,3 +63,14 @@ Thursday order: 1) Arabic lineup names 2) logos 3) completeness rec lines (hat-t
 - Tests (Playwright Chromium, iPhone/iPad emulation): src/history/tests/*.js. Serve page via route
   https://www.transfermarkt.com/** (needed: some modules only run on TM host) and addScriptTag out.js.
 - Ship: build -> node --check -> cp to lib.js -> commit+push -> publish artifact (index.html + lib.js) to the artifact URL.
+
+## How stories were made (method)
+Quick (WC/CL/EURO style): write from knowledge, simple dialect, ev items with level; r:'p'; no links invented; only well-known facts.
+Full (AFCON/GOLD style), per edition:
+1) RSSSF edition page (tables/YYa.html, tablesc/concaYY.html…) for results, scorers, withdrawals -> base facts + src.
+2) Search (WebSearch) for each odd story; read 1-2 pages (WebFetch): official (CAF/FIFA/UEFA/AFC), contemporary press
+   (NYT, Washington Post, LA Times, Le Monde, Libération archives; local press e.g. Premium Times, Cameroon Tribune, Al-Wasat),
+   media (British Pathé, INA, BBC Sporting Witness, YouTube official uploads) -> m:[[title,url,'فيديو'|'صورة'|'جريدة'|'صوت']].
+3) 2+ independent hosts -> c; one -> p; conflict -> r:'d' + dis line stating both versions and sources; prefer contemporary/local.
+4) Drop any detail not confirmed. Sites blocked to WebFetch (e.g. rfi.fr) are cited as links only, never bypassed.
+5) Write st (3-line summary), fx (3 facts), hk (catchy title), qa (3-5, include tournament name + year), ln (cross-links), vf (what verified it).
