@@ -33,3 +33,4 @@ Each new tournament also needs: edComp() mapping in build_hist.py (Transfermarkt
 - Tier B (light): domestic cups, super cups, Intercontinental, CAF CL, Arab club cup, top-5 leagues.
   Short: champion, final/top scorer, 1-3 key stories only for notable seasons, from knowledge (r:'p'), few sources.
 - Claude, not ChatGPT, writes and arranges everything in the library.
+- Leagues/cups detail (user, 2026-12-08): per season keep champion, champion coach, top scorer, relegated/promoted, and odd events; stories only for notable seasons. Prefer deriving champion/relegation from user's collected season tables when present.
