@@ -34,3 +34,19 @@ Each new tournament also needs: edComp() mapping in build_hist.py (Transfermarkt
   Short: champion, final/top scorer, 1-3 key stories only for notable seasons, from knowledge (r:'p'), few sources.
 - Claude, not ChatGPT, writes and arranges everything in the library.
 - Leagues/cups detail (user, 2026-12-08): per season keep champion, champion coach, top scorer, relegated/promoted, and odd events; stories only for notable seasons. Prefer deriving champion/relegation from user's collected season tables when present.
+
+## Everything agreed with the user (read fully before working)
+Language/style: Jordanian Arabic only, no English translations; English only on its own line. Everyday spoken names, never literal.
+Hard rules: never lose the library; no season deletion anywhere (all delete buttons removed on purpose); no CAPTCHA bypass; TM pacing;
+email private; public repo = code + public football facts only; one Safari loader script; new features live inside «مباريات البطولات».
+Story rules: per-story source; prefer contemporary/local-language press; show disputes; reliability c/p/d/u; 4 levels; depth not by count
+(diversity, importance, rarity, source quality); link players/coaches/clubs/countries across tournaments; no duplicate stories/questions.
+Built so far (keep working): timeline (hub button, from 1863, awards/finals/saved seasons, opens seasons in library), Arab-first ordering,
+individual awards section, continent->country grouping, logos/photos from library cache, stories library (hub + timeline + season button),
+🎙 record/memorize script (full tournament, both final lineups, hide mode), missing-seasons report, wide sheet on iPad, error panel instead of blank page.
+Known gaps: lineup player names may show in English (nm() lacks names) -> fix first; tournament logos only for few codes;
+WC/EURO/CL depth low (stories from knowledge, r:'p'); AFAC, COPA, KLUB, CONC have summaries only (0 ev stories).
+User workflow: user records stories with iPhone Voice Memos (single file, Resume at end); trains for Challenge 30 on ready tournaments.
+Thursday order: 1) Arabic lineup names 2) logos 3) completeness rec lines (hat-tricks/awards/biggest wins) for EURO, CL, AFCN, AFAC, COPA, GOLD
+4) Tier A tournaments merging user's ChatGPT files (Gulf Cup, Arab Cup, Asian Cup, AFC CL, Arab Club Cup, CAF CL; COPA/Libertadores pre-1970)
+5) European Tier A from knowledge (EL, CWC) 6) Tier B cups/leagues light. Keep replies short to save usage.
