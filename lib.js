@@ -3440,6 +3440,7 @@ EDST.CONC={name:'كأس القارات',lab:{h:'المستضيف',n:'عدد ال
 // كل غريبة (ev) ممكن تكون نص أو كائن: {t: النص، l: مستوى الحفظ 1–4، s: [[مصدر،رابط]...]، r: درجة الموثوقية (c/p/d/u)، m: [[عنوان،رابط،نوع]] صور/فيديو/جرايد، k: [تصنيفات]}
 // edAdd: بيضيف على نسخة موجودة بدون تكرار: ev، qa، src، ln، dis، med (وسائط النسخة)، vf
 function edAdd(k,M){const C=EDST[k];if(!C)return;for(const y in M){const s=C.ed[y];if(!s)continue;const x=M[y];
+  if(x.rec){s.rec=(s.rec||[]).filter(r=>!x.rec.some(z=>z[1]===r[1])).concat(x.rec)}
   if(x.ev){const hv=new Set((s.ev||[]).map(e=>edNorm(edEvT(e))));s.ev=(s.ev||[]).concat(x.ev.filter(e=>{const n=edNorm(edEvT(e));if(hv.has(n))return false;hv.add(n);return true}))}
   if(x.qa){const hq=new Set(s.qa.map(q=>edNorm(q[0])));x.qa.forEach(q=>{const n=edNorm(q[0]);if(!hq.has(n)){hq.add(n);s.qa.push(q)}})}
   ['src','ln','dis','med'].forEach(f=>{if(x[f]){const have=new Set((s[f]||[]).map(v=>JSON.stringify(v)));s[f]=(s[f]||[]).concat(x[f].filter(v=>!have.has(JSON.stringify(v))))}});if(x.vf)s.vf=x.vf}}
@@ -3486,7 +3487,7 @@ let EDIX=null;
 function edEntIndex(){if(EDIX)return EDIX;const forms=[];EDENT.forEach(r=>{const [n,t,...al]=r;[n,...al].forEach(f=>forms.push({f,n,t}))});forms.sort((a,b)=>b.f.length-a.f.length);
   const AR='؀-ۿ';const rx=forms.map(o=>({o,re:new RegExp('(^|[^'+AR+'])([وبلف])?'+o.f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^'+AR+'])','g')}));
   const MASK=/كوبا أمريكا|أمريكا الجنوبية|أمريكا الشمالية|أمريكا الوسطى|أمريكا اللاتينية|الكأس الذهبية/g;
-  const by=new Map(),of={};for(const k in EDST){const C=EDST[k];for(const y in C.ed){const s=C.ed[y];let txt=[s.st,s.hk,s.f,s.c,s.s,s.h].concat(s.fx||[],(s.ev||[]).map(edEvT),s.ln||[]).join(' \n ').replace(MASK,' ');const got=new Set();
+  const by=new Map(),of={};for(const k in EDST){const C=EDST[k];for(const y in C.ed){const s=C.ed[y];let txt=[s.st,s.hk,s.f,s.c,s.s,s.h].concat((s.rec||[]).map(r=>r[2])).concat(s.fx||[],(s.ev||[]).map(edEvT),s.ln||[]).join(' \n ').replace(MASK,' ');const got=new Set();
     rx.forEach(({o,re})=>{re.lastIndex=0;if(re.test(txt)){got.add(o.n+'|'+o.t);re.lastIndex=0;txt=txt.replace(re,'$1 ')}});
     of[k+'|'+y]=[...got];got.forEach(g=>{if(!by.has(g))by.set(g,[]);by.get(g).push({k,y:+y})})}}
   EDIX={by,of};return EDIX}
@@ -3541,7 +3542,7 @@ function edBlock(s,y,open,go){const L=s.lab||{};const evs=(s.ev||[]);const SC=ed
    s.dis&&s.dis.length?H('div',null,H('b',null,'⚖️ مختلف عليه بين المصادر'),H('ul',null,s.dis.map(t=>H('li',null,t)))):null,
    s.src&&s.src.length?H('div',null,H('b',null,'📚 المصادر'),H('ul',null,s.src.map(([t,u])=>H('li',null,H('a',{href:u,target:'_blank',rel:'noopener'},t))))):null,
    s.vf?H('div',{class:'mut'},'✔︎ طريقة التحقق: '+s.vf):null);
-  return H('div',{class:'ed',id:'ed-'+s.k+'-'+y},H('h3',null,'🏆 '+s.compName+' '+(s.yl||y)+' ',H('span',{class:'sc',title:'عمق النسخة: قصص موثّقة + تنوع + جودة مصادر + ندرة + وسائط + روابط'},'📊 '+SC.v+' · '+SC.g)),H('div',{class:'hk'},s.hk||''),H('div',{class:'ln'},'🏟 '+(L.h||'الاستضافة')+': '+(s.h||'—')),H('div',{class:'ln'},'🏆 النهائي: '+(s.f||'—')),H('div',{class:'ln'},'👔 مدرب البطل: '+(s.c||'—')),H('div',{class:'ln'},'👟 '+(L.s||'الهداف')+': '+(s.s||'—')),D)}
+  return H('div',{class:'ed',id:'ed-'+s.k+'-'+y},H('h3',null,'🏆 '+s.compName+' '+(s.yl||y)+' ',H('span',{class:'sc',title:'عمق النسخة: قصص موثّقة + تنوع + جودة مصادر + ندرة + وسائط + روابط'},'📊 '+SC.v+' · '+SC.g)),H('div',{class:'hk'},s.hk||''),H('div',{class:'ln'},'🏟 '+(L.h||'الاستضافة')+': '+(s.h||'—')),H('div',{class:'ln'},'🏆 النهائي: '+(s.f||'—')),H('div',{class:'ln'},'👔 مدرب البطل: '+(s.c||'—')),H('div',{class:'ln'},'👟 '+(L.s||'الهداف')+': '+(s.s||'—')),(s.rec||[]).map(r=>H('div',{class:'ln'},r[0]+' '+r[1]+': '+r[2])),D)}
 // ---------- بيانات المكتبة نفسها للخط الزمني: النهائيات المجموعة + الجوائز + المواسم المحفوظة ----------
 let HDC=null,HDT=0;
 function awName(w){const a=String(w&&w.a||'').replace(/\s*\([^)]*\)\s*$/,'').trim(),e=String(w&&w.e||'').replace(/\s*\([^)]*\)\s*$/,'').trim();if(/[؀-ۿ]/.test(a))return a;if(e&&typeof nm==='function'){try{const x=nm(e);if(x)return x}catch(er){}}return e||a}
@@ -3600,7 +3601,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
   function lines(y){const s=edByYear(y).find(o=>o.k===K);if(!s)return [];const F=FN[y];const L=[];
     L.push(['h','🏆 '+s.compName+' '+s.yl]);if(s.hk)L.push(['p',s.hk]);
     if(s.h)L.push(['f',(s.lab&&s.lab.h||'الاستضافة')+': ',s.h]);if(s.f)L.push(['f','النهائي: ',s.f]);if(s.c&&s.c!=='—')L.push(['f','مدرب البطل: ',s.c]);if(s.s&&s.s!=='—')L.push(['f',(s.lab&&s.lab.s||'الهداف')+': ',s.s]);
-    if(s.st)L.push(['p',s.st]);
+    (s.rec||[]).forEach(r=>L.push(['f',r[0]+' '+r[1]+': ',r[2]]));if(s.st)L.push(['p',s.st]);
     const ev=(s.ev||[]).map(edEvT);if(ev.length){L.push(['b','🎢 الغرائب:']);ev.forEach((t,i)=>L.push(['p',(i+1)+'. '+t]))}
     if(F&&F.W){if(F.gl&&F.gl.length)L.push(['f','أهداف النهائي: ',F.gl.join('، ')]);[F.W,F.R].forEach((S,i)=>{if(!S||!S.t)return;L.push(['b',(i?'🥈 ':'🥇 ')+'تشكيلة '+hAr(S.t)+(S.co?' — المدرب ':''),S.co?hAr(S.co):'']);if(S.xi.length)L.push(['x',S.xi.map(hAr)]);else L.push(['m','التشكيلة مش محفوظة بهالموسم'])})}
     else L.push(['m','📥 التشكيلتين لسا مش بمكتبتك — اجمع موسم '+s.yl+' من أداة جمع البطولات وبيطلعوا هون'])
@@ -4605,6 +4606,49 @@ EDST.GOLD={name:'الكأس الذهبية',short:'الكأس الذهبية',na
  ev:[e('هدف ألفاريز د77 انحسب بعد ما الفار لغى قرار التسلل',1,G.ESPN25,G.USS25),e('المكسيك 2–0 السعودية بربع النهائي',2,G.FOX25),e('اللقب العاشر للمكسيك — رقم قياسي',2,G.ESPN25),e('دياز دي ليون البنمي هداف بـ6',3,G.OV)],src:[G.OV,G.ESPN25,G.USS25,G.FOX25],vf:'RSSSF + ESPN + الاتحاد الأمريكي + FOX'}
 }};
 })();
+
+// ================= 🎩 كأس العالم: كل الهاتريكات بكل نسخة + جوائز 2026 =================
+(function(){
+const WP=['ويكيبيديا — قائمة هاتريكات كأس العالم','https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_hat-tricks'];
+const ES=['ESPN — مين سجّل هاتريك بكأس العالم','https://www.espn.com/soccer/story/_/id/48780088/which-players-scored-hat-trick-world-cup'];
+const KN=['Khel Now — كل هاتريكات كأس العالم','https://khelnow.com/football/world-football-list-all-hat-tricks-fifa-world-cup-202606'];
+const AJ=['الجزيرة — جوائز كأس العالم 2026','https://www.aljazeera.com/sports/2026/7/20/mbappe-takes-home-second-golden-boot-spain-sweeps-world-cup-awards'];
+const HT=(t)=>({rec:[['🎩','الهاتريكات',t]],src:[WP]});
+const M={
+1930:HT('بيرت باتنود (أمريكا) ضد الباراغواي 3–0 — أول هاتريك بتاريخ كأس العالم · غييرمو ستابيلي (الأرجنتين) ضد المكسيك 6–3 · بيدرو سيا (الأوروغواي) ضد يوغسلافيا 6–1'),
+1934:HT('أنجيلو سكيافيو (إيطاليا) ضد أمريكا 7–1 · إدموند كونن (ألمانيا) ضد بلجيكا 5–2 · أولدريخ نييدلي (تشيكوسلوفاكيا) ضد ألمانيا 3–1'),
+1938:HT('إرنست فيليموفسكي (بولندا) 4 أهداف ضد البرازيل وخسر 5–6 بالتمديد · ليونيداس (البرازيل) ضد بولندا بنفس المباراة · غوستاف فيترستروم وهاري أندرسون (السويد) الاثنين ضد كوبا 8–0'),
+1950:HT('أوسكار ميغيز (الأوروغواي) ضد بوليفيا 8–0 · أديمير (البرازيل) 4 أهداف ضد السويد 7–1'),
+1954:HT('8 هاتريكات — رقم قياسي لنسخة وحدة لحد اليوم: كوتشيش (المجر) ضد كوريا الجنوبية 9–0، وكمان 4 ضد ألمانيا الغربية 8–3 · إريك بروبست (النمسا) ضد تشيكوسلوفاكيا 5–0 · كارلوس بورخيس (الأوروغواي) ضد اسكتلندا 7–0 · برهان سارغين (تركيا) ضد كوريا الجنوبية 7–0 · ماكس مورلوك (ألمانيا الغربية) ضد تركيا 7–2 · تيودور فاغنر (النمسا) ضد سويسرا 7–5 · يوزيف هوغي (سويسرا) بنفس المباراة وخسر'),
+1958:HT('جوست فونتين (فرنسا) ضد الباراغواي 7–3، وكمان 4 ضد ألمانيا الغربية 6–3 · بيليه (البرازيل) ضد فرنسا 5–2 بنص النهائي وعمره 17'),
+1962:HT('فلوريان ألبرت (المجر) ضد بلغاريا 6–1 — الوحيد بالنسخة'),
+1966:HT('أوزيبيو (البرتغال) 4 أهداف ضد كوريا الشمالية 5–3 · جيف هيرست (إنجلترا) ضد ألمانيا الغربية 4–2 بالنهائي'),
+1970:HT('غيرد مولر (ألمانيا الغربية) مرتين: ضد بلغاريا 5–2 وضد البيرو 3–1'),
+1974:HT('دوشان باييفيتش (يوغسلافيا) ضد زائير 9–0 · أندريه شارماخ (بولندا) ضد هايتي 7–0'),
+1978:HT('روب ريزنبرينك (هولندا) ضد إيران 3–0 · تيوفيلو كوبياس (البيرو) ضد إيران 4–1'),
+1982:HT('لازلو كيش (المجر) ضد السلفادور 10–1 كبديل، بـ7 دقايق (69–76) · رومينيغه (ألمانيا الغربية) ضد تشيلي 4–1 · بونييك (بولندا) ضد بلجيكا 3–0 · باولو روسي (إيطاليا) ضد البرازيل 3–2'),
+1986:HT('بريبن إلكيير (الدنمارك) ضد الأوروغواي 6–1 · غاري لينيكر (إنجلترا) ضد بولندا 3–0 · إيغور بيلانوف (الاتحاد السوفيتي) ضد بلجيكا وخسر 3–4 بالتمديد · بوتراغينيو (إسبانيا) 4 أهداف ضد الدنمارك 5–1'),
+1990:HT('ميتشل (إسبانيا) ضد كوريا الجنوبية 3–1 · توماش سكوهرافي (تشيكوسلوفاكيا) ضد كوستاريكا 4–1'),
+1994:HT('باتيستوتا (الأرجنتين) ضد اليونان 4–0 · أوليغ سالينكو (روسيا) 5 أهداف ضد الكاميرون 6–1 — رقم قياسي بمباراة وحدة'),
+1998:HT('باتيستوتا (الأرجنتين) ضد جامايكا 5–0 — أول لاعب بهاتريك بنسختين'),
+2002:HT('كلوزه (ألمانيا) ضد السعودية 8–0، الثلاثة بالراس · باوليتا (البرتغال) ضد بولندا 4–0'),
+2006:HT('ولا هاتريك — النسخة الوحيدة من 1930 بدون هاتريك'),
+2010:HT('هيغواين (الأرجنتين) ضد كوريا الجنوبية 4–1 — الوحيد بالنسخة'),
+2014:HT('توماس مولر (ألمانيا) ضد البرتغال 4–0 · شاكيري (سويسرا) ضد هندوراس 3–0'),
+2018:HT('كريستيانو رونالدو (البرتغال) ضد إسبانيا 3–3 · هاري كين (إنجلترا) ضد بنما 6–1'),
+2022:HT('غونسالو راموس (البرتغال) ضد سويسرا 6–1 · مبابي (فرنسا) ضد الأرجنتين 3–3 بالنهائي — ثاني هاتريك بنهائي بعد هيرست'),
+2026:{rec:[['🎩','الهاتريكات','ميسي (الأرجنتين) ضد الجزائر 3–0 · جوناثان ديفيد (كندا) ضد قطر 6–0 · ديمبيلي (فرنسا) ضد النرويج 4–1 · ساكا (إنجلترا) ضد فرنسا 6–4 بمباراة المركز الثالث'],
+  ['🏅','الكرة الذهبية','رودري (إسبانيا) — الفضية ميسي، والبرونزية مبابي'],['👟','الحذاء الذهبي','مبابي (فرنسا) — 10 أهداف و4 تمريرات حاسمة'],['🧤','القفاز الذهبي','أوناي سيمون (إسبانيا) — 7 مباريات بشباك نظيفة'],['🌱','أفضل لاعب شاب','باو كوبارسي (إسبانيا)'],['🤝','اللعب النظيف','هولندا'],['⚽','هدف النهائي','فيران توريس البديل د106 — إسبانيا 1–0 الأرجنتين، 19 تموز 2026']],
+  ev:[{t:'4 هاتريكات بالنسخة: ميسي وجوناثان ديفيد وديمبيلي وساكا — وهاتريك ساكا بمباراة المركز الثالث (6–4 على فرنسا) هو آخر هاتريك بتاريخ كأس العالم',l:2,s:[ES,KN]},
+   {t:'إسبانيا أخذت معظم الجوائز الفردية: رودري الكرة الذهبية، وأوناي سيمون القفاز، وكوبارسي أفضل شاب',l:2,s:[AJ]}],
+  qa:[['مين سجّل هاتريك ضد الجزائر بكأس العالم 2026؟','ميسي — الأرجنتين 3–0'],['مين سجّل هاتريك بمباراة المركز الثالث بكأس العالم 2026؟','بوكايو ساكا — إنجلترا 6–4 فرنسا'],['مين أخذ الكرة الذهبية بكأس العالم 2026؟','رودري (إسبانيا)'],['مين أخذ القفاز الذهبي بكأس العالم 2026؟','أوناي سيمون (إسبانيا)'],['مين سجّل هدف نهائي كأس العالم 2026؟','فيران توريس (د106)']],
+  dis:['نتيجة فرنسا والنرويج: ويكيبيديا وESPN بيقولوا 4–1، وKhel Now بيقول 3–1 — اعتمدت 4–1'],src:[WP,ES,KN,AJ]}
+};
+edAdd('FIWC',M);
+})();
+// أسئلة متكررة بنفس النص بين بطولات: نضيف اسم البطولة
+(function(){const fx=(k,y,a,b)=>{const s=EDST[k]&&EDST[k].ed[y];if(s&&s.qa)s.qa.forEach(q=>{if(q[0]===a)q[0]=b})};
+fx('CL',1990,'مين سجّل هدف نهائي 1990؟','مين سجّل هدف نهائي كأس أوروبا للأبطال 1990؟');fx('CONC',1992,'مين خسر نهائي 1992؟','مين خسر نهائي كأس القارات 1992؟');})();
 
 
 // ---------- 🅰️ أكثر صناعة للأهداف عبر التاريخ (موقع UEFA) · 🧤 كلين شيت · 🏟 المباريات القياسية · 📖 قصص النسخ · 📈 أرقام الموسم ----------
@@ -10282,7 +10326,7 @@ let op = true; try { op = localStorage.getItem('tmEdOpen') !== '0'; } catch (e) 
 const fact = (i, l, v) => h('div', { class: 'edi' }, h('span', { class: 'edic' }, i), h('span', null, h('small', null, l), h('b', null, v)));
 const det = h('details', { class: 'card pad edst', open: op ? '' : null },
 h('summary', null, h('b', null, '📖 قصة ' + s.compName + ' ' + (s.yl || s.year)), h('div', { class: 'muted small edhk' }, s.hk)),
-h('div', { class: 'edg' }, fact('🏟', (s.lab && s.lab.h) || 'الاستضافة', s.h), s.n != null ? fact('👥', (s.lab && s.lab.n) || 'عدد المنتخبات', String(s.n)) : null, fact('🏆', 'النهائي', s.f), fact('👔', 'مدرب البطل', s.c), fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s)),
+h('div', { class: 'edg' }, fact('🏟', (s.lab && s.lab.h) || 'الاستضافة', s.h), s.n != null ? fact('👥', (s.lab && s.lab.n) || 'عدد المنتخبات', String(s.n)) : null, fact('🏆', 'النهائي', s.f), fact('👔', 'مدرب البطل', s.c), fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s), (s.rec || []).map(r => fact(r[0], r[1], r[2]))),
 h('p', { class: 'edp' }, s.st), h('ul', { class: 'edf' }, s.fx.map(x => h('li', null, x))),
 s.ev && s.ev.length ? h('div', { class: 'edev' }, h('b', null, '🎢 غرائب البطولة'), h('ul', { class: 'edf' }, s.ev.map(x => { const X = typeof x === 'string' ? { t: x, l: 3 } : x; const R = (window.__TMED || null) ? (window.__TMED || null).rel(x, s) : null; const MI = { 'فيديو': '🎞', 'صورة': '📷', 'جريدة': '📰', 'صوت': '🎧' }; return h('li', null, h('span', { class: 'edlv l' + (X.l || 3) }, ['','أساسي','متقدم','خبراء','موسوعي'][X.l || 3]), R ? h('span', { class: 'edrl ' + R.k, title: 'درجة الموثوقية' }, R.ic + ' ' + R.lab) : null, ' ', X.t, (X.s || []).map(([t, u]) => h('a', { class: 'edsl', href: u, target: '_blank', rel: 'noopener' }, '📎 ' + t)), (X.m || []).map(([t, u, ty]) => h('a', { class: 'edsl edmd', href: u, target: '_blank', rel: 'noopener' }, (MI[ty] || '🎞') + ' ' + t))); }))) : null,s.med && s.med.length ? h('div', { class: 'edev' }, h('b', null, '🎞 صور وفيديوهات وجرايد من وقتها'), h('div', null, s.med.map(([t, u, ty]) => h('a', { class: 'edsl edmd', href: u, target: '_blank', rel: 'noopener' }, ({ 'فيديو': '🎞', 'صورة': '📷', 'جريدة': '📰', 'صوت': '🎧' }[ty] || '🎞') + ' ' + t)))) : null,s.ln && s.ln.length ? h('div', { class: 'edev' }, h('b', null, '🔗 اربطها ببعض'), h('ul', { class: 'edf' }, s.ln.map(x => h('li', null, x)))) : null,(() => { const E = (window.__TMED || null) ? (window.__TMED || null).ents(s.comp, s.year) : []; return E.length ? h('div', { class: 'edev edent' }, h('b', null, '🧭 نفس الأسماء بنسخ ثانية'), E.slice(0, 12).map(o => h('div', null, o.ic + ' ' + o.n + ': ', o.L.slice(0, 5).map(L => h('a', { class: 'edsl', href: '#', onclick: ev => { ev.preventDefault(); (window.__TMED || null) && (window.__TMED || null).year(L.y, { fromViewer: true, focus: L.k }); } }, L.lab))))) : null; })(),s.dis && s.dis.length ? h('div', { class: 'edev eddis' }, h('b', null, '⚖️ مختلف عليه بين المصادر'), h('ul', { class: 'edf' }, s.dis.map(x => h('li', null, x)))) : null,s.src && s.src.length ? h('details', { class: 'edq' }, h('summary', null, '📚 المصادر (' + s.src.length + ')' + (s.vf ? ' · ✔︎ متحقق' : '')), s.vf ? h('div', { class: 'muted small' }, s.vf) : null, h('ul', { class: 'edf' }, s.src.map(([t, u]) => h('li', null, h('a', { class: 'lk', href: u, target: '_blank', rel: 'noopener' }, t))))) : null,(() => { const SC = (window.__TMED || null) ? (window.__TMED || null).score(s) : null; return SC ? h('div', { class: 'muted small', style: 'margin-top:6px' }, '📊 عمق النسخة: ' + SC.v + '/100 (' + SC.g + ') — ' + SC.own + ' غريبة بمصدرها · ' + SC.cats.length + ' أنواع قصص · ' + SC.med + ' صورة/فيديو/جريدة') : null; })(),window.__TMED ? h('div', { class: 'row', style: 'margin-top:8px;gap:6px;flex-wrap:wrap' }, h('button', { class: 'btn sm', onclick: () => window.__TMED.year(s.year, { fromViewer: true, focus: s.comp }) }, '🕰 الخط الزمني ' + s.year), h('button', { class: 'btn sm', onclick: () => window.__TMED.stories(s.comp, null, { fromViewer: true }) }, '📖 كل قصص البطولة'), h('button', { class: 'btn sm', onclick: () => window.__TMED.prog() }, '📋 سجل التقدم')) : null,
 h('details', { class: 'edq' }, h('summary', null, '🎯 اختبر حالك (' + s.qa.length + ' أسئلة)'), s.qa.map(([q, a]) => h('details', { class: 'edqa' }, h('summary', null, q), h('div', null, '✅ ' + a)))));

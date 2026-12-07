@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -78,5 +78,6 @@ box.append(h('div', { class: 'muted', style: 'margin-top:8px' }, '✅ كاملي
 return det;
 }
 function libNav() {""")
+rep("fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s)),","fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s), (s.rec || []).map(r => fact(r[0], r[1], r[2]))),")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

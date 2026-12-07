@@ -2,6 +2,7 @@
 // كل غريبة (ev) ممكن تكون نص أو كائن: {t: النص، l: مستوى الحفظ 1–4، s: [[مصدر،رابط]...]، r: درجة الموثوقية (c/p/d/u)، m: [[عنوان،رابط،نوع]] صور/فيديو/جرايد، k: [تصنيفات]}
 // edAdd: بيضيف على نسخة موجودة بدون تكرار: ev، qa، src، ln، dis، med (وسائط النسخة)، vf
 function edAdd(k,M){const C=EDST[k];if(!C)return;for(const y in M){const s=C.ed[y];if(!s)continue;const x=M[y];
+  if(x.rec){s.rec=(s.rec||[]).filter(r=>!x.rec.some(z=>z[1]===r[1])).concat(x.rec)}
   if(x.ev){const hv=new Set((s.ev||[]).map(e=>edNorm(edEvT(e))));s.ev=(s.ev||[]).concat(x.ev.filter(e=>{const n=edNorm(edEvT(e));if(hv.has(n))return false;hv.add(n);return true}))}
   if(x.qa){const hq=new Set(s.qa.map(q=>edNorm(q[0])));x.qa.forEach(q=>{const n=edNorm(q[0]);if(!hq.has(n)){hq.add(n);s.qa.push(q)}})}
   ['src','ln','dis','med'].forEach(f=>{if(x[f]){const have=new Set((s[f]||[]).map(v=>JSON.stringify(v)));s[f]=(s[f]||[]).concat(x[f].filter(v=>!have.has(JSON.stringify(v))))}});if(x.vf)s.vf=x.vf}}
@@ -48,7 +49,7 @@ let EDIX=null;
 function edEntIndex(){if(EDIX)return EDIX;const forms=[];EDENT.forEach(r=>{const [n,t,...al]=r;[n,...al].forEach(f=>forms.push({f,n,t}))});forms.sort((a,b)=>b.f.length-a.f.length);
   const AR='؀-ۿ';const rx=forms.map(o=>({o,re:new RegExp('(^|[^'+AR+'])([وبلف])?'+o.f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^'+AR+'])','g')}));
   const MASK=/كوبا أمريكا|أمريكا الجنوبية|أمريكا الشمالية|أمريكا الوسطى|أمريكا اللاتينية|الكأس الذهبية/g;
-  const by=new Map(),of={};for(const k in EDST){const C=EDST[k];for(const y in C.ed){const s=C.ed[y];let txt=[s.st,s.hk,s.f,s.c,s.s,s.h].concat(s.fx||[],(s.ev||[]).map(edEvT),s.ln||[]).join(' \n ').replace(MASK,' ');const got=new Set();
+  const by=new Map(),of={};for(const k in EDST){const C=EDST[k];for(const y in C.ed){const s=C.ed[y];let txt=[s.st,s.hk,s.f,s.c,s.s,s.h].concat((s.rec||[]).map(r=>r[2])).concat(s.fx||[],(s.ev||[]).map(edEvT),s.ln||[]).join(' \n ').replace(MASK,' ');const got=new Set();
     rx.forEach(({o,re})=>{re.lastIndex=0;if(re.test(txt)){got.add(o.n+'|'+o.t);re.lastIndex=0;txt=txt.replace(re,'$1 ')}});
     of[k+'|'+y]=[...got];got.forEach(g=>{if(!by.has(g))by.set(g,[]);by.get(g).push({k,y:+y})})}}
   EDIX={by,of};return EDIX}
@@ -103,7 +104,7 @@ function edBlock(s,y,open,go){const L=s.lab||{};const evs=(s.ev||[]);const SC=ed
    s.dis&&s.dis.length?H('div',null,H('b',null,'⚖️ مختلف عليه بين المصادر'),H('ul',null,s.dis.map(t=>H('li',null,t)))):null,
    s.src&&s.src.length?H('div',null,H('b',null,'📚 المصادر'),H('ul',null,s.src.map(([t,u])=>H('li',null,H('a',{href:u,target:'_blank',rel:'noopener'},t))))):null,
    s.vf?H('div',{class:'mut'},'✔︎ طريقة التحقق: '+s.vf):null);
-  return H('div',{class:'ed',id:'ed-'+s.k+'-'+y},H('h3',null,'🏆 '+s.compName+' '+(s.yl||y)+' ',H('span',{class:'sc',title:'عمق النسخة: قصص موثّقة + تنوع + جودة مصادر + ندرة + وسائط + روابط'},'📊 '+SC.v+' · '+SC.g)),H('div',{class:'hk'},s.hk||''),H('div',{class:'ln'},'🏟 '+(L.h||'الاستضافة')+': '+(s.h||'—')),H('div',{class:'ln'},'🏆 النهائي: '+(s.f||'—')),H('div',{class:'ln'},'👔 مدرب البطل: '+(s.c||'—')),H('div',{class:'ln'},'👟 '+(L.s||'الهداف')+': '+(s.s||'—')),D)}
+  return H('div',{class:'ed',id:'ed-'+s.k+'-'+y},H('h3',null,'🏆 '+s.compName+' '+(s.yl||y)+' ',H('span',{class:'sc',title:'عمق النسخة: قصص موثّقة + تنوع + جودة مصادر + ندرة + وسائط + روابط'},'📊 '+SC.v+' · '+SC.g)),H('div',{class:'hk'},s.hk||''),H('div',{class:'ln'},'🏟 '+(L.h||'الاستضافة')+': '+(s.h||'—')),H('div',{class:'ln'},'🏆 النهائي: '+(s.f||'—')),H('div',{class:'ln'},'👔 مدرب البطل: '+(s.c||'—')),H('div',{class:'ln'},'👟 '+(L.s||'الهداف')+': '+(s.s||'—')),(s.rec||[]).map(r=>H('div',{class:'ln'},r[0]+' '+r[1]+': '+r[2])),D)}
 // ---------- بيانات المكتبة نفسها للخط الزمني: النهائيات المجموعة + الجوائز + المواسم المحفوظة ----------
 let HDC=null,HDT=0;
 function awName(w){const a=String(w&&w.a||'').replace(/\s*\([^)]*\)\s*$/,'').trim(),e=String(w&&w.e||'').replace(/\s*\([^)]*\)\s*$/,'').trim();if(/[؀-ۿ]/.test(a))return a;if(e&&typeof nm==='function'){try{const x=nm(e);if(x)return x}catch(er){}}return e||a}
@@ -162,7 +163,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
   function lines(y){const s=edByYear(y).find(o=>o.k===K);if(!s)return [];const F=FN[y];const L=[];
     L.push(['h','🏆 '+s.compName+' '+s.yl]);if(s.hk)L.push(['p',s.hk]);
     if(s.h)L.push(['f',(s.lab&&s.lab.h||'الاستضافة')+': ',s.h]);if(s.f)L.push(['f','النهائي: ',s.f]);if(s.c&&s.c!=='—')L.push(['f','مدرب البطل: ',s.c]);if(s.s&&s.s!=='—')L.push(['f',(s.lab&&s.lab.s||'الهداف')+': ',s.s]);
-    if(s.st)L.push(['p',s.st]);
+    (s.rec||[]).forEach(r=>L.push(['f',r[0]+' '+r[1]+': ',r[2]]));if(s.st)L.push(['p',s.st]);
     const ev=(s.ev||[]).map(edEvT);if(ev.length){L.push(['b','🎢 الغرائب:']);ev.forEach((t,i)=>L.push(['p',(i+1)+'. '+t]))}
     if(F&&F.W){if(F.gl&&F.gl.length)L.push(['f','أهداف النهائي: ',F.gl.join('، ')]);[F.W,F.R].forEach((S,i)=>{if(!S||!S.t)return;L.push(['b',(i?'🥈 ':'🥇 ')+'تشكيلة '+hAr(S.t)+(S.co?' — المدرب ':''),S.co?hAr(S.co):'']);if(S.xi.length)L.push(['x',S.xi.map(hAr)]);else L.push(['m','التشكيلة مش محفوظة بهالموسم'])})}
     else L.push(['m','📥 التشكيلتين لسا مش بمكتبتك — اجمع موسم '+s.yl+' من أداة جمع البطولات وبيطلعوا هون'])

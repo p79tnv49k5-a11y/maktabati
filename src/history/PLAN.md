@@ -12,6 +12,9 @@
 - Spoken Jordanian Arabic, everyday name forms. No duplicate questions: include tournament name in question text.
 - Never invent details; drop anything unverified.
 
+## Completeness pass
+- wc_rec.js: every World Cup hat-trick 1930–2026 (field rec), 2026 awards. Next: same rec lines (hat-tricks, awards, biggest wins) for EURO, CL, AFCN, AFAC, COPA, GOLD.
+
 ## Done
 FIWC, EURO, CL (thin per-story sources), COPA, AFAC (no ev stories yet), KLUB, CONC, AFCN (deep), GOLD.
 
