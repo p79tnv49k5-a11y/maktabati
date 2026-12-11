@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_usc.js','l_ic.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -135,8 +135,9 @@ rep(o,"  if(k==='CAFCL'){const lb=String(meta&&meta.seasonLabel||'');const ds=(m
 
 # ===== 🏆 البطولات الخفيفة (كؤوس/سوبر/دوريات): ربط رمز ترانسفيرماركت بمفتاح القصص =====
 LIGHT=[('FAC','FAC','^fa-cup$'),('CDR','CDR','^copa-del-rey$'),('CIT','CIT','^italy-cup$'),('DFB','DFB','^dfb-pokal$'),('CGB','CGB','^efl-cup$'),('FRC','FRC','^coupe-de-france$')]
+_lc2="if(id==='USC'||/^uefa-supercup$/.test(sl))return 'USC';if(/^(WEPO|FIC1)$/.test(id)||/^(intercontinental-cup|fifa-intercontinental-cup)$/.test(sl))return 'IC';"
 _lc=''.join("if(id==='%s'||/%s/.test(sl))return '%s';"%(t,r,k) for k,t,r in LIGHT)
-rep("if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';","if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';"+_lc)
+rep("if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';","if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';"+_lc+_lc2)
 rep("if(k==='CL'||k==='EL'||k==='CWC'){const L=","if(k==='CL'||k==='EL'||k==='CWC'||"+'||'.join("k==='%s'"%k for k,t,r in LIGHT)+"){const L=")
 
 open('out.js','w',encoding='utf8').write(s)
