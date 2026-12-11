@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -132,6 +132,12 @@ rep(o,"  if(k==='ACC'){const ds=(matches||[]).map(m=>+String(m&&m.date||'').slic
 # ===== 🌍 دوري أبطال أفريقيا (ACL) =====
 o="  if(k==='AFCL'){"
 rep(o,"  if(k==='CAFCL'){const lb=String(meta&&meta.seasonLabel||'');const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const m4=lb.match(/(\\d{4})/),m2=lb.match(/^(\\d{2})\\/(\\d{2})$/);const c2=m2?(+m2[2]>50?1900:2000)+(+m2[2]):0;const sn=+(meta&&meta.season)||0;for(const c of [m4&&+m4[1],c2,ds[ds.length-1],sn+1])if(c&&E[c])return pack(c);return null}\n"+o)
+
+# ===== 🏆 البطولات الخفيفة (كؤوس/سوبر/دوريات): ربط رمز ترانسفيرماركت بمفتاح القصص =====
+LIGHT=[('FAC','FAC','^fa-cup$')]
+_lc=''.join("if(id==='%s'||/%s/.test(sl))return '%s';"%(t,r,k) for k,t,r in LIGHT)
+rep("if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';","if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';"+_lc)
+rep("if(k==='CL'||k==='EL'||k==='CWC'){const L=","if(k==='CL'||k==='EL'||k==='CWC'||"+'||'.join("k==='%s'"%k for k,t,r in LIGHT)+"){const L=")
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
