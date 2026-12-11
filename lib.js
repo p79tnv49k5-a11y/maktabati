@@ -15281,12 +15281,26 @@ return { value: val, label };
 };
 const seen = new Set(), cy = new Date().getFullYear();
 const clip = l => l.filter(x => x.value && /^\d{4}$/.test(x.value) && (parseInt(x.label, 10) || 0) <= cy + 1 && !seen.has(x.value) && seen.add(x.value));
-let list = [];
-const grab = (dc, html) => { if (list.length >= 3) return; seen.clear(); list = clip(pick(dc)); if (list.length < 3 && html) { const ys = new Map(); ((h0, r0) => { const M = h0.match(r0) || []; return new Set(M).size >= 3 ? M.join(' ') : h0; })(String(html), new RegExp('/(?:pokal)?wettbewerb/' + c.id + '/saison_id/\\d{4}', 'gi')).replace(/saison_id[\/=](\d{4})/g, (m0, y) => { if (!ys.has(y)) ys.set(y, String(+y + 1)); return m0; }); if (ys.size >= 3) { seen.clear(); list = clip(Array.from(ys, ([value, label]) => ({ value, label, g: 1 })).sort((x, y) => y.value - x.value)); } } };
+const strong = new Map(), weak = new Map();
+const lab = v => { try { return TM_SEASON_LABEL({ id: c.id, season: v }, []) || String(+v + 1); } catch (e) { return String(+v + 1); } };
+const put = (M, v, l) => { if (/^\d{4}$/.test(v) && !M.has(v)) M.set(v, { value: v, label: l || lab(v), g: 1 }); };
+let selN = 0;
+const grab = (dc, html) => {
+if (!dc && !html) return;
+if (dc) { try { const p = pick(dc); if (p.length >= 3 && !p[0].g) { selN = Math.max(selN, p.length); p.forEach(x => { if (/^\d{4}$/.test(x.value) && !strong.has(x.value)) strong.set(x.value, x); }); } } catch (e) {} }
+const h = String(html || (dc && dc.documentElement ? dc.documentElement.innerHTML : '') || '');
+const r1 = new RegExp('/(?:pokal)?wettbewerb/' + c.id + '(?:/saison_id/|(?:/[^"\'\\s<>?]*)?\\?(?:[^"\'\\s<>]*?&(?:amp;)?)?saison_id=)(\\d{4})', 'gi');
+let m, k = 0; while ((m = r1.exec(h))) { put(strong, m[1]); k++; }
+const r2 = /saison_id[\/=](\d{4})/g; while ((m = r2.exec(h))) put(weak, m[1]);
+if (dc) $$(dc, '[data-value], [data-saison]').forEach(el => { const v = el.getAttribute('data-value') || el.getAttribute('data-saison') || ''; if (/^\d{4}$/.test(v)) put(el.closest('tm-select-box, [class*="select"], [class*="saison"], [class*="season"]') ? strong : weak, v); });
+};
+const fetchIn = async u => { try { const d = await getDoc(u, 1); if (d) grab(d, d.documentElement.innerHTML); } catch (e) { if (e.message === 'STOP') throw e; } };
 if (onComp(c)) grab(document, document.documentElement.innerHTML);
-if (list.length < 3) { try { const d = await getDoc(U.home(c)); grab(d, d.documentElement.innerHTML); } catch (e) { if (e.message === 'STOP') throw e; } }
-for (const u of [`${c.origin}/${c.slug || '-'}/erfolge/${c.kind}/${c.id}`, U.fix(c)]) { if (list.length >= 3) break; try { const d = await getDoc(u, 1); grab(d, d.documentElement.innerHTML); } catch (e) { if (e.message === 'STOP') throw e; } }
-if (list.length < 3) { try { const fd = await seasonFrame(U.home(c)); if (fd && !isHuman(fd)) grab(fd, fd.documentElement.innerHTML); } catch (e) {} }
+else await fetchIn(U.home(c));
+if (selN < 10) await fetchIn(`${c.origin}/${c.slug || '-'}/erfolge/${c.kind}/${c.id}`);
+if (strong.size < 3) await fetchIn(U.fix(c));
+if (strong.size < 3) { try { const fd = await seasonFrame(U.home(c)); if (fd && !isHuman(fd)) grab(fd, fd.documentElement.innerHTML); } catch (e) {} }
+let list = Array.from(strong.size >= 3 ? strong.values() : new Map([...weak, ...strong]).values()).sort((x, y) => y.value - x.value);
 if (list.length < 3 && /^FIWC$/i.test(String(c.id || ''))) { list = []; for (let y = 2026; y >= 1930; y -= 4) if (y !== 1942 && y !== 1946) list.push({ value: String(y - 1), label: String(y) }); }
 seen.clear();
 return clip(list);
