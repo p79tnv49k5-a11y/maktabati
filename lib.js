@@ -2554,7 +2554,7 @@ EURO:{name:'كأس أمم أوروبا (يورو)',ed:{
  qa:[['مين فاز بيورو 2024؟','إسبانيا على إنجلترا 2–1'],['مين سجّل هدف فوز إسبانيا بنهائي يورو 2024؟','ميكيل أويارسابال (د 86)'],['مين أصغر لاعب وأصغر هداف بتاريخ اليورو؟','لامين يامال (2024)'],['كم لقب يورو لإسبانيا بعد 2024؟','4 (رقم قياسي)']]}
 }}};
 // مفتاح البطولة من بيانات الموسم (ترانسفيرماركت بيستعمل رمز لكل نسخة يورو)
-function edComp(meta){const id=String(meta&&meta.id||''),sl=String(meta&&meta.slug||'');if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(UEFA|EL)$/.test(id)||/^(uefa-cup|europa-league)$/.test(sl))return 'EL';if(id==='EPP'||/pokalsieger|cup-winners/.test(sl))return 'CWC';if(id==='ARBC'||/arab-club-champions/.test(sl))return 'ACC';if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';if(id==='FAC'||/^fa-cup$/.test(sl))return 'FAC';if(id==='CDR'||/^copa-del-rey$/.test(sl))return 'CDR';if(id==='CIT'||/^italy-cup$/.test(sl))return 'CIT';if(id==='DFB'||/^dfb-pokal$/.test(sl))return 'DFB';if(id==='CGB'||/^efl-cup$/.test(sl))return 'CGB';if(id==='FRC'||/^coupe-de-france$/.test(sl))return 'FRC';if(id==='USC'||/^uefa-supercup$/.test(sl))return 'USC';if(/^(WEPO|FIC1)$/.test(id)||/^(intercontinental-cup|fifa-intercontinental-cup)$/.test(sl))return 'IC';if(/^(ACCS|AFCL|ACLE)$/.test(id)||/asiatische-vereinsmeisterschaft|asian-club-championship|afc-champions-league(?!-two)/.test(sl))return 'AFCL';if(/^(ACL|ACL2|AFCC|CAFC|CAFS)$/.test(id)||/^(caf-|afc-cup|afc-champions-league-two)/.test(sl))return '';if(id==='FIWC'||/weltmeisterschaft/.test(sl))return 'FIWC';if(/^(EM\d*|EURO)$/.test(id)||/europameisterschaft/.test(sl))return 'EURO';if(id==='CL'||/champions-league|landesmeister/.test(sl))return 'CL';if(id==='COPA'||/copa-america/.test(sl))return 'COPA';if(id==='AFAC'||/asian-cup/.test(sl))return 'AFAC';if(id==='KLUB'||/klub-wm/.test(sl))return 'KLUB';if(id==='CONC'||/confederations-cup/.test(sl))return 'CONC';if(id==='AFCN'||/afrika-cup|africa-cup|coupe-dafrique/.test(sl))return 'AFCN';if(id==='GOCU'||/gold-cup|concacaf-meisterschaft/.test(sl))return 'GOLD';return ''}
+function edComp(meta){const id=String(meta&&meta.id||''),sl=String(meta&&meta.slug||'');if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(UEFA|EL)$/.test(id)||/^(uefa-cup|europa-league)$/.test(sl))return 'EL';if(id==='EPP'||/pokalsieger|cup-winners/.test(sl))return 'CWC';if(id==='ARBC'||/arab-club-champions/.test(sl))return 'ACC';if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';if(id==='FAC'||/^fa-cup$/.test(sl))return 'FAC';if(id==='CDR'||/^copa-del-rey$/.test(sl))return 'CDR';if(id==='CIT'||/^italy-cup$/.test(sl))return 'CIT';if(id==='DFB'||/^dfb-pokal$/.test(sl))return 'DFB';if(id==='CGB'||/^efl-cup$/.test(sl))return 'CGB';if(id==='FRC'||/^coupe-de-france$/.test(sl))return 'FRC';if(id==='GBCS'||/^community-shield$/.test(sl))return 'GBCS';if(id==='SUC'||/^supercopa$/.test(sl))return 'SUC';if(id==='SCI'||/^supercoppa-italiana$/.test(sl))return 'SCI';if(id==='DFL'||/^dfl-supercup$/.test(sl))return 'DFL';if(id==='USC'||/^uefa-supercup$/.test(sl))return 'USC';if(/^(WEPO|FIC1)$/.test(id)||/^(intercontinental-cup|fifa-intercontinental-cup)$/.test(sl))return 'IC';if(/^(ACCS|AFCL|ACLE)$/.test(id)||/asiatische-vereinsmeisterschaft|asian-club-championship|afc-champions-league(?!-two)/.test(sl))return 'AFCL';if(/^(ACL|ACL2|AFCC|CAFC|CAFS)$/.test(id)||/^(caf-|afc-cup|afc-champions-league-two)/.test(sl))return '';if(id==='FIWC'||/weltmeisterschaft/.test(sl))return 'FIWC';if(/^(EM\d*|EURO)$/.test(id)||/europameisterschaft/.test(sl))return 'EURO';if(id==='CL'||/champions-league|landesmeister/.test(sl))return 'CL';if(id==='COPA'||/copa-america/.test(sl))return 'COPA';if(id==='AFAC'||/asian-cup/.test(sl))return 'AFAC';if(id==='KLUB'||/klub-wm/.test(sl))return 'KLUB';if(id==='CONC'||/confederations-cup/.test(sl))return 'CONC';if(id==='AFCN'||/afrika-cup|africa-cup|coupe-dafrique/.test(sl))return 'AFCN';if(id==='GOCU'||/gold-cup|concacaf-meisterschaft/.test(sl))return 'GOLD';return ''}
 function edYear(meta,matches){const L=String(meta&&(meta.seasonLabel||'')||'');let y=+(L.match(/^(19|20)\d{2}$/)||[])[0]||0;const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean);const my=ds.length?Math.max(...ds):0;return{y,my}}
 function edFind(meta,matches){const k=edComp(meta);if(!k||!EDST[k])return null;const C=EDST[k],E=C.ed;const pack=c=>Object.assign({comp:k,compName:C.nameOf?C.nameOf(c):C.name,year:c,yl:C.yr?C.yr(c):String(c),lab:C.lab||null},E[c],{qa:typeof edAutoQA==='function'?edAutoQA(k,c,E[c]):E[c].qa});
   if(k==='KLUB'){const sv=+(meta&&meta.season)||0,L=+(String(meta&&meta.seasonLabel||'').match(/(\d{4})$/)||[])[1]||0;let c=0;if(sv)c=sv===2024?2025:sv===1999?2000:sv;else if(L)c=L===2000||L===2025?L:L-1;if(!c&&/99\/00/.test(String(meta&&meta.seasonLabel||'')))c=2000;return c&&E[c]?pack(c):null}
@@ -2563,7 +2563,7 @@ function edFind(meta,matches){const k=edComp(meta);if(!k||!EDST[k])return null;c
   if(k==='CAFCL'){const lb=String(meta&&meta.seasonLabel||'');const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const m4=lb.match(/(\d{4})/),m2=lb.match(/^(\d{2})\/(\d{2})$/);const c2=m2?(+m2[2]>50?1900:2000)+(+m2[2]):0;const sn=+(meta&&meta.season)||0;for(const c of [m4&&+m4[1],c2,ds[ds.length-1],sn+1])if(c&&E[c])return pack(c);return null}
   if(k==='AFCL'){const id=String(meta&&meta.id||''),sv=+(meta&&meta.season)||0;let c=0;const ds=(matches||[]).map(m=>String(m&&m.date||'')).filter(x=>/^\d{4}-\d{2}/.test(x)).sort(),last=ds.length?ds[ds.length-1]:'';if(sv){if(id==='ACCS'||(id!=='AFCL'&&id!=='ACLE'&&sv<=2001))c=sv<=1970?sv+1:sv===1985?(/^1986-(0[7-9]|1[0-2])/.test(last)?1986:1985):sv===1986?1987:sv;else if(id==='AFCL'||(id!=='ACLE'&&sv<=2022))c=sv===2002||sv>=2023?sv:sv+1;else c=sv}else{const L=String(meta&&meta.seasonLabel||'');let m;if((m=L.match(/^(\d{4})\/(\d{2,4})$/)))c=+m[1];else if((m=L.match(/^(\d{2})\/(\d{2})$/)))c=+m[1]+(+m[1]<50?2000:1900);else if((m=L.match(/^(\d{4})$/)))c=+m[1]}return c&&E[c]?pack(c):null}
   if(k==='AFCN'||k==='GOLD'){const {y,my}=edYear(meta,matches);const L=+(String(meta&&meta.seasonLabel||'').match(/(\d{4})/)||[])[1]||0;for(const c of [L&&(!my||Math.abs(my-L)<=1)?L:0,my,my-1,y,(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}
-  if(k==='CL'||k==='EL'||k==='CWC'||k==='FAC'||k==='CDR'||k==='CIT'||k==='DFB'||k==='CGB'||k==='FRC'){const L=String(meta&&meta.seasonLabel||'');let m=L.match(/^(\d{2})\/(\d{2})$/),c=0;if(m){c=+m[2]+(+m[2]<50?2000:1900)}else if((m=L.match(/^(\d{4})\/(\d{2,4})$/)))c=+m[1]+1;else if(+(meta&&meta.season))c=+(meta.season)+1;return c&&E[c]?pack(c):null}
+  if(k==='CL'||k==='EL'||k==='CWC'||k==='FAC'||k==='CDR'||k==='CIT'||k==='DFB'||k==='CGB'||k==='FRC'||k==='GBCS'||k==='SUC'||k==='SCI'||k==='DFL'){const L=String(meta&&meta.seasonLabel||'');let m=L.match(/^(\d{2})\/(\d{2})$/),c=0;if(m){c=+m[2]+(+m[2]<50?2000:1900)}else if((m=L.match(/^(\d{4})\/(\d{2,4})$/)))c=+m[1]+1;else if(+(meta&&meta.season))c=+(meta.season)+1;return c&&E[c]?pack(c):null}
   const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0,(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}
 try{window.__TMEDST=edFind}catch(e){}
 
@@ -3628,7 +3628,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
     rc(M.body,H('div',{class:'mut'},'اقرأ وسجّل بصوتك. بعدين شغّل «🧠 وضع الحفظ»: الأسماء والأجوبة بتنخفى، قول الجواب بصوت عالي واكبس عشان تتأكد. '+yy.length+' نسخة.'),all.map(node));M.sh.scrollTop=0}
   draw()}
 // ---------- 📖 مكتبة القصص: كل البطولات ← النسخ ← القصة كاملة (ومربوطة بالخط الزمني) ----------
-const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC'];
+const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS'];
 function storyView(SV,goY,redraw){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
  const all=[];keys.forEach(k=>Object.keys(EDST[k].ed||{}).forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(s)all.push(s)}));
  const back=H('button',{class:'btn',onclick:()=>{if(SV.y){SV.y=0}else if(SV.k){SV.k=''}else if(SV.f){SV.f=''}redraw()}},'→ رجوع');
@@ -7660,6 +7660,89 @@ const C=lightRows(R,'',1);
 C[2024]={f:'ريال مدريد 3–0 باتشوكا',w:'ريال مدريد',r:'باتشوكا',c:'كارلو أنشيلوتي',h:'لوسيل',y:'2024 (إنتركونتيننتال فيفا)',e:[['أول نسخة من إنتركونتيننتال فيفا الجديدة',2,-1],['مبابي وفينيسيوس ورودريغو سجّلوا',3,-1]]};
 EDST.IC={name:'كأس الإنتركونتيننتال',short:'الإنتركونتيننتال',lab:{h:'النهائي',s:'الهداف'},ed:lightEd(C,[],'الإنتركونتيننتال')};
 EDST.IC.yr=y=>(EDST.IC.ed[y]&&EDST.IC.ed[y].yr)||String(y);
+})();
+
+// ================= السوبر المحلي بالدوريات الخمس 2011/12 ← 2025/26 (خفيفة، من الخبرة = مرجحة). المفتاح = سنة نهاية الموسم =================
+(function(){
+const MK=(K,name,short,R)=>{EDST[K]={name,short,lab:{h:'النهائي',s:'الهداف'},ed:lightEd(lightRows(R,''),[],short)};EDST[K].yr=y=>(EDST[K].ed[y]&&EDST[K].ed[y].yr)||String(y)};
+MK('GBCS','درع المجتمع الإنجليزي','الدرع الخيرية',[
+[2012,'مانشستر يونايتد','مانشستر سيتي','3–2','أليكس فيرغسون',['اليونايتد رجع من 2–0 وناني سجّل الثالث بالوقت الضائع']],
+[2013,'مانشستر سيتي','تشيلسي','3–2','روبرتو مانشيني',[]],
+[2014,'مانشستر يونايتد','ويغان أثلتيك','2–0','ديفيد مويز',['أول وآخر لقب لمويز مع اليونايتد']],
+[2015,'أرسنال','مانشستر سيتي','3–0','أرسين فينغر',[]],
+[2016,'أرسنال','تشيلسي','1–0','أرسين فينغر',['أول فوز لفينغر على مورينيو بمباراة رسمية']],
+[2017,'مانشستر يونايتد','ليستر سيتي','2–1','جوزيه مورينيو',['إبراهيموفيتش سجّل هدف الفوز بأول مباراة رسمية إله']],
+[2018,'أرسنال','تشيلسي','1–1 (أرسنال بالترجيح 4–1)','أرسين فينغر',[]],
+[2019,'مانشستر سيتي','تشيلسي','2–0','بيب غوارديولا',[]],
+[2020,'مانشستر سيتي','ليفربول','1–1 (السيتي بالترجيح 5–4)','بيب غوارديولا',[]],
+[2021,'أرسنال','ليفربول','1–1 (أرسنال بالترجيح 5–4)','ميكيل أرتيتا',['انلعب بدون جمهور بسبب كورونا']],
+[2022,'ليستر سيتي','مانشستر سيتي','1–0','بريندان رودجرز',['إيهيناتشو سجّل هدف الفوز']],
+[2023,'ليفربول','مانشستر سيتي','3–1','يورغن كلوب',['انلعب بملعب كينغ باور بليستر']],
+[2024,'أرسنال','مانشستر سيتي','1–1 (أرسنال بالترجيح 4–1)','ميكيل أرتيتا',[]],
+[2025,'مانشستر سيتي','مانشستر يونايتد','1–1 (السيتي بالترجيح 7–6)','بيب غوارديولا',[]],
+[2026,'كريستال بالاس','ليفربول','2–2 (بالاس بالترجيح 3–2)','أوليفر غلاسنر',['أول درع مجتمع بتاريخ بالاس']]]);
+MK('SUC','كأس السوبر الإسباني','السوبر الإسباني',[
+[2012,'برشلونة','ريال مدريد','5–4 (بمجموع مباراتين)','بيب غوارديولا',[]],
+[2013,'ريال مدريد','برشلونة','4–4 (بمجموع مباراتين، ريال بالهدف برّا)','جوزيه مورينيو',[]],
+[2014,'برشلونة','أتلتيكو مدريد','1–1 (بمجموع مباراتين، برشلونة بالهدف برّا)','تاتا مارتينو',['أول مباراة رسمية لنيمار']],
+[2015,'أتلتيكو مدريد','ريال مدريد','2–1 (بمجموع مباراتين)','دييغو سيميوني',[]],
+[2016,'أتلتيك بلباو','برشلونة','5–1 (بمجموع مباراتين)','إرنستو فالفيردي',['أدوريز هاتريك بالذهاب، وأتلتيك قطع على برشلونة طريق السداسية']],
+[2017,'برشلونة','إشبيلية','5–0 (بمجموع مباراتين)','لويس إنريكي',[]],
+[2018,'ريال مدريد','برشلونة','5–1 (بمجموع مباراتين)','زين الدين زيدان',['رونالدو انطرد بعد ما سجّل ودفع الحكم']],
+[2019,'برشلونة','إشبيلية','2–1','إرنستو فالفيردي',['مباراة وحدة بطنجة المغربية']],
+[2020,'ريال مدريد','أتلتيكو مدريد','0–0 (ريال بالترجيح 4–1)','زين الدين زيدان',['أول نسخة بنظام الأربع فرق وبجدة','فالفيردي انطرد بخطأ متعمّد على موراتا']],
+[2021,'أتلتيك بلباو','برشلونة','3–2 (بعد التمديد)','مارسيلينو',['ميسي انطرد لأول مرة مع برشلونة']],
+[2022,'ريال مدريد','أتلتيك بلباو','2–0','كارلو أنشيلوتي',['بالرياض']],
+[2023,'برشلونة','ريال مدريد','3–1','تشافي',['أول لقب لتشافي كمدرب']],
+[2024,'ريال مدريد','برشلونة','4–1','كارلو أنشيلوتي',['فينيسيوس هاتريك']],
+[2025,'برشلونة','ريال مدريد','5–2','هانزي فليك',['برشلونة كمّل بعشرة بعد طرد الحارس شتشيزني']]]);
+MK('SCI','كأس السوبر الإيطالي','السوبر الإيطالي',[
+[2012,'ميلان','إنتر','2–1','ماسيميليانو أليغري',['ببكين']],
+[2013,'يوفنتوس','نابولي','4–2 (بعد التمديد)','أنطونيو كونتي',['ببكين']],
+[2014,'يوفنتوس','لاتسيو','4–0','أنطونيو كونتي',[]],
+[2015,'نابولي','يوفنتوس','2–2 (نابولي بالترجيح 6–5)','رافا بينيتيز',['بالدوحة']],
+[2016,'يوفنتوس','لاتسيو','2–0','ماسيميليانو أليغري',['بشنغهاي']],
+[2017,'ميلان','يوفنتوس','1–1 (ميلان بالترجيح 4–3)','فينتشينزو مونتيلا',['بالدوحة']],
+[2018,'لاتسيو','يوفنتوس','3–2','سيموني إنزاغي',['مورولو سجّل هدف الفوز بالوقت الضائع']],
+[2019,'يوفنتوس','ميلان','1–0','ماسيميليانو أليغري',['بجدة، ورونالدو سجّل']],
+[2020,'لاتسيو','يوفنتوس','3–1','سيموني إنزاغي',['بالرياض']],
+[2021,'يوفنتوس','نابولي','2–0','أندريا بيرلو',['أول لقب لبيرلو كمدرب']],
+[2022,'إنتر','يوفنتوس','2–1 (بعد التمديد)','سيموني إنزاغي',['سانشيز سجّل بآخر ثانية من التمديد']],
+[2023,'إنتر','ميلان','3–0','سيموني إنزاغي',['بالرياض']],
+[2024,'إنتر','نابولي','1–0','سيموني إنزاغي',['أول نسخة بالأربع فرق، ولاوتارو سجّل د91']],
+[2025,'ميلان','إنتر','3–2','سيرجيو كونسيساو',['ميلان رجع من 2–0 بأيام كونسيساو الأولى']]]);
+MK('DFL','كأس السوبر الألماني','السوبر الألماني',[
+[2011,'بايرن ميونخ','شالكه','2–0','لويس فان خال',[]],
+[2012,'شالكه','بوروسيا دورتموند','0–0 (شالكه بالترجيح 4–3)','رالف رانغنيك',[]],
+[2013,'بايرن ميونخ','بوروسيا دورتموند','2–1','يوب هاينكس',[]],
+[2014,'بوروسيا دورتموند','بايرن ميونخ','4–2','يورغن كلوب',['أول مباراة رسمية لغوارديولا مع بايرن']],
+[2015,'بوروسيا دورتموند','بايرن ميونخ','2–0','يورغن كلوب',[]],
+[2016,'فولفسبورغ','بايرن ميونخ','1–1 (فولفسبورغ بالترجيح 5–4)','ديتر هيكينغ',[]],
+[2017,'بايرن ميونخ','بوروسيا دورتموند','2–0','كارلو أنشيلوتي',[]],
+[2018,'بايرن ميونخ','بوروسيا دورتموند','2–2 (بايرن بالترجيح 5–4)','كارلو أنشيلوتي',[]],
+[2019,'بايرن ميونخ','آينتراخت فرانكفورت','5–0','نيكو كوفاتش',['ليفاندوفسكي هاتريك']],
+[2020,'بوروسيا دورتموند','بايرن ميونخ','2–0','لوسيان فافر',[]],
+[2021,'بايرن ميونخ','بوروسيا دورتموند','3–2','هانزي فليك',[]],
+[2022,'بايرن ميونخ','بوروسيا دورتموند','3–1','يوليان ناغلسمان',[]],
+[2023,'بايرن ميونخ','آر بي لايبزيغ','5–3','يوليان ناغلسمان',[]],
+[2024,'آر بي لايبزيغ','بايرن ميونخ','3–0','ماركو روزه',['أولمو هاتريك بأول مباراة رسمية لكين مع بايرن']],
+[2025,'باير ليفركوزن','شتوتغارت','2–2 (ليفركوزن بالترجيح 4–3)','تشابي ألونسو',[]],
+[2026,'بايرن ميونخ','شتوتغارت','2–1','فنسنت كومباني',[]]]);
+MK('FRS','كأس الأبطال الفرنسي','كأس الأبطال الفرنسي',[
+[2012,'مارسيليا','ليل','5–4','ديدييه ديشان',['بطنجة، و9 أهداف بمباراة وحدة']],
+[2013,'ليون','مونبلييه','2–2 (ليون بالترجيح 4–2)','ريمي غارد',['بأمريكا']],
+[2014,'باريس سان جيرمان','بوردو','2–1','لوران بلان',['بليبرفيل بالغابون']],
+[2015,'باريس سان جيرمان','غانغان','2–0','لوران بلان',['ببكين']],
+[2016,'باريس سان جيرمان','ليون','2–0','لوران بلان',['بمونتريال']],
+[2017,'باريس سان جيرمان','ليون','4–1','أوناي إيمري',[]],
+[2018,'باريس سان جيرمان','موناكو','2–1','أوناي إيمري',['بطنجة، وأول مباراة لداني ألفيش']],
+[2019,'باريس سان جيرمان','موناكو','4–0','توماس توخيل',['بشنتشن الصينية']],
+[2020,'باريس سان جيرمان','رين','2–1','توماس توخيل',['بشنتشن']],
+[2021,'باريس سان جيرمان','مارسيليا','2–1','ماوريسيو بوتشيتينو',['أول لقب لبوتشيتينو كمدرب']],
+[2022,'ليل','باريس سان جيرمان','1–0','جوسلين غورفينيك',['بتل أبيب']],
+[2023,'باريس سان جيرمان','نانت','4–0','كريستوف غالتييه',['بتل أبيب']],
+[2024,'باريس سان جيرمان','تولوز','2–0','لويس إنريكي',[]],
+[2025,'باريس سان جيرمان','موناكو','1–0','لويس إنريكي',['بالدوحة']]]);
 })();
 
 // ================= 🎩 كأس العالم: كل الهاتريكات بكل نسخة + جوائز 2026 =================
