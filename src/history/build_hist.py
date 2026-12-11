@@ -125,6 +125,9 @@ let list = Array.from(strong.size >= 3 ? strong.values() : new Map([...weak, ...
 if (list.length < 3 && /^FIWC$/i.test(String(c.id || ''))) { list = []; for (let y = 2026; y >= 1930; y -= 4) if (y !== 1942 && y !== 1946) list.push({ value: String(y - 1), label: String(y) }); }
 """+s[_j:]
 
+# ===== 🖥 المكتبة تعبّي عرض الشاشة (كانت محصورة بعمود 780px بالنص) =====
+rep(".in{max-width:780px;margin:0 auto;",".in{max-width:none;margin:0 auto;")
+
 # ===== 🔎 بطولات ما كانت تنجمع: رمزها كان فاضي فالسكربت بيدوّر عليها بالاسم ببحث ترانسفيرماركت، والاسم هناك مختلف ← نحط الرمز الصحيح =====
 for _a,_b in [("'كأس العالم للأندية', '', '',","'كأس العالم للأندية', 'KLUB', 'fifa-klub-wm',"),("'كأس الإنتركونتيننتال FIFA (من 2024)', '', '',","'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup',"),("'كأس الإنتركونتيننتال القديمة (1960–2004)', '', '',","'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup',"),("'كأس القارات', '', '',","'كأس القارات', 'CONC', 'confederations-cup',"),("'كأس أمم أفريقيا', '', '',","'كأس أمم أفريقيا', 'AFCN', 'african-cup-of-nations',"),("'بطولة أفريقيا للمحليين (CHAN)', '', '',","'بطولة أفريقيا للمحليين (CHAN)', 'CHAN', 'african-nations-championship',"),("'كوبا سود أمريكانا', '', '',","'كوبا سود أمريكانا', 'CS', 'copa-sudamericana',"),("'الكأس الذهبية', '', '',","'الكأس الذهبية', 'GOCU', 'gold-cup',"),("'دوري أبطال كونكاكاف', '', '',","'دوري أبطال كونكاكاف', 'CCL', 'concacaf-champions-league',")]:
     assert s.count(_a)>=2,_a
