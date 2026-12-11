@@ -878,7 +878,7 @@ function TM_CATALOG() {
     E('🌍 العالم (FIFA)', 'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup', ['FIFA Intercontinental Cup']),
     E('🌍 العالم (FIFA)', 'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup', ['Intercontinental Cup', 'Toyota Cup'], 'fifa'),
     E('🌍 العالم (FIFA)', 'كأس القارات', 'CONC', 'confederations-cup', ['FIFA Confederations Cup', 'Confederations Cup']),
-    E('🌍 العالم (FIFA)', 'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', '', '', ['Finalissima', 'CONMEBOL-UEFA Cup of Champions']),
+    E('🌍 العالم (FIFA)', 'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', 'AFT', 'conmebol-uefa-cup-of-champions', ['Finalissima', 'CONMEBOL-UEFA Cup of Champions']),
     E('🇪🇺 أوروبا — منتخبات', 'كأس أمم أوروبا (يورو)', 'EURO', 'europameisterschaft', ['UEFA Euro', 'European Championship']),
     E('🇪🇺 أوروبا — منتخبات', 'دوري الأمم الأوروبية (المستوى A)', '', '', ['UEFA Nations League A', 'Nations League A']),
     E('🇪🇺 أوروبا — أندية', 'دوري أبطال أوروبا', 'CL', 'uefa-champions-league', ['UEFA Champions League']),
@@ -2554,7 +2554,7 @@ EURO:{name:'كأس أمم أوروبا (يورو)',ed:{
  qa:[['مين فاز بيورو 2024؟','إسبانيا على إنجلترا 2–1'],['مين سجّل هدف فوز إسبانيا بنهائي يورو 2024؟','ميكيل أويارسابال (د 86)'],['مين أصغر لاعب وأصغر هداف بتاريخ اليورو؟','لامين يامال (2024)'],['كم لقب يورو لإسبانيا بعد 2024؟','4 (رقم قياسي)']]}
 }}};
 // مفتاح البطولة من بيانات الموسم (ترانسفيرماركت بيستعمل رمز لكل نسخة يورو)
-function edComp(meta){const id=String(meta&&meta.id||''),sl=String(meta&&meta.slug||'');if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(UEFA|EL)$/.test(id)||/^(uefa-cup|europa-league)$/.test(sl))return 'EL';if(id==='EPP'||/pokalsieger|cup-winners/.test(sl))return 'CWC';if(id==='ARBC'||/arab-club-champions/.test(sl))return 'ACC';if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';if(id==='FAC'||/^fa-cup$/.test(sl))return 'FAC';if(id==='CDR'||/^copa-del-rey$/.test(sl))return 'CDR';if(id==='CIT'||/^italy-cup$/.test(sl))return 'CIT';if(id==='DFB'||/^dfb-pokal$/.test(sl))return 'DFB';if(id==='CGB'||/^efl-cup$/.test(sl))return 'CGB';if(id==='FRC'||/^coupe-de-france$/.test(sl))return 'FRC';if(id==='GBCS'||/^community-shield$/.test(sl))return 'GBCS';if(id==='SUC'||/^supercopa$/.test(sl))return 'SUC';if(id==='SCI'||/^supercoppa-italiana$/.test(sl))return 'SCI';if(id==='DFL'||/^dfl-supercup$/.test(sl))return 'DFL';if(id==='GB1'||/^premier-league$/.test(sl))return 'GB1';if(id==='ES1'||/^laliga$/.test(sl))return 'ES1';if(id==='IT1'||/^serie-a$/.test(sl))return 'IT1';if(id==='L1'||/^bundesliga$/.test(sl))return 'L1';if(id==='FR1'||/^ligue-1$/.test(sl))return 'FR1';if(id==='USC'||/^uefa-supercup$/.test(sl))return 'USC';if(/^(WEPO|FIC1)$/.test(id)||/^(intercontinental-cup|fifa-intercontinental-cup)$/.test(sl))return 'IC';if(/^(ACCS|AFCL|ACLE)$/.test(id)||/asiatische-vereinsmeisterschaft|asian-club-championship|afc-champions-league(?!-two)/.test(sl))return 'AFCL';if(/^(ACL|ACL2|AFCC|CAFC|CAFS)$/.test(id)||/^(caf-|afc-cup|afc-champions-league-two)/.test(sl))return '';if(id==='FIWC'||/weltmeisterschaft/.test(sl))return 'FIWC';if(/^(EM\d*|EURO)$/.test(id)||/europameisterschaft/.test(sl))return 'EURO';if(id==='CL'||/champions-league|landesmeister/.test(sl))return 'CL';if(id==='COPA'||/copa-america/.test(sl))return 'COPA';if(id==='AFAC'||/asian-cup/.test(sl))return 'AFAC';if(id==='KLUB'||/klub-wm/.test(sl))return 'KLUB';if(id==='CONC'||/confederations-cup/.test(sl))return 'CONC';if(id==='AFCN'||/afrika-cup|africa-cup|coupe-dafrique/.test(sl))return 'AFCN';if(id==='GOCU'||/gold-cup|concacaf-meisterschaft/.test(sl))return 'GOLD';return ''}
+function edComp(meta){const id=String(meta&&meta.id||''),sl=String(meta&&meta.slug||'');if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(UEFA|EL)$/.test(id)||/^(uefa-cup|europa-league)$/.test(sl))return 'EL';if(id==='EPP'||/pokalsieger|cup-winners/.test(sl))return 'CWC';if(id==='ARBC'||/arab-club-champions/.test(sl))return 'ACC';if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';if(id==='FAC'||/^fa-cup$/.test(sl))return 'FAC';if(id==='CDR'||/^copa-del-rey$/.test(sl))return 'CDR';if(id==='CIT'||/^italy-cup$/.test(sl))return 'CIT';if(id==='DFB'||/^dfb-pokal$/.test(sl))return 'DFB';if(id==='CGB'||/^efl-cup$/.test(sl))return 'CGB';if(id==='FRC'||/^coupe-de-france$/.test(sl))return 'FRC';if(id==='GBCS'||/^community-shield$/.test(sl))return 'GBCS';if(id==='SUC'||/^supercopa$/.test(sl))return 'SUC';if(id==='SCI'||/^supercoppa-italiana$/.test(sl))return 'SCI';if(id==='DFL'||/^dfl-supercup$/.test(sl))return 'DFL';if(id==='GB1'||/^premier-league$/.test(sl))return 'GB1';if(id==='ES1'||/^laliga$/.test(sl))return 'ES1';if(id==='IT1'||/^serie-a$/.test(sl))return 'IT1';if(id==='L1'||/^bundesliga$/.test(sl))return 'L1';if(id==='FR1'||/^ligue-1$/.test(sl))return 'FR1';if(id==='AFT'||/cup-of-champions|finalissima|artemio-franchi/.test(sl))return 'FINA';if(id==='USC'||/^uefa-supercup$/.test(sl))return 'USC';if(/^(WEPO|FIC1)$/.test(id)||/^(intercontinental-cup|fifa-intercontinental-cup)$/.test(sl))return 'IC';if(/^(ACCS|AFCL|ACLE)$/.test(id)||/asiatische-vereinsmeisterschaft|asian-club-championship|afc-champions-league(?!-two)/.test(sl))return 'AFCL';if(/^(ACL|ACL2|AFCC|CAFC|CAFS)$/.test(id)||/^(caf-|afc-cup|afc-champions-league-two)/.test(sl))return '';if(id==='FIWC'||/weltmeisterschaft/.test(sl))return 'FIWC';if(/^(EM\d*|EURO)$/.test(id)||/europameisterschaft/.test(sl))return 'EURO';if(id==='CL'||/champions-league|landesmeister/.test(sl))return 'CL';if(id==='COPA'||/copa-america/.test(sl))return 'COPA';if(id==='AFAC'||/asian-cup/.test(sl))return 'AFAC';if(id==='KLUB'||/klub-wm/.test(sl))return 'KLUB';if(id==='CONC'||/confederations-cup/.test(sl))return 'CONC';if(id==='AFCN'||/afrika-cup|africa-cup|coupe-dafrique/.test(sl))return 'AFCN';if(id==='GOCU'||/gold-cup|concacaf-meisterschaft/.test(sl))return 'GOLD';return ''}
 function edYear(meta,matches){const L=String(meta&&(meta.seasonLabel||'')||'');let y=+(L.match(/^(19|20)\d{2}$/)||[])[0]||0;const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean);const my=ds.length?Math.max(...ds):0;return{y,my}}
 function edFind(meta,matches){const k=edComp(meta);if(!k||!EDST[k])return null;const C=EDST[k],E=C.ed;const pack=c=>Object.assign({comp:k,compName:C.nameOf?C.nameOf(c):C.name,year:c,yl:C.yr?C.yr(c):String(c),lab:C.lab||null},E[c],{qa:typeof edAutoQA==='function'?edAutoQA(k,c,E[c]):E[c].qa});
   if(k==='KLUB'){const sv=+(meta&&meta.season)||0,L=+(String(meta&&meta.seasonLabel||'').match(/(\d{4})$/)||[])[1]||0;let c=0;if(sv)c=sv===2024?2025:sv===1999?2000:sv;else if(L)c=L===2000||L===2025?L:L-1;if(!c&&/99\/00/.test(String(meta&&meta.seasonLabel||'')))c=2000;return c&&E[c]?pack(c):null}
@@ -3508,7 +3508,7 @@ function edCompName(k,y){const C=EDST[k];return C?(C.nameOf?C.nameOf(y):C.short|
 function edByYear(y){const out=[];for(const k in EDST){const C=EDST[k];const s=C.ed&&C.ed[y];if(s)out.push(Object.assign({k,year:+y,compName:C.nameOf?C.nameOf(y):C.name,yl:C.yr?C.yr(+y):String(y),lab:C.lab||null},s))}return out}
 function edYears(){const S=new Set();for(const k in EDST)Object.keys(EDST[k].ed||{}).forEach(y=>S.add(+y));return [...S].sort((a,b)=>a-b)}
 function edFirst(){const o=[];for(const k in EDST){const ys=Object.keys(EDST[k].ed||{}).map(Number).sort((a,b)=>a-b);if(ys.length)o.push({k,y:ys[0],n:EDST[k].nameOf?EDST[k].nameOf(ys[0]):EDST[k].name})}return o}
-const EDNT=new Set(['FIWC','EURO','COPA','AFAC','CONC','AFCN','GOLD']);
+const EDNT=new Set(['FIWC','EURO','COPA','AFAC','CONC','AFCN','GOLD','FINA']);
 // 📜 محطات تاريخ اللعبة (قوانين وتأسيس وجوائز) — كل وحدة بمصدرها
 const HS={IFAB:['IFAB — تاريخ قوانين اللعبة','https://www.theifab.com/history/'],IFABPK:['IFAB — ركلة الجزاء','https://www.theifab.com/history/milestones/penalty-kick/'],IFABBP:['IFAB — قانون التمريرة الراجعة','https://www.theifab.com/history/milestones/back-pass-law/'],IFABSUB:['IFAB — التبديلات من 3 لـ5','https://www.theifab.com/history/milestones/substitutions-in-football/'],IFABVAR:['IFAB — خطوة تاريخية (الفار)','https://www.theifab.com/news/historic-step-for-greater-fairness-in-football/'],IFABPDF:['IFAB — تاريخ المجلس (PDF)','http://static-3eb8.kxcdn.com/documents/105/History%20of%20The%20IFAB.pdf'],
  FA:['الاتحاد الإنجليزي — تاريخنا','https://www.thefa.com/about-football-association/who-we-are/history'],FIFA120:['FIFA — 120 سنة على التأسيس بباريس','https://inside.fifa.com/en/news/fifa-celebrates-120th-anniversary-of-foundation-in-paris'],FM1872:['متحف الفيفا — 150 سنة على اسكتلندا × إنجلترا','https://www.fifamuseum.com/en/explore/fifamuseumplus/blog/Scotland-v-England-1'],WP1872:['ويكيبيديا — مباراة 1872','https://en.wikipedia.org/wiki/1872_Scotland_v_England_football_match'],WP1916:['ويكيبيديا — بطولة أمريكا الجنوبية 1916','https://en.wikipedia.org/wiki/1916_South_American_Championship'],
@@ -3632,7 +3632,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
     rc(M.body,H('div',{class:'mut'},'اقرأ وسجّل بصوتك. بعدين شغّل «🧠 وضع الحفظ»: الأسماء والأجوبة بتنخفى، قول الجواب بصوت عالي واكبس عشان تتأكد. '+yy.length+' نسخة.'),all.map(node));M.sh.scrollTop=0}
   draw()}
 // ---------- 📖 مكتبة القصص: كل البطولات ← النسخ ← القصة كاملة (ومربوطة بالخط الزمني) ----------
-const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS','GB1','ES1','IT1','L1','FR1'];
+const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','FINA','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS','GB1','ES1','IT1','L1','FR1'];
 function storyView(SV,goY,redraw){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
  const all=[];keys.forEach(k=>Object.keys(EDST[k].ed||{}).forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(s)all.push(s)}));
  const back=H('button',{class:'btn',onclick:()=>{if(SV.y){SV.y=0}else if(SV.k){SV.k=''}else if(SV.f){SV.f=''}redraw()}},'→ رجوع');
@@ -5227,6 +5227,42 @@ EDST.GOLD={name:'الكأس الذهبية',short:'الكأس الذهبية',na
  qa:[['مين سجّل هدف فوز المكسيك بنهائي الكأس الذهبية 2025؟','إدسون ألفاريز'],['مين المنتخب العربي الضيف بالكأس الذهبية 2025؟','السعودية — وصلت ربع النهائي']],
  ev:[e('هدف ألفاريز د77 انحسب بعد ما الفار لغى قرار التسلل',1,G.ESPN25,G.USS25),e('المكسيك 2–0 السعودية بربع النهائي',2,G.FOX25),e('اللقب العاشر للمكسيك — رقم قياسي',2,G.ESPN25),e('دياز دي ليون البنمي هداف بـ6',3,G.OV)],src:[G.OV,G.ESPN25,G.USS25,G.FOX25],vf:'RSSSF + ESPN + الاتحاد الأمريكي + FOX'}
 }};
+})();
+
+// ================= 🏆 فيناليسيما (كأس أبطال كونميبول–يويفا / كأس أرتيميو فرانكي) — بطل أوروبا ضد بطل أمريكا الجنوبية =================
+// المفتاح = سنة المباراة. رمز ترانسفيرماركت AFT. من الخبرة + صفحات ويكيبيديا = «مرجحة» إلا اللي إله مصدرين.
+(function(){
+const e=(t,l,...s)=>({t,l,s});
+const W=y=>['ويكيبيديا — فيناليسيما '+y,'https://en.wikipedia.org/wiki/'+(y===1985?'1985_Artemio_Franchi_Trophy':y===1993?'1993_Artemio_Franchi_Trophy':y+'_Finalissima')];
+const G={TM:['ترانسفيرماركت — كل الأبطال','https://www.transfermarkt.com/conmebol-uefa-cup-of-champions/erfolge/pokalwettbewerb/AFT'],
+ U22:['UEFA — تقرير فيناليسيما 2022','https://www.uefa.com/finalissima/'],U26:['UEFA — فيناليسيما 2026','https://www.uefa.com/finalissima/match/2047745--spain-vs-argentina/']};
+EDST.FINA={name:'فيناليسيما',short:'فيناليسيما',nameOf:y=>+y<2022?'كأس أرتيميو فرانكي':'فيناليسيما',lab:{h:'الملعب',n:'المنتخبات',s:'الأهداف'},ed:{
+1985:{h:'بارك دي برانس — باريس',n:2,f:'فرنسا 2–0 الأوروغواي',c:'هنري ميشيل',s:'روشتو د2، جوزيه توريه د56',
+ st:'أول نسخة: فرنسا بطلة يورو 84 تبعت بلاتيني ضد الأوروغواي بطلة كوبا أمريكا 83. روشتو سجّل بأول دقيقتين، وجوزيه توريه زاد الثاني بالشوط الثاني، وفرنسا رفعت الكأس اللي انسمّت على اسم أرتيميو فرانكي، رئيس الاتحاد الأوروبي اللي توفى سنة 1983.',
+ fx:['أول نسخة من بطل أوروبا ضد بطل أمريكا الجنوبية','الكأس على اسم أرتيميو فرانكي، رئيس يويفا الإيطالي','فرنسا بجيل بلاتيني وتيغانا وجيريس'],
+ hk:'🇫🇷 «كأس فرانكي»: جيل بلاتيني بيكمّل الذهب',
+ qa:[['مين فاز بأول نسخة من كأس أرتيميو فرانكي (فيناليسيما) سنة 1985؟','فرنسا — غلبت الأوروغواي 2–0 بباريس'],['على اسم مين انسمّت كأس أرتيميو فرانكي؟','أرتيميو فرانكي، رئيس الاتحاد الأوروبي (يويفا) الإيطالي']],
+ ev:[e('روشتو سجّل بالدقيقة الثانية وتوريه زاد الثاني',2,W(1985)),e('الكأس انسمّت على اسم رئيس يويفا الراحل أرتيميو فرانكي',2,W(1985))],src:[W(1985),G.TM],vf:'ويكيبيديا + ترانسفيرماركت'},
+1993:{h:'ملعب خوسيه ماريا مينيا — مار ديل بلاتا',n:2,f:'الأرجنتين 1–1 الدنمارك (5–4 بالترجيح)',c:'ألفيو باسيلي',s:'كرافيوتو بالغلط لصالح الدنمارك، كانيجيا للأرجنتين',
+ st:'الدنمارك بطلة يورو 92 «المعجزة» (دخلت مكان يوغوسلافيا وفازت باللقب) راحت للأرجنتين بطلة كوبا 91. الدنمارك تقدمت بهدف بالغلط من كرافيوتو، وكانيجيا عادل، وبالترجيح غويكوتشيا، بطل ركلات ترجيح مونديال 90، حسمها للأرجنتين 5–4. وبعدها النسخة انقطعت 29 سنة.',
+ fx:['الدنمارك وصلت كبطلة يورو 92 اللي دخلته بالصدفة','غويكوتشيا بطل الترجيح مرة ثانية','البطولة انقطعت بعدها لحد 2022'],
+ hk:'🧤 غويكوتشيا والترجيح: الدنمارك المعجزة وقفت بمار ديل بلاتا',
+ qa:[['مين فاز بكأس أرتيميو فرانكي 1993؟','الأرجنتين — 1–1 مع الدنمارك و5–4 بالترجيح'],['مين مدرب الأرجنتين بفيناليسيما 1993؟','ألفيو «كوكو» باسيلي']],
+ ev:[e('انحسمت بالترجيح 5–4 بعد 1–1',1,W(1993)),e('الدنمارك لعبت كبطلة يورو 92 اللي دخلته مكان يوغوسلافيا',2,W(1993)),e('بعد هالنسخة البطولة وقفت 29 سنة',2,W(2022))],src:[W(1993),G.TM],vf:'ويكيبيديا + ترانسفيرماركت'},
+2022:{h:'ويمبلي — لندن',n:2,f:'الأرجنتين 3–0 إيطاليا',c:'ليونيل سكالوني',s:'لاوتارو مارتينيز د28، دي ماريا د45+1، ديبالا د90+4',
+ st:'رجعت البطولة باسم «فيناليسيما» بين إيطاليا بطلة يورو 2020 والأرجنتين بطلة كوبا 2021. إيطاليا كانت لسا مش متأهلة لمونديال قطر. ميسي صنع هدفين وكان أحسن لاعب، والأرجنتين فازت 3–0، وكانت آخر مباراة لكيليني مع إيطاليا. وبعدها بست شهور الأرجنتين أخذت كأس العالم.',
+ fx:['أول نسخة باسم «فيناليسيما»','ميسي صنع هدفين وأخذ جايزة أحسن لاعب','آخر مباراة لكيليني مع المنتخب','إيطاليا البطلة كانت فاشلة بالتأهل لمونديال 2022'],
+ hk:'🇦🇷 «بروفة المونديال»: ميسي بيفرم بطل أوروبا بويمبلي',
+ qa:[['قديش غلبت الأرجنتين إيطاليا بفيناليسيما 2022؟','3–0 بويمبلي'],['مين سجّل أهداف الأرجنتين بفيناليسيما 2022؟','لاوتارو مارتينيز ودي ماريا وديبالا'],['آخر مباراة لمين مع منتخب إيطاليا كانت فيناليسيما 2022؟','جورجيو كيليني']],
+ ev:[e('ميسي صنع هدفين وأخذ أحسن لاعب بالمباراة',1,W(2022),G.U22),e('آخر مباراة دولية لكيليني',2,W(2022)),e('إيطاليا بطلة أوروبا كانت غايبة عن مونديال قطر',2,W(2022))],src:[W(2022),G.U22,G.TM],vf:'ويكيبيديا + UEFA + ترانسفيرماركت'},
+2026:{h:'كان مقرر بملعب لوسيل — قطر (أُلغيت)',n:2,f:'أُلغيت — إسبانيا ضد الأرجنتين ما انلعبت',c:'',s:'',
+ st:'كانت مقررة يوم 27 آذار 2026 بلوسيل بين إسبانيا بطلة يورو 2024 والأرجنتين بطلة كوبا 2024. بسبب الحرب بالمنطقة قطر وقفت النشاطات الرياضية، والمنتخبين ما اتفقوا على ملعب ثاني، فيويفا أعلن الإلغاء يوم 15 آذار. وبعدها بأقل من 4 شهور التقوا بنهائي كأس العالم 2026، وإسبانيا فازت 1–0 بعد التمديد.',
+ fx:['أول نسخة بتنلغى','نفس المباراة صارت نهائي كأس العالم 2026'],
+ hk:'🚫 الفيناليسيما اللي انلغت… وصارت نهائي المونديال',
+ qa:[['ليش انلغت فيناليسيما 2026 بين إسبانيا والأرجنتين؟','بسبب الحرب بالمنطقة؛ قطر وقفت الرياضة وما اتفقوا على ملعب بديل'],['وين كان مقرر تنلعب فيناليسيما 2026؟','ملعب لوسيل بقطر']],
+ ev:[e('يويفا أعلن الإلغاء يوم 15 آذار 2026',1,W(2026),G.U26),e('المنتخبين التقوا بعدها بنهائي كأس العالم 2026 وإسبانيا فازت',1,W(2026))],src:[W(2026),G.U26],vf:'ويكيبيديا + UEFA'}
+}};
+EDST.FINA.yr=y=>String(y);
 })();
 
 // ================= 🌏 دوري أبطال آسيا (بطولة آسيا للأندية أبطال الدوري 1967–2002 ← دوري أبطال آسيا 2002/03–2023/24 ← النخبة من 2024/25) =================
@@ -10090,7 +10126,7 @@ function TM_CATALOG() {
     E('🌍 العالم (FIFA)', 'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup', ['FIFA Intercontinental Cup']),
     E('🌍 العالم (FIFA)', 'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup', ['Intercontinental Cup', 'Toyota Cup'], 'fifa'),
     E('🌍 العالم (FIFA)', 'كأس القارات', 'CONC', 'confederations-cup', ['FIFA Confederations Cup', 'Confederations Cup']),
-    E('🌍 العالم (FIFA)', 'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', '', '', ['Finalissima', 'CONMEBOL-UEFA Cup of Champions']),
+    E('🌍 العالم (FIFA)', 'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', 'AFT', 'conmebol-uefa-cup-of-champions', ['Finalissima', 'CONMEBOL-UEFA Cup of Champions']),
     E('🇪🇺 أوروبا — منتخبات', 'كأس أمم أوروبا (يورو)', 'EURO', 'europameisterschaft', ['UEFA Euro', 'European Championship']),
     E('🇪🇺 أوروبا — منتخبات', 'دوري الأمم الأوروبية (المستوى A)', '', '', ['UEFA Nations League A', 'Nations League A']),
     E('🇪🇺 أوروبا — أندية', 'دوري أبطال أوروبا', 'CL', 'uefa-champions-league', ['UEFA Champions League']),
@@ -13003,7 +13039,7 @@ E('🌍 العالم (FIFA)', 'كأس العالم للأندية', 'KLUB', 'fif
 E('🌍 العالم (FIFA)', 'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup', ['FIFA Intercontinental Cup']),
 E('🌍 العالم (FIFA)', 'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup', ['Intercontinental Cup', 'Toyota Cup'], 'fifa'),
 E('🌍 العالم (FIFA)', 'كأس القارات', 'CONC', 'confederations-cup', ['FIFA Confederations Cup', 'Confederations Cup']),
-E('🌍 العالم (FIFA)', 'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', '', '', ['Finalissima', 'CONMEBOL-UEFA Cup of Champions']),
+E('🌍 العالم (FIFA)', 'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', 'AFT', 'conmebol-uefa-cup-of-champions', ['Finalissima', 'CONMEBOL-UEFA Cup of Champions']),
 E('🇪🇺 أوروبا — منتخبات', 'كأس أمم أوروبا (يورو)', 'EURO', 'europameisterschaft', ['UEFA Euro', 'European Championship']),
 E('🇪🇺 أوروبا — منتخبات', 'دوري الأمم الأوروبية (المستوى A)', '', '', ['UEFA Nations League A', 'Nations League A']),
 E('🇪🇺 أوروبا — أندية', 'دوري أبطال أوروبا', 'CL', 'uefa-champions-league', ['UEFA Champions League']),

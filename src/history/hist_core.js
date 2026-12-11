@@ -59,7 +59,7 @@ function edCompName(k,y){const C=EDST[k];return C?(C.nameOf?C.nameOf(y):C.short|
 function edByYear(y){const out=[];for(const k in EDST){const C=EDST[k];const s=C.ed&&C.ed[y];if(s)out.push(Object.assign({k,year:+y,compName:C.nameOf?C.nameOf(y):C.name,yl:C.yr?C.yr(+y):String(y),lab:C.lab||null},s))}return out}
 function edYears(){const S=new Set();for(const k in EDST)Object.keys(EDST[k].ed||{}).forEach(y=>S.add(+y));return [...S].sort((a,b)=>a-b)}
 function edFirst(){const o=[];for(const k in EDST){const ys=Object.keys(EDST[k].ed||{}).map(Number).sort((a,b)=>a-b);if(ys.length)o.push({k,y:ys[0],n:EDST[k].nameOf?EDST[k].nameOf(ys[0]):EDST[k].name})}return o}
-const EDNT=new Set(['FIWC','EURO','COPA','AFAC','CONC','AFCN','GOLD']);
+const EDNT=new Set(['FIWC','EURO','COPA','AFAC','CONC','AFCN','GOLD','FINA']);
 // 📜 محطات تاريخ اللعبة (قوانين وتأسيس وجوائز) — كل وحدة بمصدرها
 const HS={IFAB:['IFAB — تاريخ قوانين اللعبة','https://www.theifab.com/history/'],IFABPK:['IFAB — ركلة الجزاء','https://www.theifab.com/history/milestones/penalty-kick/'],IFABBP:['IFAB — قانون التمريرة الراجعة','https://www.theifab.com/history/milestones/back-pass-law/'],IFABSUB:['IFAB — التبديلات من 3 لـ5','https://www.theifab.com/history/milestones/substitutions-in-football/'],IFABVAR:['IFAB — خطوة تاريخية (الفار)','https://www.theifab.com/news/historic-step-for-greater-fairness-in-football/'],IFABPDF:['IFAB — تاريخ المجلس (PDF)','http://static-3eb8.kxcdn.com/documents/105/History%20of%20The%20IFAB.pdf'],
  FA:['الاتحاد الإنجليزي — تاريخنا','https://www.thefa.com/about-football-association/who-we-are/history'],FIFA120:['FIFA — 120 سنة على التأسيس بباريس','https://inside.fifa.com/en/news/fifa-celebrates-120th-anniversary-of-foundation-in-paris'],FM1872:['متحف الفيفا — 150 سنة على اسكتلندا × إنجلترا','https://www.fifamuseum.com/en/explore/fifamuseumplus/blog/Scotland-v-England-1'],WP1872:['ويكيبيديا — مباراة 1872','https://en.wikipedia.org/wiki/1872_Scotland_v_England_football_match'],WP1916:['ويكيبيديا — بطولة أمريكا الجنوبية 1916','https://en.wikipedia.org/wiki/1916_South_American_Championship'],
@@ -183,7 +183,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
     rc(M.body,H('div',{class:'mut'},'اقرأ وسجّل بصوتك. بعدين شغّل «🧠 وضع الحفظ»: الأسماء والأجوبة بتنخفى، قول الجواب بصوت عالي واكبس عشان تتأكد. '+yy.length+' نسخة.'),all.map(node));M.sh.scrollTop=0}
   draw()}
 // ---------- 📖 مكتبة القصص: كل البطولات ← النسخ ← القصة كاملة (ومربوطة بالخط الزمني) ----------
-const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS','GB1','ES1','IT1','L1','FR1'];
+const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','FINA','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS','GB1','ES1','IT1','L1','FR1'];
 function storyView(SV,goY,redraw){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
  const all=[];keys.forEach(k=>Object.keys(EDST[k].ed||{}).forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(s)all.push(s)}));
  const back=H('button',{class:'btn',onclick:()=>{if(SV.y){SV.y=0}else if(SV.k){SV.k=''}else if(SV.f){SV.f=''}redraw()}},'→ رجوع');
