@@ -2,7 +2,7 @@
 
 ## Build
 - Base bundle = lib.js before history modules (git 29bb6ff). Modules in src/history/*.js are injected by build_hist.py
-  (MODS = hist_core, wc_euro, cl_src, afcon, afcon_x, gold; add new module names there).
+  (MODS = hist_core, wc_euro, cl_src, afcon, afcon_x, gold, acl; add new module names there).
 - `python3 build_hist.py` -> out.js -> `node --check out.js` -> copy to lib.js, commit, publish artifact.
 - Global namespace for history = window.__TMED (NOT __TMHIST — that name belongs to another module).
 
@@ -16,7 +16,7 @@
 - wc_rec.js: every World Cup hat-trick 1930–2026 (field rec), 2026 awards. EURO hat-tricks done. Next: awards+biggest wins for EURO; same rec lines for CL, AFCN, AFAC, COPA, GOLD.
 
 ## Done
-FIWC, EURO, CL (thin per-story sources), COPA, AFAC (no ev stories yet), KLUB, CONC, AFCN (deep), GOLD.
+FIWC, EURO, CL (thin per-story sources), COPA, AFAC (no ev stories yet), KLUB, CONC, AFCN (deep), GOLD, AFCL (2026-12-11: 44 editions 1967–2025/26, acl.js).
 
 ## Remaining (in order)
 1. UEFA Cup / Europa League  2. Cup Winners' Cup  3. Libertadores  4. AFC Champions League  5. CAF Champions League
@@ -74,3 +74,14 @@ Full (AFCON/GOLD style), per edition:
 3) 2+ independent hosts -> c; one -> p; conflict -> r:'d' + dis line stating both versions and sources; prefer contemporary/local.
 4) Drop any detail not confirmed. Sites blocked to WebFetch (e.g. rfi.fr) are cited as links only, never bypassed.
 5) Write st (3-line summary), fx (3 facts), hk (catchy title), qa (3-5, include tournament name + year), ln (cross-links), vf (what verified it).
+
+## 2026-12-11 — ChatGPT archive (Checkpoint 145) + AFC CL
+- Archive = helper only (user). Per-tournament JSON in the user's zip (JSON/NN_*.json: editions[].edition_cards / historical_facts "year | fact | source | date | URL").
+  Process with a script, take only important facts, never copy UNSURE / review notes into stories. AFC CL = 38_acle.json.
+- AFC CL key = start year of the edition (1985 = 1985/86, 2002 = 2002/03, 2004–2022 single years, 2023 = 2023/24, 2024 = 2024/25). 1972 cancelled (told inside 1971).
+- Collector: TM splits AFC CL into ACCS (sid 1966–2001) → AFCL (2002–2023) → ACLE (2024+), and AFC Cup AFCC → ACL2. Hidden catalog entries + pre chain
+  ('ACCS,AFCL', 'AFCC') + TM_ALIAS + RANGE_OF. Season lists now prefer links of the same code (erfolge pages list all three codes).
+- Tournaments with empty TM code were found only by name search (often failing). Codes now set: KLUB, FIC1, WEPO, CONC, AFCN, CHAN, CS, GOCU, CCL.
+  Still by search: Finalissima, UEFA/CONCACAF Nations League A, OFC, Trophée des Champions, Portugal/Netherlands/Turkey cups.
+- edComp: /champions-league/ slug used to catch AFC/CAF CL as European CL — fixed.
+- Next Tier A in order: Gulf Cup, Arab Cup, Asian Cup (ev stories), Arab Club Cup, CAF CL, Libertadores, Copa (ev), EL, CWC.

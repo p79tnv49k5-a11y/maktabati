@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -79,5 +79,30 @@ return det;
 }
 function libNav() {""")
 rep("fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s)),","fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s), (s.rec || []).map(r => fact(r[0], r[1], r[2]))),")
+
+# ===== 🌏 دوري أبطال آسيا: 3 رموز بترانسفيرماركت (ACCS ← AFCL ← ACLE) = بطولة وحدة، وكأس الاتحاد الآسيوي AFCC ← ACL2 =====
+rep("function edComp(meta){const id=String(meta&&meta.id||''),sl=String(meta&&meta.slug||'');","function edComp(meta){const id=String(meta&&meta.id||''),sl=String(meta&&meta.slug||'');if(/^(ACCS|AFCL|ACLE)$/.test(id)||/asiatische-vereinsmeisterschaft|asian-club-championship|afc-champions-league(?!-two)/.test(sl))return 'AFCL';if(/^(ACL|ACL2|AFCC|CAFC|CAFS)$/.test(id)||/^(caf-|afc-cup|afc-champions-league-two)/.test(sl))return '';")
+o="  if(k==='AFCN'||k==='GOLD'){"
+rep(o,"  if(k==='AFCL'){const id=String(meta&&meta.id||''),sv=+(meta&&meta.season)||0;let c=0;const ds=(matches||[]).map(m=>String(m&&m.date||'')).filter(x=>/^\\d{4}-\\d{2}/.test(x)).sort(),last=ds.length?ds[ds.length-1]:'';if(sv){if(id==='ACCS'||(id!=='AFCL'&&id!=='ACLE'&&sv<=2001))c=sv<=1970?sv+1:sv===1985?(/^1986-(0[7-9]|1[0-2])/.test(last)?1986:1985):sv===1986?1987:sv;else if(id==='AFCL'||(id!=='ACLE'&&sv<=2022))c=sv===2002||sv>=2023?sv:sv+1;else c=sv}else{const L=String(meta&&meta.seasonLabel||'');let m;if((m=L.match(/^(\\d{4})\\/(\\d{2,4})$/)))c=+m[1];else if((m=L.match(/^(\\d{2})\\/(\\d{2})$/)))c=+m[1]+(+m[1]<50?2000:1900);else if((m=L.match(/^(\\d{4})$/)))c=+m[1]}return c&&E[c]?pack(c):null}\n"+o)
+_L=["E('🌏 آسيا', 'دوري أبطال آسيا — اسمه القديم: بطولة آسيا للأندية (1967–2002)', 'ACCS', 'asiatische-vereinsmeisterschaft', ['Asian Club Championship']),","E('🌏 آسيا', 'دوري أبطال آسيا (2002–2024) — قبل النخبة', 'AFCL', 'afc-champions-league', ['AFC Champions League']),","E('🌏 آسيا', 'كأس الاتحاد الآسيوي (2004–2024) — قبل دوري أبطال آسيا الثاني', 'AFCC', 'afc-cup', ['AFC Cup']),"]
+import re as _re
+_o="E('🌏 آسيا', 'دوري أبطال آسيا الثاني', 'ACL2', 'afc-champions-league-two', ['AFC Champions League Two']),"
+_ms=list(_re.finditer(r'\n([ ]*)'+_re.escape(_o),s));assert len(_ms)==3,len(_ms)
+for _m in reversed(_ms):s=s[:_m.end()]+''.join('\n'+_m.group(1)+x for x in _L)+s[_m.end():]
+rep("if (e.code === 'EPL' || e.code === 'UEFA') e.hide = 1;","if (e.code === 'EPL' || e.code === 'UEFA' || e.code === 'ACCS' || e.code === 'AFCL' || e.code === 'AFCC') e.hide = 1;",3)
+rep("if (e.code === 'EL') e.pre = 'UEFA';","if (e.code === 'EL') e.pre = 'UEFA'; if (e.code === 'ACLE') e.pre = 'ACCS,AFCL'; if (e.code === 'ACL2') e.pre = 'AFCC';",3)
+rep("function TM_ALIAS() { return { EPL: 'CL', UEFA: 'EL' }; }","function TM_ALIAS() { return { EPL: 'CL', UEFA: 'EL', ACCS: 'ACLE', AFCL: 'ACLE', AFCC: 'ACL2' }; }",2)
+rep("const RANGE_OF = { CL: [1992, 9999], EL: [2009, 9999], EPL: [1955, 1991], UEFA: [1971, 2008] };","const RANGE_OF = { CL: [1992, 9999], EL: [2009, 9999], EPL: [1955, 1991], UEFA: [1971, 2008], ACCS: [1960, 2001], AFCL: [2002, 2023], ACLE: [2024, 9999], AFCC: [2003, 2023], ACL2: [2024, 9999] };")
+rep("const pre = e.pre && CAT.find(x => x.code === e.pre); if (pre && acc.indexOf(pre) < 0) acc.push(pre);","(e.pre ? String(e.pre).split(',') : []).forEach(pc => { const pre = CAT.find(x => x.code === pc); if (pre && acc.indexOf(pre) < 0) acc.push(pre); });",2)
+rep("bkButton(e.n, [c.id].concat(e.pre ? [e.pre] : [])","bkButton(e.n, [c.id].concat(e.pre ? String(e.pre).split(',') : [])")
+# قائمة المواسم: صفحات زي «كل الأبطال» فيها روابط لرموز ثانية (AFCL وACLE بصفحة ACCS) — خذ روابط نفس الرمز بس إذا موجودة
+rep("$$(doc, 'a[href*=\"saison_id/\"], [data-value], [data-saison], li[data-id]').forEach(el => {","(() => { const A0 = $$(doc, 'a[href*=\"saison_id/\"], [data-value], [data-saison], li[data-id]'), re = new RegExp('/(pokal)?wettbewerb/' + c.id + '/saison_id/\\\\d{4}', 'i'), A1 = A0.filter(a => re.test(a.getAttribute('href') || '')); return A1.length >= 2 ? A1 : A0; })().forEach(el => {")
+rep("String(html).replace(/saison_id[\\/=](\\d{4})/g,","((h0, r0) => { const M = h0.match(r0) || []; return new Set(M).size >= 3 ? M.join(' ') : h0; })(String(html), new RegExp('/(?:pokal)?wettbewerb/' + c.id + '/saison_id/\\\\d{4}', 'gi')).replace(/saison_id[\\/=](\\d{4})/g,")
+
+# ===== 🔎 بطولات ما كانت تنجمع: رمزها كان فاضي فالسكربت بيدوّر عليها بالاسم ببحث ترانسفيرماركت، والاسم هناك مختلف ← نحط الرمز الصحيح =====
+for _a,_b in [("'كأس العالم للأندية', '', '',","'كأس العالم للأندية', 'KLUB', 'fifa-klub-wm',"),("'كأس الإنتركونتيننتال FIFA (من 2024)', '', '',","'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup',"),("'كأس الإنتركونتيننتال القديمة (1960–2004)', '', '',","'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup',"),("'كأس القارات', '', '',","'كأس القارات', 'CONC', 'confederations-cup',"),("'كأس أمم أفريقيا', '', '',","'كأس أمم أفريقيا', 'AFCN', 'african-cup-of-nations',"),("'بطولة أفريقيا للمحليين (CHAN)', '', '',","'بطولة أفريقيا للمحليين (CHAN)', 'CHAN', 'african-nations-championship',"),("'كوبا سود أمريكانا', '', '',","'كوبا سود أمريكانا', 'CS', 'copa-sudamericana',"),("'الكأس الذهبية', '', '',","'الكأس الذهبية', 'GOCU', 'gold-cup',"),("'دوري أبطال كونكاكاف', '', '',","'دوري أبطال كونكاكاف', 'CCL', 'concacaf-champions-league',")]:
+    assert s.count(_a)>=2,_a
+    s=s.replace(_a,_b)
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
