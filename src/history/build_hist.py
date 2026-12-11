@@ -140,15 +140,15 @@ _pre=r"""const parts = String(name).trim().replace(/\b(?:abd[\s-]?[ae]l|abdul|ab
 rep("const parts = String(name).trim().split(/\\s+/);",_pre,4)
 
 # ===== 🗂 المكتبة: عمود جانبي للبطولات مرتّب حسب القارة (بدل القائمة المنسدلة على الشاشات العريضة) =====
-rep("function libNav() {","let LIBSIDE = null;\nfunction libNav() {")
+rep("function libNav() {","let LIBSIDE = null; const LSOPEN = { all: false, c: new Set() };\nfunction libNav() {")
 rep("const curT = tours.get(tid(cur.data.meta));","""const curT = tours.get(tid(cur.data.meta));
 try { const CATL = TM_CATALOG(), ci = t => { const m = t.recs[0].data.meta, e = TM_ENTRY_OF(TM_BASE_META(m)) || TM_ENTRY_OF(m); const i = e ? CATL.indexOf(e) : -1; return i < 0 ? 9999 : i; };
  const wide = !!(window.matchMedia && window.matchMedia('(min-width:820px)').matches);
  const all = h('details', { class: 'lsall' }, h('summary', null, '🗂 البطولات حسب القارة (' + tours.size + ')'),
   conts.map(cn => { const ts = Array.from(tours.values()).filter(t => t.cont === cn).sort((a, b) => ci(a) - ci(b) || a.name.localeCompare(b.name, 'ar'));
    const d = h('details', { class: 'lsc' }, h('summary', null, cn + ' (' + ts.length + ')'), ts.map(t => { const b = h('button', { class: 'lst', onclick: () => openKey(t.recs[0].key) }, h('span', null, t.name), h('small', null, String(t.recs.length))); if (t === curT) b.setAttribute('aria-current', 'true'); return b; }));
-   d.open = wide || !!(curT && curT.cont === cn); return d; }));
- all.open = wide; LIBSIDE = h('aside', { class: 'libside' }, all);
+   d.open = LSOPEN.c.has(cn); d.addEventListener('toggle', () => { if (d.open) LSOPEN.c.add(cn); else LSOPEN.c.delete(cn); }); return d; }));
+ all.open = LSOPEN.all; all.addEventListener('toggle', () => { LSOPEN.all = all.open; }); LIBSIDE = h('aside', { class: 'libside' }, all);
 } catch (e) { LIBSIDE = null; }""")
 rep("const selT = h('select', { class: 'libsel', ","const selT = h('select', { class: 'libsel tsel', ")
 rep("if (lib.length > 1) app.append(libNav());","LIBSIDE = null; app.classList.remove('withside'); if (lib.length > 1) { app.append(libNav()); if (LIBSIDE) { app.prepend(LIBSIDE); app.classList.add('withside'); } }")

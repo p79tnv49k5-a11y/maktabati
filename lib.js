@@ -14573,7 +14573,7 @@ box.append(h('div', { class: 'muted', style: 'margin-top:8px' }, '✅ كاملي
 });
 return det;
 }
-let LIBSIDE = null;
+let LIBSIDE = null; const LSOPEN = { all: false, c: new Set() };
 function libNav() {
 const real = lib.filter(x => !x.data.meta.sample);
 const contOf = m => m.cont || ((TM_ENTRY_OF(TM_BASE_META(m)) || {}).g) || 'بطولات أخرى';
@@ -14590,8 +14590,8 @@ try { const CATL = TM_CATALOG(), ci = t => { const m = t.recs[0].data.meta, e = 
  const all = h('details', { class: 'lsall' }, h('summary', null, '🗂 البطولات حسب القارة (' + tours.size + ')'),
   conts.map(cn => { const ts = Array.from(tours.values()).filter(t => t.cont === cn).sort((a, b) => ci(a) - ci(b) || a.name.localeCompare(b.name, 'ar'));
    const d = h('details', { class: 'lsc' }, h('summary', null, cn + ' (' + ts.length + ')'), ts.map(t => { const b = h('button', { class: 'lst', onclick: () => openKey(t.recs[0].key) }, h('span', null, t.name), h('small', null, String(t.recs.length))); if (t === curT) b.setAttribute('aria-current', 'true'); return b; }));
-   d.open = wide || !!(curT && curT.cont === cn); return d; }));
- all.open = wide; LIBSIDE = h('aside', { class: 'libside' }, all);
+   d.open = LSOPEN.c.has(cn); d.addEventListener('toggle', () => { if (d.open) LSOPEN.c.add(cn); else LSOPEN.c.delete(cn); }); return d; }));
+ all.open = LSOPEN.all; all.addEventListener('toggle', () => { LSOPEN.all = all.open; }); LIBSIDE = h('aside', { class: 'libside' }, all);
 } catch (e) { LIBSIDE = null; }
 const selT = h('select', { class: 'libsel tsel', 'aria-label': 'البطولة', onchange: e => { const t = tours.get(e.target.value); if (t) openKey(t.recs[0].key); } },
 conts.map(cn => h('optgroup', { label: cn }, Array.from(tours.values()).filter(t => t.cont === cn).map(t => h('option', { value: t.k, selected: t === curT }, t.name + ' (' + t.recs.length + ')')))));
