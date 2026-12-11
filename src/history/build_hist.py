@@ -139,6 +139,25 @@ rep("if (/^al-/i.test(p)) return 'ال' + tr(p.slice(3), TOK).replace(/^ال/, '
 _pre=r"""const parts = String(name).trim().replace(/\b(?:abd[\s-]?[ae]l|abdul|abdal|abder|abd)[\s-]+([a-z]+)/gi, (m0, b) => ARN['abdel' + b.toLowerCase()] ? 'abdel' + b.toLowerCase() : m0).replace(/\b[ae]l[\s-]+([a-z]+)/gi, (m0, b) => ARN[b.toLowerCase()] ? 'al-' + b : m0).split(/\s+/);"""
 rep("const parts = String(name).trim().split(/\\s+/);",_pre,4)
 
+# ===== 🗂 المكتبة: عمود جانبي للبطولات مرتّب حسب القارة (بدل القائمة المنسدلة على الشاشات العريضة) =====
+rep("function libNav() {","let LIBSIDE = null;\nfunction libNav() {")
+rep("const curT = tours.get(tid(cur.data.meta));","""const curT = tours.get(tid(cur.data.meta));
+try { const CATL = TM_CATALOG(), ci = t => { const m = t.recs[0].data.meta, e = TM_ENTRY_OF(TM_BASE_META(m)) || TM_ENTRY_OF(m); const i = e ? CATL.indexOf(e) : -1; return i < 0 ? 9999 : i; };
+ const wide = !!(window.matchMedia && window.matchMedia('(min-width:820px)').matches);
+ const all = h('details', { class: 'lsall' }, h('summary', null, '🗂 البطولات حسب القارة (' + tours.size + ')'),
+  conts.map(cn => { const ts = Array.from(tours.values()).filter(t => t.cont === cn).sort((a, b) => ci(a) - ci(b) || a.name.localeCompare(b.name, 'ar'));
+   const d = h('details', { class: 'lsc' }, h('summary', null, cn + ' (' + ts.length + ')'), ts.map(t => { const b = h('button', { class: 'lst', onclick: () => openKey(t.recs[0].key) }, h('span', null, t.name), h('small', null, String(t.recs.length))); if (t === curT) b.setAttribute('aria-current', 'true'); return b; }));
+   d.open = wide || !!(curT && curT.cont === cn); return d; }));
+ all.open = wide; LIBSIDE = h('aside', { class: 'libside' }, all);
+} catch (e) { LIBSIDE = null; }""")
+rep("const selT = h('select', { class: 'libsel', ","const selT = h('select', { class: 'libsel tsel', ")
+rep("if (lib.length > 1) app.append(libNav());","LIBSIDE = null; app.classList.remove('withside'); if (lib.length > 1) { app.append(libNav()); if (LIBSIDE) { app.prepend(LIBSIDE); app.classList.add('withside'); } }")
+rep("applyAr();\ntry { natFill(app); }","if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' }); Array.from(app.childNodes).filter(n => n !== LIBSIDE).forEach(n => mw.appendChild(n)); app.append(mw); try { const tp = $('.top'); app.style.setProperty('--toph', ((tp && tp.offsetHeight) || 0) + 8 + 'px'); } catch (e) {} }\napplyAr();\ntry { natFill(app); }")
+rep(".libnav{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px}",".libnav{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px}"
+ ".libside{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 6px;margin-bottom:10px}.libside summary{cursor:pointer;font-weight:700;padding:7px 4px;font-size:14px}.libside .lsc>summary{font-size:13px;color:var(--ink-2);border-top:1px solid var(--line)}"
+ ".libside .lst{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:start;font:inherit;font-size:14px;line-height:1.35;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}.libside .lst small{color:var(--ink-2);font-size:11px}.libside .lst[aria-current=true]{background:var(--accent-soft);color:var(--accent);font-weight:700}"
+ "@media(min-width:820px){#app.withside{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:12px;align-items:start}#app.withside>.libmain{min-width:0}#app.withside>.libside{position:sticky;top:var(--toph,8px);max-height:calc(100vh - var(--toph,8px) - 12px);overflow:auto;-webkit-overflow-scrolling:touch}#app.withside .libsel.tsel{display:none}}")
+
 # ===== 🔎 بطولات ما كانت تنجمع: رمزها كان فاضي فالسكربت بيدوّر عليها بالاسم ببحث ترانسفيرماركت، والاسم هناك مختلف ← نحط الرمز الصحيح =====
 for _a,_b in [("'كأس العالم للأندية', '', '',","'كأس العالم للأندية', 'KLUB', 'fifa-klub-wm',"),("'كأس الإنتركونتيننتال FIFA (من 2024)', '', '',","'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup',"),("'كأس الإنتركونتيننتال القديمة (1960–2004)', '', '',","'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup',"),("'كأس القارات', '', '',","'كأس القارات', 'CONC', 'confederations-cup',"),("'كأس أمم أفريقيا', '', '',","'كأس أمم أفريقيا', 'AFCN', 'african-cup-of-nations',"),("'بطولة أفريقيا للمحليين (CHAN)', '', '',","'بطولة أفريقيا للمحليين (CHAN)', 'CHAN', 'african-nations-championship',"),("'كوبا سود أمريكانا', '', '',","'كوبا سود أمريكانا', 'CS', 'copa-sudamericana',"),("'الكأس الذهبية', '', '',","'الكأس الذهبية', 'GOCU', 'gold-cup',"),("'دوري أبطال كونكاكاف', '', '',","'دوري أبطال كونكاكاف', 'CCL', 'concacaf-champions-league',"),("'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', '', '',","'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', 'AFT', 'conmebol-uefa-cup-of-champions',")]:
     assert s.count(_a)>=2,_a
