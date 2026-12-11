@@ -179,7 +179,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
     rc(M.body,H('div',{class:'mut'},'اقرأ وسجّل بصوتك. بعدين شغّل «🧠 وضع الحفظ»: الأسماء والأجوبة بتنخفى، قول الجواب بصوت عالي واكبس عشان تتأكد. '+yy.length+' نسخة.'),all.map(node));M.sh.scrollTop=0}
   draw()}
 // ---------- 📖 مكتبة القصص: كل البطولات ← النسخ ← القصة كاملة (ومربوطة بالخط الزمني) ----------
-const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS'];
+const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB','USC','IC','GBCS','SUC','SCI','DFL','FRS','GB1','ES1','IT1','L1','FR1'];
 function storyView(SV,goY,redraw){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
  const all=[];keys.forEach(k=>Object.keys(EDST[k].ed||{}).forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(s)all.push(s)}));
  const back=H('button',{class:'btn',onclick:()=>{if(SV.y){SV.y=0}else if(SV.k){SV.k=''}else if(SV.f){SV.f=''}redraw()}},'→ رجوع');

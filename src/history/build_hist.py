@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_usc.js','l_ic.js','l_sup.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_usc.js','l_ic.js','l_sup.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -134,7 +134,7 @@ o="  if(k==='AFCL'){"
 rep(o,"  if(k==='CAFCL'){const lb=String(meta&&meta.seasonLabel||'');const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const m4=lb.match(/(\\d{4})/),m2=lb.match(/^(\\d{2})\\/(\\d{2})$/);const c2=m2?(+m2[2]>50?1900:2000)+(+m2[2]):0;const sn=+(meta&&meta.season)||0;for(const c of [m4&&+m4[1],c2,ds[ds.length-1],sn+1])if(c&&E[c])return pack(c);return null}\n"+o)
 
 # ===== 🏆 البطولات الخفيفة (كؤوس/سوبر/دوريات): ربط رمز ترانسفيرماركت بمفتاح القصص =====
-LIGHT=[('FAC','FAC','^fa-cup$'),('CDR','CDR','^copa-del-rey$'),('CIT','CIT','^italy-cup$'),('DFB','DFB','^dfb-pokal$'),('CGB','CGB','^efl-cup$'),('FRC','FRC','^coupe-de-france$'),('GBCS','GBCS','^community-shield$'),('SUC','SUC','^supercopa$'),('SCI','SCI','^supercoppa-italiana$'),('DFL','DFL','^dfl-supercup$')]
+LIGHT=[('FAC','FAC','^fa-cup$'),('CDR','CDR','^copa-del-rey$'),('CIT','CIT','^italy-cup$'),('DFB','DFB','^dfb-pokal$'),('CGB','CGB','^efl-cup$'),('FRC','FRC','^coupe-de-france$'),('GBCS','GBCS','^community-shield$'),('SUC','SUC','^supercopa$'),('SCI','SCI','^supercoppa-italiana$'),('DFL','DFL','^dfl-supercup$'),('GB1','GB1','^premier-league$'),('ES1','ES1','^laliga$'),('IT1','IT1','^serie-a$'),('L1','L1','^bundesliga$'),('FR1','FR1','^ligue-1$')]
 _lc2="if(id==='USC'||/^uefa-supercup$/.test(sl))return 'USC';if(/^(WEPO|FIC1)$/.test(id)||/^(intercontinental-cup|fifa-intercontinental-cup)$/.test(sl))return 'IC';"
 _lc=''.join("if(id==='%s'||/%s/.test(sl))return '%s';"%(t,r,k) for k,t,r in LIGHT)
 rep("if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';","if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';"+_lc+_lc2)
