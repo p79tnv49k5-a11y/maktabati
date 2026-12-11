@@ -4422,6 +4422,72 @@ edPatch('EURO',2020,/^دوناروما\ أفضل\ لاعب\ —/,{s:[W(2020)]});
 edPatch('EURO',2020,/^إيطاليا\ فازت\ بالنهائ/,{s:[W(2020)]});
 })();
 
+// مصادر للقصص اللي ما طلعت بصفحات ويكيبيديا للمواسم: بحث خاص لكل قصة، وانقبلت بس النتايج من مصادر موثوقة اللي فيها المعلومة نفسها
+(function(){
+edPatch('CL',1956,/^فيلالونغا\ أصغر\ مدرب\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/Jos%C3%A9_Villalonga"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/022a-0e93316d5794-b32d446bf63d-1000--coaches-who-signed-off-by-lifting-the-european-cup/"]]});
+edPatch('CL',1965,/^ليفربول\ خسر\ نص\ النها/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/Jos%C3%A9_Mar%C3%ADa_Ortiz_de_Mend%C3%ADbil"]]});
+edPatch('CL',1972,/^4\ لاعبين\ تقاسموا\ اله/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1971%E2%80%9372_European_Cup"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/history/seasons/1971/statistics/"]]});
+edPatch('CL',1974,/^أول\ لقب\ لبايرن\ —\ بدا/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/FC_Bayern_Munich_in_international_football"]]});
+edPatch('CL',1978,/^ليفربول\ غلب\ غلادباخ\ /,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/63449--liverpool-vs-monchengladbach/lineups/"], ["ويكيبيديا", "https://en.wikipedia.org/wiki/1977_European_Cup_final"]]});
+edPatch('CL',1993,/^رينجرز\ ما\ خسر\ ولا\ مب/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/Rangers_F.C._in_European_football"]]});
+edPatch('CL',1993,/^غوتالس\ \(71\ سنة\)\ أكبر/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/Raymond_Goethals"]]});
+edPatch('CL',1995,/^ميلان\ انخصم\ منه\ نقطت/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1994%E2%80%9395_UEFA_Champions_League"]]});
+edPatch('CL',1996,/^قانون\ بوسمان\ صدر\ بنص/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/Bosman_ruling"], ["محكمة العدل الأوروبية", "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex:61993CJ0415"]]});
+edPatch('CL',1996,/^سبارتاك\ موسكو\ فاز\ بك/,{s:[["روشن فوتبول نيوز", "https://russianfootballnews.com/spartaks-historic-1995-1996-champions-league-campaign/"]]});
+edPatch('CL',1998,/^نص\ النهائي\ ريال\ ×\ دو/,{s:[["ESPN — 15 years on, \"Fallen Goal\" defines BVB vs. Real", "https://www.espn.com/soccer/story/_/id/37349834/15-years-fallen-goal-defines-bvb-vs-real"]]});
+edPatch('CL',1999,/^يونايتد\ دخل\ كوصيف\ لل/,{s:[["إنجلش فوتبول ستاتس", "http://www.englishfootballstats.co.uk/European%20Records/Manchester%20United/1998-99.htm"]]});
+edPatch('CL',2000,/^برشلونة\ سجّل\ 45\ هدف\ /,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/02a5-208ae0954b31-12c9a7e11d12-1000--paris-equal-single-season-champions-league-goals-record/"]]});
+edPatch('CL',2000,/^3\ أندية\ إسبانية\ بنص\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1999%E2%80%932000_UEFA_Champions_League"]]});
+edPatch('CL',2000,/^ألمانيا\ أول\ بلد\ بـ4\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1999%E2%80%932000_UEFA_Champions_League"]]});
+edPatch('CL',2001,/^ليدز\ يونايتد\ وصل\ نص\ /,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/67738--valencia-vs-leeds/"], ["ويكيبيديا", "https://en.wikipedia.org/wiki/2000%E2%80%9301_UEFA_Champions_League"]]});
+edPatch('CL',2002,/^مباريات\ 12\ أيلول\ 200/,{s:[["بي بي سي", "http://news.bbc.co.uk/sport1/hi/football/1535106.stm"], ["موقع روما الرسمي", "https://www.asroma.com/en/news/58830/september-11-2001-a-sombre-night-at-the-olimpico"]]});
+edPatch('CL',2002,/^ماتش\ تيرول\ وموسكو\ ان/,{s:[["UEFA.com", "https://www.uefa.com/newsfiles/5166.pdf"], ["كاسييسا (أرشيف اليويفا)", "https://kassiesa.net/uefa/news/template.html?20010824"]]});
+edPatch('CL',2003,/^3\ أندية\ إيطالية\ بنص\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/2003_UEFA_Champions_League_final"]]});
+edPatch('CL',2004,/^أول\ نسخة\ بدور\ 16\ إقص/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/2003%E2%80%9304_UEFA_Champions_League"]]});
+edPatch('CL',2006,/^آرسنال\ ما\ انسجل\ عليه/,{s:[["موسوعة غينيس", "https://www.guinnessworldrecords.com/world-records/87441-most-clean-sheets-consecutively-in-the-champions-league"]]});
+edPatch('CL',2008,/^ريزه\ سجّل\ بالغلط\ بال/,{s:[["بي بي سي", "http://news.bbc.co.uk/sport2/hi/football/europe/7356110.stm"], ["ذا سيت بيسز", "https://thesetpieces.com/latest-posts/anatomy-of-an-own-goal-john-arne-riise/"]]});
+edPatch('CL',2010,/^ميسي\ سجّل\ 4\ أهداف\ ضد/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/2000480--barcelona-vs-arsenal/"], ["ESPN", "https://www.espn.com/soccer/match/_/gameId/290169/arsenal-barcelona"]]});
+edPatch('CL',2010,/^برشلونة\ سافر\ بالباص\ /,{s:[["الجزيرة", "https://www.aljazeera.com/sports/2010/4/18/barca-set-off-for-italy-under-cloud"], ["بي بي سي", "https://www.bbc.com/sport/football/13512301"]]});
+edPatch('CL',2010,/^أول\ نسخة\ بمسارين\ للت/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/2009%E2%80%9310_UEFA_Champions_League"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/01dd-0e72d017b28b-fffea24bf6a3-1000--champions-to-benefit-elite-competition/"]]});
+edPatch('CL',2011,/^هدف\ ميسي\ الفردي\ بالب/,{s:[["الغارديان", "https://www.theguardian.com/football/2011/apr/27/real-madrid-barcelona-champions-league"]]});
+edPatch('CL',2011,/^شالكه\ غلب\ إنتر\ حامل\ /,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/2007733--inter-vs-schalke/lineups/"], ["ESPN", "https://www.espn.com/soccer/match/_/gameId/315209/schalke-04-internazionale"]]});
+edPatch('CL',2013,/^ليفاندوفسكي\ سجّل\ 4\ ض/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/2009608--b-dortmund-vs-real-madrid/"], ["ESPN", "https://www.espn.com/soccer/match/_/gameId/364638/real-madrid-borussia-dortmund"]]});
+edPatch('CL',2015,/^لويز\ أدريانو\ سجّل\ 5\ /,{s:[["ESPN", "https://www.espn.com/soccer/report/_/gameId/405707"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/2014353--bate-vs-shakhtar/"]]});
+edPatch('CL',2016,/^إسبانيا\ أول\ بلد\ بـ5\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/2015%E2%80%9316_UEFA_Champions_League"], ["أذرتاج", "https://azertag.az/en/xeber/spain_becomes_first_country_with_five_clubs_in_champions_league_group_stage-880092"]]});
+edPatch('CL',2016,/^أستانا\ أول\ نادي\ كازا/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/FC_Astana"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/0225-0e91a0bcf076-8b5d633f27d3-1000--introducing-astana-kazakhstan-s-pioneers/"]]});
+edPatch('CL',2017,/^دينامو\ زغرب\ خلص\ المج/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/2019377--juventus-vs-gnk-dinamo/events/"]]});
+edPatch('CL',2018,/^بوفون\ انطرد\ بالبرناب/,{s:[["سبوكسمان ريفيو", "https://www.spokesman.com/stories/2018/apr/12/gianluigi-buffon-slams-referee-after-late-penalty-/"], ["نيويورك تايمز", "https://www.nytimes.com/2018/04/11/sports/real-madrid-juventus-champions-league.html"]]});
+edPatch('CL',2018,/^بنفيكا\ خسر\ الست\ مبار/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/2017%E2%80%9318_S.L._Benfica_season"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/match/2021667--benfica-vs-basel/events/"]]});
+edPatch('CL',2019,/^سيتي\ ×\ توتنهام:\ هدف\ /,{s:[["موقع مان سيتي الرسمي", "https://www.mancity.com/news/mens/on-this-day-city-suffer-var-heartache-in-champions-league-63722663"]]});
+edPatch('CL',2021,/^«دوري\ السوبر»\ انعلن\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/European_Super_League"]]});
+edPatch('CL',2022,/^أول\ موسم\ بلا\ قاعدة\ ا/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/0295-1cd662315a16-d45212883270-1000--away-goals-rule-why-uefa-scrapped-it-for-the-champions-lea/"], ["ويكيبيديا", "https://en.wikipedia.org/wiki/Away_goals_rule"]]});
+edPatch('CL',2022,/^شيريف\ تيراسبول\ أول\ ن/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/FC_Sheriff_Tiraspol"], ["نيويورك تايمز", "https://www.nytimes.com/athletic/2823933/2022/08/26/fc-sheriff-moldova-manchester-united-europa/"]]});
+edPatch('CL',2023,/^رينجرز\ خسر\ الست\ مبار/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/0284-18c292473366-d389adc175d2-1000--rangers-vs-psv-facts/"], ["ويكيبيديا", "https://en.wikipedia.org/wiki/Rangers_F.C._in_European_football"]]});
+edPatch('CL',2025,/^أتشيربي\ المدافع\ عادل/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/0299-1db33d9cfb3a-7984a434e6fb-1000--in-the-zone-unpicking-inter-s-remarkable-semi-final-win-ag/"]]});
+edPatch('CL',2026,/^مبابي\ سجّل\ 13\ هدف\ بم/,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/029d-1ec1670159ea-2d1882e6a430-1000--champions-league-top-scorer-kylian-mbappe/"]]});
+edPatch('CL',2026,/^حارس\ بنفيكا\ تروبين\ س/,{s:[["ESPN", "https://www.espn.com/soccer/story/_/id/47763530/benfica-hero-anatoliy-trubin-dedicates-real-madrid-goal-ukraine"]]});
+edPatch('CL',2026,/^سبورتينغ\ قلبها\ على\ ب/,{s:[["ESPN", "https://www.espn.com/soccer/match/_/gameId/401862584/bodoglimt-sporting-cp"]]});
+edPatch('CL',2026,/^الجولة\ الثالثة\ أكثر\ /,{s:[["UEFA.com", "https://www.uefa.com/uefachampionsleague/news/023d-0e97c625b737-41a8e3c3c6c3-1000--matchday-2-sets-record-with-78-goals-highest-scoring-nigh/"]]});
+edPatch('CL',2026,/^ماكس\ داومان\ \(آرسنال\)/,{s:[["موقع آرسنال الرسمي", "https://www.arsenal.com/news/max-dowmans-incredible-list-of-records-for-club-and-country-azbFG5M3BWVo"]]});
+edPatch('CL',2026,/^أول\ مرة\ 6\ أندية\ من\ ب/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/2025%E2%80%9326_UEFA_Champions_League"]]});
+edPatch('CL',2026,/^غلطة\ سراي\ طلّع\ يوفنت/,{s:[["ESPN", "https://www.espn.com/soccer/match/_/gameId/401858765/galatasaray-juventus"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/history/h2h/50067/50139/"]]});
+edPatch('CL',2026,/^بايرن\ غلب\ أتالانتا\ 1/,{s:[["ESPN", "https://www.espn.com/soccer/match/_/gameId/401862642/atalanta-bayern-munich"], ["UEFA.com", "https://www.uefa.com/uefachampionsleague/history/h2h/52816/50037/"]]});
+edPatch('EURO',1960,/^ألمانيا\ الغربية\ وإيط/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1960_European_Nations%27_Cup"], ["UEFA.com", "https://www.uefa.com/uefaeuro/history/news/025a-0eb0ecf360cc-a9532565e049-1000--euro-1960-all-you-need-to-know/"]]});
+edPatch('EURO',1968,/^البطولة\ تغيّر\ اسمها\ /,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_Euro_1968"], ["UEFA.com", "https://www.uefa.com/uefaeuro/history/seasons/1968/"]]});
+edPatch('EURO',1968,/^المرة\ الوحيدة\ اللي\ أ/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_Euro_1968_qualifying_Group_4"]]});
+edPatch('EURO',1976,/^يوغوسلافيا\ المستضيف\ /,{s:[["فايس", "https://www.vice.com/en/article/game-changers-antonin-panenka-and-czechoslovakia-at-euro-76/"], ["فلاش سكور", "https://www.flashscore.com/news/soccer-euro-euro-rewind-czechoslovakia-reign-supreme-in-1976-after-historic-penalty-shootout/hhgE7Kue/"]]});
+edPatch('EURO',1980,/^أول\ نسخة\ بـ8\ منتخبات/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_Euro_1980"], ["UEFA.com", "https://www.uefa.com/uefaeuro/history/news/025a-0eb31cb2ddca-3522043e6fe9-1000--euro-1980-all-you-need-to-know/"]]});
+edPatch('EURO',1988,/^آخر\ مباراة\ للاتحاد\ ا/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_Euro_1988"]]});
+edPatch('EURO',1992,/^أول\ بطولة\ كبرى\ بأسما/,{s:[["UEFA.com", "https://www.uefa.com/uefaeuro/history/news/025a-0eb91faf9bf0-942d69c5a0a8-1000--euro-1992-all-you-need-to-know/"]]});
+edPatch('EURO',2012,/^المستضيفين\ بولندا\ وأ/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_Euro_2012"], ["راديو أوروبا الحرة", "https://www.rferl.org/a/platini-praises-poland-ukraine/24620067.html"]]});
+edPatch('EURO',2016,/^البرتغال\ تعادلت\ الثل/,{s:[["UEFA.com", "https://www.uefa.com/uefaeuro/history/news/0253-0d81d1ac80d7-5cb91578ee1d-1000--portugal-break-third-place-precedent/"], ["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_Euro_2016_final"]]});
+edPatch('EURO',2016,/^ويلز\ بأول\ بطولة\ من\ 1/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/Wales_at_the_UEFA_European_Championship"]]});
+edPatch('EURO',2020,/^رونالدو\ صار\ الهداف\ ا/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/UEFA_European_Championship_top_goalscorers"]]});
+edPatch('FIWC',1958,/^السويد\ المستضيف\ الأو/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1958_FIFA_World_Cup"]]});
+edPatch('FIWC',1998,/^رونالدو\ انشال\ من\ الت/,{s:[["ويكيبيديا", "https://en.wikipedia.org/wiki/1998_FIFA_World_Cup_final"]]});
+edPatch('EURO',1996,/^تركيا\ طلعت\ بلا\ نقطة\ /,{s:[['ويكيبيديا — يورو 1996','https://en.wikipedia.org/wiki/UEFA_Euro_1996']]});
+})();
+
 // ================= 🌍 كأس أمم أفريقيا: كل النسخ 1957 → 2025 — كل غريبة مربوطة بمصدرها الخاص =================
 // المفتاح = اسم النسخة الرسمي (2021 انلعبت 2022، 2023 انلعبت 2024، 2025 انلعبت 2025/26).
 // طبقات المصادر: RSSSF (ملاحظات كل نسخة من جرايد وقتها) + صحافة فرنسية/عربية/إنجليزية + مواقع رسمية (الكاف، متحف الفيفا) + ويكيبيديا كطبقة أساس فقط.
