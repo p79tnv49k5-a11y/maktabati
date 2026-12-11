@@ -128,6 +128,17 @@ if (list.length < 3 && /^FIWC$/i.test(String(c.id || ''))) { list = []; for (let
 # ===== 🖥 المكتبة تعبّي عرض الشاشة (كانت محصورة بعمود 780px بالنص) =====
 rep(".in{max-width:780px;margin:0 auto;",".in{max-width:none;margin:0 auto;")
 
+# ===== 🔤 أسماء اللاعبين العرب: قاموس أجزاء الأسماء (وائل جمعة، عماد متعب، محمد بركات) بيغلب التحويل الحرفي، و«El X»/«Abdel X» بيتجمّعوا =====
+_ns={};exec(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'arn_ext.py'),encoding='utf8').read(),_ns)
+_AD=_ns['build']()
+import json as _js
+_ext=', '.join(_js.dumps(k)+': '+_js.dumps(v,ensure_ascii=False) for k,v in sorted(_AD.items()))
+rep("mostafa: 'مصطفى' }","mostafa: 'مصطفى', "+_ext+" }",4)
+rep("if (ARN[key] && !(TOK && TOK[p])) return ARN[key];","if (ARN[key]) return ARN[key];",4)
+rep("if (/^al-/i.test(p)) return 'ال' + tr(p.slice(3), TOK).replace(/^ال/, '');","if (/^[ae]l-/i.test(p)) return 'ال' + tr(p.slice(3), TOK).replace(/^ال/, '');",4)
+_pre=r"""const parts = String(name).trim().replace(/\b(?:abd[\s-]?[ae]l|abdul|abdal|abder|abd)[\s-]+([a-z]+)/gi, (m0, b) => ARN['abdel' + b.toLowerCase()] ? 'abdel' + b.toLowerCase() : m0).replace(/\b[ae]l[\s-]+([a-z]+)/gi, (m0, b) => ARN[b.toLowerCase()] ? 'al-' + b : m0).split(/\s+/);"""
+rep("const parts = String(name).trim().split(/\\s+/);",_pre,4)
+
 # ===== 🔎 بطولات ما كانت تنجمع: رمزها كان فاضي فالسكربت بيدوّر عليها بالاسم ببحث ترانسفيرماركت، والاسم هناك مختلف ← نحط الرمز الصحيح =====
 for _a,_b in [("'كأس العالم للأندية', '', '',","'كأس العالم للأندية', 'KLUB', 'fifa-klub-wm',"),("'كأس الإنتركونتيننتال FIFA (من 2024)', '', '',","'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup',"),("'كأس الإنتركونتيننتال القديمة (1960–2004)', '', '',","'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup',"),("'كأس القارات', '', '',","'كأس القارات', 'CONC', 'confederations-cup',"),("'كأس أمم أفريقيا', '', '',","'كأس أمم أفريقيا', 'AFCN', 'african-cup-of-nations',"),("'بطولة أفريقيا للمحليين (CHAN)', '', '',","'بطولة أفريقيا للمحليين (CHAN)', 'CHAN', 'african-nations-championship',"),("'كوبا سود أمريكانا', '', '',","'كوبا سود أمريكانا', 'CS', 'copa-sudamericana',"),("'الكأس الذهبية', '', '',","'الكأس الذهبية', 'GOCU', 'gold-cup',"),("'دوري أبطال كونكاكاف', '', '',","'دوري أبطال كونكاكاف', 'CCL', 'concacaf-champions-league',")]:
     assert s.count(_a)>=2,_a
