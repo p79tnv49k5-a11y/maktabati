@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -110,7 +110,7 @@ _o2="E('🌏 آسيا', 'كأس آسيا', 'AFAC', 'afc-asian-cup', ['AFC Asian 
 _ms=list(_re2.finditer(r'\n([ ]*)'+_re2.escape(_o2),s));assert len(_ms)==3,len(_ms)
 for _m in reversed(_ms):s=s[:_m.start()]+'\n'+_m.group(1)+"E('🌙 العرب', 'كأس الخليج العربي', 'AGUC', 'arabian-gulf-cup', ['Arabian Gulf Cup', 'Gulf Cup']),\n"+_m.group(1)+"E('🌙 العرب', 'كأس العرب', 'ARCP', 'fifa-arab-cup', ['FIFA Arab Cup', 'Arab Cup']),"+s[_m.start():]
 rep("كأس آسيا|الكأس الذهبية|","كأس آسيا|كأس الخليج العربي|كأس العرب|الكأس الذهبية|",3)
-rep("if(/^(ACCS|AFCL|ACLE)$/.test(id)","if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(UEFA|EL)$/.test(id)||/^(uefa-cup|europa-league)$/.test(sl))return 'EL';if(id==='EPP'||/pokalsieger|cup-winners/.test(sl))return 'CWC';if(/^(ACCS|AFCL|ACLE)$/.test(id)")
+rep("if(/^(ACCS|AFCL|ACLE)$/.test(id)","if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(UEFA|EL)$/.test(id)||/^(uefa-cup|europa-league)$/.test(sl))return 'EL';if(id==='EPP'||/pokalsieger|cup-winners/.test(sl))return 'CWC';if(id==='ARBC'||/arab-club-champions/.test(sl))return 'ACC';if(/^(ACCS|AFCL|ACLE)$/.test(id)")
 o="  if(k==='AFCL'){"
 rep(o,"  if(k==='GULF'||k==='ARAB'){const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const L=+(String(meta&&meta.seasonLabel||'').match(/(\\d{4})/)||[])[1]||0;for(const c of [ds[0],L,ds[ds.length-1],(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}\n"+o)
 
@@ -120,6 +120,14 @@ _o3="E('🇪🇺 أوروبا — أندية', 'الدوري الأوروبي �
 _ms=list(_re2.finditer(r'\n([ ]*)'+_re2.escape(_o3),s));assert len(_ms)==3,len(_ms)
 for _m in reversed(_ms):s=s[:_m.end()]+'\n'+_m.group(1)+"E('🇪🇺 أوروبا — أندية', 'كأس الكؤوس الأوروبية (1960–1999)', 'EPP', 'europapokal-der-pokalsieger', ['Cup Winners Cup', 'Europapokal der Pokalsieger']),"+s[_m.end():]
 rep("ACL2: [2024, 9999] };","ACL2: [2024, 9999], EPP: [1960, 1998] };")
+
+# ===== 🌙 البطولة العربية للأندية (ARBC) =====
+_o4="E('🌙 العرب', 'كأس العرب', 'ARCP', 'fifa-arab-cup', ['FIFA Arab Cup', 'Arab Cup']),"
+_ms=list(_re2.finditer(r'\n([ ]*)'+_re2.escape(_o4),s));assert len(_ms)==3,len(_ms)
+for _m in reversed(_ms):s=s[:_m.end()]+'\n'+_m.group(1)+"E('🌙 العرب', 'البطولة العربية للأندية الأبطال (كأس الملك سلمان)', 'ARBC', 'arab-club-champions-cup', ['Arab Club Champions Cup', 'King Salman Cup']),"+s[_m.end():]
+rep("كأس العرب|الكأس الذهبية|","كأس العرب|البطولة العربية للأندية|الكأس الذهبية|",3)
+o="  if(k==='AFCL'){"
+rep(o,"  if(k==='ACC'){const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const sn=+(meta&&meta.season)||0;for(const c of [ds[ds.length-1],sn+1,sn+2])if(c&&E[c])return pack(c);return null}\n"+o)
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
