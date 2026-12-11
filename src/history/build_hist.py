@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -103,6 +103,16 @@ rep("String(html).replace(/saison_id[\\/=](\\d{4})/g,","((h0, r0) => { const M =
 for _a,_b in [("'كأس العالم للأندية', '', '',","'كأس العالم للأندية', 'KLUB', 'fifa-klub-wm',"),("'كأس الإنتركونتيننتال FIFA (من 2024)', '', '',","'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup',"),("'كأس الإنتركونتيننتال القديمة (1960–2004)', '', '',","'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup',"),("'كأس القارات', '', '',","'كأس القارات', 'CONC', 'confederations-cup',"),("'كأس أمم أفريقيا', '', '',","'كأس أمم أفريقيا', 'AFCN', 'african-cup-of-nations',"),("'بطولة أفريقيا للمحليين (CHAN)', '', '',","'بطولة أفريقيا للمحليين (CHAN)', 'CHAN', 'african-nations-championship',"),("'كوبا سود أمريكانا', '', '',","'كوبا سود أمريكانا', 'CS', 'copa-sudamericana',"),("'الكأس الذهبية', '', '',","'الكأس الذهبية', 'GOCU', 'gold-cup',"),("'دوري أبطال كونكاكاف', '', '',","'دوري أبطال كونكاكاف', 'CCL', 'concacaf-champions-league',")]:
     assert s.count(_a)>=2,_a
     s=s.replace(_a,_b)
+
+# ===== 🌙 بطولات العرب بالكتالوج: كأس الخليج (AGUC) وكأس العرب (ARCP) =====
+import re as _re2
+_o2="E('🌏 آسيا', 'كأس آسيا', 'AFAC', 'afc-asian-cup', ['AFC Asian Cup', 'Asian Cup']),"
+_ms=list(_re2.finditer(r'\n([ ]*)'+_re2.escape(_o2),s));assert len(_ms)==3,len(_ms)
+for _m in reversed(_ms):s=s[:_m.start()]+'\n'+_m.group(1)+"E('🌙 العرب', 'كأس الخليج العربي', 'AGUC', 'arabian-gulf-cup', ['Arabian Gulf Cup', 'Gulf Cup']),\n"+_m.group(1)+"E('🌙 العرب', 'كأس العرب', 'ARCP', 'fifa-arab-cup', ['FIFA Arab Cup', 'Arab Cup']),"+s[_m.start():]
+rep("كأس آسيا|الكأس الذهبية|","كأس آسيا|كأس الخليج العربي|كأس العرب|الكأس الذهبية|",3)
+rep("if(/^(ACCS|AFCL|ACLE)$/.test(id)","if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(/^(ACCS|AFCL|ACLE)$/.test(id)")
+o="  if(k==='AFCL'){"
+rep(o,"  if(k==='GULF'||k==='ARAB'){const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const L=+(String(meta&&meta.seasonLabel||'').match(/(\\d{4})/)||[])[1]||0;for(const c of [ds[0],L,ds[ds.length-1],(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}\n"+o)
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
