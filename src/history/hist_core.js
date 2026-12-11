@@ -179,7 +179,7 @@ async function recView(K,back){const C=EDST[K];const M=hModal('🎙 '+C.name+' �
     rc(M.body,H('div',{class:'mut'},'اقرأ وسجّل بصوتك. بعدين شغّل «🧠 وضع الحفظ»: الأسماء والأجوبة بتنخفى، قول الجواب بصوت عالي واكبس عشان تتأكد. '+yy.length+' نسخة.'),all.map(node));M.sh.scrollTop=0}
   draw()}
 // ---------- 📖 مكتبة القصص: كل البطولات ← النسخ ← القصة كاملة (ومربوطة بالخط الزمني) ----------
-const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB'];
+const HSORD=['GULF','ARAB','ACC','AFCN','CAFCL','AFAC','AFCL','FIWC','CL','LIB','EL','CWC','EURO','COPA','GOLD','KLUB','CONC','FAC','CDR','CIT','DFB','FRC','CGB'];
 function storyView(SV,goY,redraw){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
  const all=[];keys.forEach(k=>Object.keys(EDST[k].ed||{}).forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(s)all.push(s)}));
  const back=H('button',{class:'btn',onclick:()=>{if(SV.y){SV.y=0}else if(SV.k){SV.k=''}else if(SV.f){SV.f=''}redraw()}},'→ رجوع');
@@ -261,3 +261,5 @@ function histProg(){const M=hModal('📋 سجل التقدم');const rows=[];let
 window.__TMED={rec:(k,b)=>recView(k,b),comp:m=>{try{return edComp({id:m&&m.id,slug:m&&m.slug})}catch(e){return ''}},stories:(k,y,o)=>histYear(y||null,Object.assign({},o||{},{stories:true,focus:k||''})),year:histYear,prog:histProg,rel:(e,s)=>{const r=edRel(e,s);return{k:r,lab:EDREL[r][0],ic:EDREL[r][1]}},score:edScore,ents:(k,y)=>edEnts(k,y),edst:()=>EDST};
 // ===== مفكّك البطولات الخفيفة (مضغوطة عشان حجم السكربت على الآيفون) =====
 function lightEd(C,SR,SH){const ED={};for(const k in C){const x=C[k],y=x.y||String(k),W=x.w,R=x.r||'';const ev=(x.e||[]).map(a=>{const o={t:a[0],l:a[1],s:a[2]>=0&&SR[a[2]]?[SR[a[2]]]:[]};if(a[3]==='d')o.r='d';return o});const src=[];ev.forEach(v=>v.s.forEach(q=>{if(!src.includes(q))src.push(q)}));const st=x.st||(W+' أخذ '+SH+' '+y+(R?' على حساب '+R:'')+(x.c?'، والمدرب '+x.c:'')+'.');const qa=[['مين بطل '+SH+' '+y+'؟',W+(R?' (على '+R+')':'')]];if(x.c)qa.push(['مين مدرب '+W+' بطل '+SH+' '+y+'؟',x.c]);const o={h:x.h||'',f:x.f,st,fx:['البطل: '+W].concat(R?['الوصيف: '+R]:[],x.c?['المدرب: '+x.c]:[]),hk:'🏆 «'+W+' '+y+'»',qa,ev,src,yr:y,vf:[...new Set(src.map(q=>q[0]))].join(' + ')||'من الخبرة'};if(x.c)o.c=x.c;if(x.s)o.s=x.s;const dis=ev.filter(v=>v.r).map(v=>v.t);if(dis.length)o.dis=dis;ED[k]=o}return ED}
+// صفوف من الخبرة (مرجحة): [سنة النهائي، البطل، الوصيف، النتيجة، المدرب، [غرائب]]
+function lightRows(rows,h){const C={};for(const [y,w,r,f,c,ev] of rows){const m=String(f).match(/^(\d+–\d+)\s*(.*)$/)||[0,f,''];C[y]={f:w+' '+m[1]+' '+r+(m[2]?' '+m[2]:''),w,r,h:h||'',y:(y-1)+'/'+String(y).slice(2),e:(ev||[]).map((t,i)=>[t,i?3:2,-1])};if(c)C[y].c=c}return C}
