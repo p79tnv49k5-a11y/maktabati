@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','cl_src.js','afcon.js','afcon_x.js','gold.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -110,7 +110,7 @@ _o2="E('🌏 آسيا', 'كأس آسيا', 'AFAC', 'afc-asian-cup', ['AFC Asian 
 _ms=list(_re2.finditer(r'\n([ ]*)'+_re2.escape(_o2),s));assert len(_ms)==3,len(_ms)
 for _m in reversed(_ms):s=s[:_m.start()]+'\n'+_m.group(1)+"E('🌙 العرب', 'كأس الخليج العربي', 'AGUC', 'arabian-gulf-cup', ['Arabian Gulf Cup', 'Gulf Cup']),\n"+_m.group(1)+"E('🌙 العرب', 'كأس العرب', 'ARCP', 'fifa-arab-cup', ['FIFA Arab Cup', 'Arab Cup']),"+s[_m.start():]
 rep("كأس آسيا|الكأس الذهبية|","كأس آسيا|كأس الخليج العربي|كأس العرب|الكأس الذهبية|",3)
-rep("if(/^(ACCS|AFCL|ACLE)$/.test(id)","if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(/^(ACCS|AFCL|ACLE)$/.test(id)")
+rep("if(/^(ACCS|AFCL|ACLE)$/.test(id)","if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';if(id==='ARCP'||/arab-cup|arabien-pokal/.test(sl))return 'ARAB';if(id==='CLI'||/copa-libertadores/.test(sl))return 'LIB';if(/^(ACCS|AFCL|ACLE)$/.test(id)")
 o="  if(k==='AFCL'){"
 rep(o,"  if(k==='GULF'||k==='ARAB'){const ds=(matches||[]).map(m=>+String(m&&m.date||'').slice(0,4)).filter(Boolean).sort((a,b)=>a-b);const L=+(String(meta&&meta.seasonLabel||'').match(/(\\d{4})/)||[])[1]||0;for(const c of [ds[0],L,ds[ds.length-1],(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}\n"+o)
 
