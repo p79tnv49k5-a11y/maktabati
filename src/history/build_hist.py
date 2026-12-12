@@ -170,6 +170,8 @@ rep("return h('div', { class: 'libnav' },","const chips = recs.length > 1 ? h('d
 rep("'الأحدث'),\nnull));","'الأحدث'),\nnull), chips);")
 rep(".libside .lst small{",".libnav .lschips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:132px;overflow:auto;-webkit-overflow-scrolling:touch}.libnav .lschip{font:inherit;font-size:13px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);cursor:pointer}.libnav .lschip[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.libside .lst small{")
 
+rep("else if(H.db==='tm-30'&&s==='kv'&&r.k==='meta')put=QNEW&&BANKIN;","else if(H.db==='tm-30'&&s==='kv'&&SY_PREP[r.k])put=QNEW&&BANKIN;else if(H.db==='tm-30'&&s==='kv'&&typeof r.k==='string'&&r.k!=='srs'&&r.k!=='st'&&c&&typeof c==='object'&&v&&typeof v==='object'){nv=fbMergeObj(c,v,2);put=JSON.stringify(nv)!==JSON.stringify(c)}")
+rep("Object.keys(b).forEach(k=>{if(!(k in a))a[k]=b[k];else if(typeof a[k]==='number'&&typeof b[k]==='number')a[k]=Math.max(a[k],b[k])});return JSON.stringify(a)}","Object.keys(b).forEach(k=>{if(!(k in a))a[k]=b[k];else if(typeof a[k]==='number'&&typeof b[k]==='number')a[k]=Math.max(a[k],b[k]);else if(a[k]&&b[k]&&typeof a[k]==='object'&&typeof b[k]==='object'&&(+b[k].at||0)>(+a[k].at||0))a[k]=b[k]});return JSON.stringify(a)}")
 # ===== ☁️ مزامنة المكتبة كاملة بين الأجهزة (ريبو خاص على GitHub) — الكود بـsync_core.js =====
 _sy=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'sync_core.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_sy+"\nasync function fullBackup(say,opt){opt=opt||{};")
