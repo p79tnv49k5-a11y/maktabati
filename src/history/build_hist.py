@@ -170,6 +170,14 @@ rep("return h('div', { class: 'libnav' },","const chips = recs.length > 1 ? h('d
 rep("'الأحدث'),\nnull));","'الأحدث'),\nnull), chips);")
 rep(".libside .lst small{",".libnav .lschips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:132px;overflow:auto;-webkit-overflow-scrolling:touch}.libnav .lschip{font:inherit;font-size:13px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);cursor:pointer}.libnav .lschip[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.libside .lst small{")
 
+# ===== ☁️ مزامنة المكتبة كاملة بين الأجهزة (ريبو خاص على GitHub) — الكود بـsync_core.js =====
+_sy=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'sync_core.js'),encoding='utf8').read()
+rep("async function fullBackup(say,opt){opt=opt||{};",_sy+"\nasync function fullBackup(say,opt){opt=opt||{};")
+rep("const FB_SKIPLS=/^(tmMyLibRun1|tmFinBatch1|tmMyLibTool1|tmMyLibGrp1)$/;","const FB_SKIPLS=/^(tmMyLibRun1|tmFinBatch1|tmMyLibTool1|tmMyLibGrp1|tmSyncTok|tmSyncSt)$/;")
+rep("date:new Date().toISOString(),host:location.host,ls:{},part:opt.label||'all'","date:opt.date||new Date().toISOString(),host:location.host,ls:{},part:opt.label||'all'")
+rep("W.replaceChildren(top,el('div',{class:'body'},el('div',{class:'card'},el('h3',null,'نسخة احتياطية كاملة')","W.replaceChildren(top,el('div',{class:'body'},syCard(el),el('div',{class:'card'},el('h3',null,'نسخة احتياطية كاملة')")
+rep("el('button',{onclick:bakView},'💾 نسخة لكل اشي')","el('button',{onclick:bakView},'☁️ مزامنة'),el('button',{onclick:bakView},'💾 نسخة لكل اشي')")
+
 # ===== 🔎 بطولات ما كانت تنجمع: رمزها كان فاضي فالسكربت بيدوّر عليها بالاسم ببحث ترانسفيرماركت، والاسم هناك مختلف ← نحط الرمز الصحيح =====
 for _a,_b in [("'كأس العالم للأندية', '', '',","'كأس العالم للأندية', 'KLUB', 'fifa-klub-wm',"),("'كأس الإنتركونتيننتال FIFA (من 2024)', '', '',","'كأس الإنتركونتيننتال FIFA (من 2024)', 'FIC1', 'fifa-intercontinental-cup',"),("'كأس الإنتركونتيننتال القديمة (1960–2004)', '', '',","'كأس الإنتركونتيننتال القديمة (1960–2004)', 'WEPO', 'intercontinental-cup',"),("'كأس القارات', '', '',","'كأس القارات', 'CONC', 'confederations-cup',"),("'كأس أمم أفريقيا', '', '',","'كأس أمم أفريقيا', 'AFCN', 'african-cup-of-nations',"),("'بطولة أفريقيا للمحليين (CHAN)', '', '',","'بطولة أفريقيا للمحليين (CHAN)', 'CHAN', 'african-nations-championship',"),("'كوبا سود أمريكانا', '', '',","'كوبا سود أمريكانا', 'CS', 'copa-sudamericana',"),("'الكأس الذهبية', '', '',","'الكأس الذهبية', 'GOCU', 'gold-cup',"),("'دوري أبطال كونكاكاف', '', '',","'دوري أبطال كونكاكاف', 'CCL', 'concacaf-champions-league',"),("'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', '', '',","'فيناليسيما (أوروبا ضد أمريكا الجنوبية)', 'AFT', 'conmebol-uefa-cup-of-champions',")]:
     assert s.count(_a)>=2,_a
