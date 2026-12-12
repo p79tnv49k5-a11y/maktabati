@@ -2664,7 +2664,7 @@ function edFind(meta,matches){const k=edComp(meta);if(!k||!EDST[k])return null;c
   if(k==='AFCL'){const id=String(meta&&meta.id||''),sv=+(meta&&meta.season)||0;let c=0;const ds=(matches||[]).map(m=>String(m&&m.date||'')).filter(x=>/^\d{4}-\d{2}/.test(x)).sort(),last=ds.length?ds[ds.length-1]:'';if(sv){if(id==='ACCS'||(id!=='AFCL'&&id!=='ACLE'&&sv<=2001))c=sv<=1970?sv+1:sv===1985?(/^1986-(0[7-9]|1[0-2])/.test(last)?1986:1985):sv===1986?1987:sv;else if(id==='AFCL'||(id!=='ACLE'&&sv<=2022))c=sv===2002||sv>=2023?sv:sv+1;else c=sv}else{const L=String(meta&&meta.seasonLabel||'');let m;if((m=L.match(/^(\d{4})\/(\d{2,4})$/)))c=+m[1];else if((m=L.match(/^(\d{2})\/(\d{2})$/)))c=+m[1]+(+m[1]<50?2000:1900);else if((m=L.match(/^(\d{4})$/)))c=+m[1]}return c&&E[c]?pack(c):null}
   if(k==='AFCN'||k==='GOLD'){const {y,my}=edYear(meta,matches);const L=+(String(meta&&meta.seasonLabel||'').match(/(\d{4})/)||[])[1]||0;for(const c of [L&&(!my||Math.abs(my-L)<=1)?L:0,my,my-1,y,(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}
   if(k==='CL'||k==='EL'||k==='CWC'||k==='FAC'||k==='CDR'||k==='CIT'||k==='DFB'||k==='CGB'||k==='FRC'||k==='GBCS'||k==='SUC'||k==='SCI'||k==='DFL'||k==='GB1'||k==='ES1'||k==='IT1'||k==='L1'||k==='FR1'){const L=String(meta&&meta.seasonLabel||'');let m=L.match(/^(\d{2})\/(\d{2})$/),c=0;if(m){c=+m[2]+(+m[2]<50?2000:1900)}else if((m=L.match(/^(\d{4})\/(\d{2,4})$/)))c=+m[1]+1;else if(+(meta&&meta.season))c=+(meta.season)+1;return c&&E[c]?pack(c):null}
-  const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0,(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}
+  if(k==='IC'){const {y,my}=edYear(meta,matches);for(const c of [my,y])if(c&&E[c])return pack(c);return null}const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0,(+(meta&&meta.season)||0)+1])if(c&&E[c])return pack(c);return null}
 try{window.__TMEDST=edFind}catch(e){}
 
 // ---------- 📖 قصص النسخ: دوري أبطال أوروبا (1992/93 → 2025/26) + أسئلة زيادة لكأس العالم واليورو ----------
@@ -8409,7 +8409,8 @@ const R=[
 ];
 const C=lightRows(R,'',1);
 C[2024]={f:'ريال مدريد 3–0 باتشوكا',w:'ريال مدريد',r:'باتشوكا',c:'كارلو أنشيلوتي',h:'لوسيل',y:'2024 (إنتركونتيننتال فيفا)',e:[['أول نسخة من إنتركونتيننتال فيفا الجديدة',2,-1],['مبابي وفينيسيوس ورودريغو سجّلوا',3,-1]]};
-EDST.IC={name:'كأس الإنتركونتيننتال',short:'الإنتركونتيننتال',lab:{h:'النهائي',s:'الهداف'},ed:lightEd(C,[],'الإنتركونتيننتال')};
+C[2025]={f:'باريس سان جيرمان 1–1 فلامنغو (باريس بالترجيح 2–1)',w:'باريس سان جيرمان',r:'فلامنغو',c:'لويس إنريكي',h:'استاد أحمد بن علي — الريان',y:'2025 (إنتركونتيننتال فيفا)',e:[['الحارس الروسي سافونوف صدّ 4 ضربات ترجيح، وهو كان احتياطي بأول الموسم',3,0],['أول لقب عالمي لباريس، بنفس السنة اللي أخذ فيها أول دوري أبطال',2,1]]};
+EDST.IC={name:'كأس الإنتركونتيننتال',short:'الإنتركونتيننتال',lab:{h:'النهائي',s:'الهداف'},ed:lightEd(C,[['ESPN','https://www.espn.com/soccer/report/_/gameId/759124'],['الجزيرة','https://www.aljazeera.com/sports/2025/12/17/psg-beat-flamengo-on-penalties-to-win-fifa-intercontinental-cup']],'الإنتركونتيننتال')};
 EDST.IC.yr=y=>(EDST.IC.ed[y]&&EDST.IC.ed[y].yr)||String(y);
 })();
 

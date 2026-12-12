@@ -172,6 +172,8 @@ rep(".libside .lst small{",".libnav .lschips{display:flex;flex-wrap:wrap;gap:5px
 
 rep("else if(H.db==='tm-30'&&s==='kv'&&r.k==='meta')put=QNEW&&BANKIN;","else if(H.db==='tm-30'&&s==='kv'&&SY_PREP[r.k])put=QNEW&&BANKIN;else if(H.db==='tm-30'&&s==='kv'&&typeof r.k==='string'&&r.k!=='srs'&&r.k!=='st'&&c&&typeof c==='object'&&v&&typeof v==='object'){nv=fbMergeObj(c,v,2);put=JSON.stringify(nv)!==JSON.stringify(c)}")
 rep("Object.keys(b).forEach(k=>{if(!(k in a))a[k]=b[k];else if(typeof a[k]==='number'&&typeof b[k]==='number')a[k]=Math.max(a[k],b[k])});return JSON.stringify(a)}","Object.keys(b).forEach(k=>{if(!(k in a))a[k]=b[k];else if(typeof a[k]==='number'&&typeof b[k]==='number')a[k]=Math.max(a[k],b[k]);else if(a[k]&&b[k]&&typeof a[k]==='object'&&typeof b[k]==='object'&&(+b[k].at||0)>(+a[k].at||0))a[k]=b[k]});return JSON.stringify(a)}")
+# الإنتركونتيننتال: النسخة = سنة المباريات بالزبط (قبل كانت 2025 تطلع قصة 2024)
+rep("const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0","if(k==='IC'){const {y,my}=edYear(meta,matches);for(const c of [my,y])if(c&&E[c])return pack(c);return null}const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0")
 # ===== ☁️ مزامنة المكتبة كاملة بين الأجهزة (ريبو خاص على GitHub) — الكود بـsync_core.js =====
 _sy=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'sync_core.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_sy+"\nasync function fullBackup(say,opt){opt=opt||{};")
