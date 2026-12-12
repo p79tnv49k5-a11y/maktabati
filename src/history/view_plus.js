@@ -21,10 +21,10 @@ async function xStadInfo(name,say){const k=xStK(name);const fin=[],home={};let n
   const D=await xStadClubs();let club=(D[k]&&D[k].c)||'';if(!club){const b=Object.entries(home).sort((a,b)=>b[1]-a[1])[0];if(b&&b[1]>=2)club=b[0]}
   fin.sort((a,b)=>String(a.y).localeCompare(String(b.y)));return{n:name,club,fin}}
 function xFinTxt(f){return (XBIG[f.c]||f.c)+' '+f.y+': '+xAr(f.h)+' '+f.sc+' '+xAr(f.a)+(f.pen?' (ترجيح '+f.pen+')':'')}
-function xStadBtn(name){const k=xStK(name);const b=h('button',{class:'btn sm xstb'},'☆ احفظ الملعب');
-  const sync=async()=>{const S=await xStadSaved();const on=S[k]&&!S[k].del;b.textContent=on?'⭐ محفوظ':'☆ احفظ الملعب';b.dataset.on=on?'1':''};sync();
-  b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;const S=await xStadSaved();if(S[k]&&!S[k].del){S[k]={del:1,at:Date.now()};await xkv('stadSaved',S);sync();return}
-    b.disabled=true;try{const o=await xStadInfo(name,t=>{b.textContent=t});o.at=Date.now();const S2=await xStadSaved();S2[k]=o;await xkv('stadSaved',S2);toast('🏟 انحفظ '+xStAr(name)+(o.club?' — ملعب '+xAr(o.club):'')+(o.fin.length?' — '+o.fin.length+' نهائي كبير':''))}catch(err){toast('⚠️ ما قدرت أحفظ الملعب')}b.disabled=false;sync()};return b}
+function xStadBtn(name,inl){const k=xStK(name);const L0=inl?'☆':'☆ احفظ الملعب',L1=inl?'⭐':'⭐ محفوظ';const b=inl?h('span',{class:'xstb xsti',role:'button',title:'احفظ الملعب'},L0):h('button',{class:'btn sm xstb'},L0);
+  const sync=async()=>{const S=await xStadSaved();const on=S[k]&&!S[k].del;b.textContent=on?L1:L0;b.dataset.on=on?'1':''};sync();
+  b.onclick=async e=>{e.stopPropagation();e.preventDefault();if(b.disabled||b.dataset.busy)return;const S=await xStadSaved();if(S[k]&&!S[k].del){S[k]={del:1,at:Date.now()};await xkv('stadSaved',S);sync();return}
+    b.disabled=true;b.dataset.busy='1';try{const o=await xStadInfo(name,t=>{b.textContent=inl?'⏳':t});o.at=Date.now();const S2=await xStadSaved();S2[k]=o;await xkv('stadSaved',S2);toast('🏟 انحفظ '+xStAr(name)+(o.club?' — ملعب '+xAr(o.club):'')+(o.fin.length?' — '+o.fin.length+' نهائي كبير':''))}catch(err){toast('⚠️ ما قدرت أحفظ الملعب')}b.disabled=false;b.dataset.busy='';sync()};return b}
 function xSavedCard(){const box=h('div',null,h('div',{class:'muted small'},'⏳'));const det=h('details',{class:'card pad xsv'},h('summary',null,h('b',null,'🏟 ملاعبي المحفوظة')),box);
   const draw=async()=>{const S=await xStadSaved();const L=Object.entries(S).filter(([,o])=>o&&!o.del).sort((a,b)=>(b[1].at||0)-(a[1].at||0));det.querySelector('summary b').textContent='🏟 ملاعبي المحفوظة ('+L.length+')';
     const msg=h('div',{class:'muted small'});const fb=h('button',{class:'btn sm',onclick:async()=>{fb.disabled=true;await xFetchStadClubs(t=>{msg.textContent=t});fb.disabled=false}},'🔄 جيب أندية ملاعب الدوريات الخمس من ترانسفيرماركت');
