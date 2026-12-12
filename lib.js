@@ -618,11 +618,30 @@ async function syGzText(blob){return await new Response(blob.stream().pipeThroug
 async function syBlobHash(blob){const t=await syGzText(blob);return syHash(t.slice(t.indexOf('\n')+1))}
 const syTB=k=>{const s=String(k),m=/^(.*)-(\d{4})$/.exec(s);const nm=(m?m[1]:s.replace(/-[^-]*$/,''))||'x';return 't_'+nm.replace(/[^A-Za-z0-9_.]/g,'_')+(m?'_'+m[2].slice(0,3):'')};
 async function syQ30At(){let d=null;try{d=await fbOpen('tm-30')}catch(e){}if(!d)return 0;try{if(!d.objectStoreNames.contains('kv'))return 0;return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get('meta');q.onsuccess=()=>res(+(q.result&&q.result.at)||0);q.onerror=()=>res(0)})}catch(e){return 0}finally{d.close()}}
+const syFnv=(h,t)=>{let a=h[0],b=h[1];for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0;b=(b^(b>>>13))>>>0}h[0]=a;h[1]=b;return h};
+const syHx=h=>h[0].toString(16).padStart(8,'0')+h[1].toString(16).padStart(8,'0');
+const syPartOf=(k,K)=>K<=1?0:syFnv([2166136261,1],JSON.stringify(k))[0]%K;
+const SY_PART=16e6;/* حجم الجزء قبل الضغط (~16MB) — GitHub ما بيقبل ملفات كبيرة كثير */
+async function syDbParts(nm,say,B){let d=null;try{d=await fbOpen(nm)}catch(e){}if(!d)return;
+  try{const skip=FB_SKIPST[nm]||{};const stores=[...d.objectStoreNames].filter(x=>!skip[x]);
+    for(const st of stores){let tot=0,cnt=0;await fbCursor(d,st,async R=>{for(const [k,v] of R){tot+=fbSize(v)+40;cnt++}});if(!cnt)continue;
+      const K=Math.max(1,2**Math.ceil(Math.log2(Math.max(1,tot/SY_PART))));const H=[...Array(K)].map(()=>[2166136261,1]),N=new Array(K).fill(0);let c=0;
+      await fbCursor(d,st,async R=>{for(const [k,v] of R){const q=syPartOf(k,K);syFnv(H[q],JSON.stringify({s:st,k,v:await fbEnc(v)}));N[q]++;c++}if(c%2000<150)say('⏳ بفحص '+nm+'/'+st+': '+c+'/'+cnt)});
+      const base='d_'+nm.replace(/[^A-Za-z0-9_.-]/g,'_')+'__'+st.replace(/[^A-Za-z0-9_.-]/g,'_')+'__'+K+'_';
+      const grp={nm,st,K,need:new Set(),blobs:{}};
+      for(let q=0;q<K;q++){if(!N[q])continue;const name=base+q;B[name]={h:syHx(H[q]),n:N[q],fol:!!Object.keys(FB_FOLLOW[nm]||{}).includes(st),grp,q,make:async()=>{if(!grp.blobs[q])await syDbBuild(grp,say,q);const b=grp.blobs[q];delete grp.blobs[q];return b}}}}}
+  finally{d.close()}}
+async function syDbBuild(grp,say,q0){const d=await fbOpen(grp.nm);if(!d)throw new Error('ما لقيت '+grp.nm);
+  try{const W={},need=[q0].concat([...grp.need].filter(x=>x!==q0).slice(0,5));need.forEach(q=>{W[q]=gzWriter()});const sch=JSON.stringify({db:grp.nm,ver:d.version,stores:fbSchema(d,[grp.st])})+'\n';
+    for(const q of need){await W[q].line(JSON.stringify({tmFullBackup:1,v:1,date:new Date().toISOString(),host:location.host,ls:{},part:'sync'})+'\n');await W[q].line(sch)}
+    let c=0;await fbCursor(d,grp.st,async R=>{for(const [k,v] of R){const q=syPartOf(k,grp.K);if(!W[q])continue;await W[q].line(JSON.stringify({s:grp.st,k,v:await fbEnc(v)})+'\n');c++}say('⏳ بجهّز '+grp.nm+'/'+grp.st+': '+c)});
+    for(const q of need){await W[q].line(JSON.stringify({end:1})+'\n');grp.blobs[q]=await W[q].done();grp.need.delete(q)}}
+  finally{d.close()}}
 async function syLocal(say){const B={};
   const d=await fbOpen('tm-viewer');if(d){try{const tk=await fbKeys(d,'tours');const G={};tk.forEach(k=>{const n=syTB(k);(G[n]=G[n]||[]).push(k)});const hasIdx=d.objectStoreNames.contains('idx');let i=0;const NN=Object.keys(G);
     for(const n of NN){i++;if(i%20===0)say('⏳ بفحص البطولات '+i+'/'+NN.length);const ks=G[n].slice().sort();const V=hasIdx?await fbGetMany(d,'idx',ks):[];B[n]={h:await syHash(JSON.stringify(ks.map((k,j)=>[k,V[j]===undefined?null:V[j]]))),n:ks.length,make:async()=>(await toursPart({t:ks},0,1,()=>{})).blob}}}finally{d.close()}}
   let names=await fbNames();if(names.indexOf('tm-30')<0)names.push('tm-30');names=names.filter(n=>n!=='tm-viewer');
-  for(const nm of names){say('⏳ بفحص '+nm);const r=await fullBackup(()=>{},{only:[nm],noLS:1,label:'db'});if(!r.total)continue;B['d_'+nm.replace(/[^A-Za-z0-9_.-]/g,'_')]={h:await syBlobHash(r.blob),n:r.total,blob:r.blob}}
+  for(const nm of names){say('⏳ بفحص '+nm);await syDbParts(nm,say,B)}
   const qa=await syQ30At();if(qa){B.q30bank={h:'at'+qa,n:1,at:qa,make:async()=>(await fullBackup(()=>{},{only:['tm-30'],withBank:1,noLS:1,label:'bank',date:new Date(qa).toISOString()})).blob}}
   const r=await fullBackup(()=>{},{only:['__none__'],label:'ls'});if(r.nls){const t=await syGzText(r.blob);const hd=JSON.parse(t.slice(0,t.indexOf('\n')));const ks=Object.keys(hd.ls).sort();const sj=v=>{try{const o=JSON.parse(v);const z=x=>Array.isArray(x)?x.map(z):(x&&typeof x==='object')?Object.keys(x).sort().reduce((a,k)=>(a[k]=z(x[k]),a),{}):x;return JSON.stringify(z(o))}catch(e){return v}};B.ls={h:await syHash(JSON.stringify(ks.map(k=>[k,sj(hd.ls[k])]))),n:r.nls,blob:r.blob}}
   return B}
@@ -635,18 +654,26 @@ async function syRun(say){if(!CANZ)throw new Error('الجهاز ما بيدعم
     let man={v:1,b:{}};const mf=(tr.tree||[]).find(x=>x.path==='manifest.json');if(mf){try{man=JSON.parse(await (await syGH(R+'/git/blobs/'+mf.sha,{raw:1})).text())}catch(e){}}man.b=man.b||{};
     const st=SY.st();st.p=st.p||{};
     const qa0=await syQ30At();
-    const pull=Object.keys(man.b).filter(n=>man.b[n].h!==st.p[n]&&!(n==='q30bank'&&(+man.b[n].at||0)<=qa0));let pi=0;
-    for(const n of pull){pi++;say('⬇️ بسحب '+pi+'/'+pull.length+' ('+n+')');const bl=await syGH(R+'/git/blobs/'+man.b[n].sha,{raw:1});let f;try{f=new File([bl],n+'.tmbak.gz')}catch(e){f=bl;f.name=n+'.tmbak.gz'}const r=await fullRestore(f,()=>{},false,new Set());A+=r.added;U+=r.upd;st.p[n]=man.b[n].h;SY.save(st)}
+    const pull=Object.keys(man.b).filter(n=>man.b[n].h!==st.p[n]&&!(n==='q30bank'&&(+man.b[n].at||0)<=qa0)).sort((x,y)=>(+!!man.b[x].fol)-(+!!man.b[y].fol));let pi=0;const ctx={};
+    for(const n of pull){pi++;say('⬇️ بسحب '+pi+'/'+pull.length+' ('+n+')');const bl=await syGH(R+'/git/blobs/'+man.b[n].sha,{raw:1});let f;try{f=new File([bl],n+'.tmbak.gz')}catch(e){f=bl;f.name=n+'.tmbak.gz'}const r=await fullRestore(f,()=>{},false,new Set(),ctx);A+=r.added;U+=r.upd;st.p[n]=man.b[n].h;SY.save(st)}
     if(pull.length)say('✔ سحبت '+pull.length+' جزء: '+A+' جديد، '+U+' تحدّث');
     const L=await syLocal(say);
     const push=Object.keys(L).filter(n=>n==='q30bank'?(L[n].at>(+(man.b[n]||{}).at||0)):(!man.b[n]||man.b[n].h!==L[n].h));
     if(!push.length){st.at=Date.now();SY.save(st);say('✅ كلشي متزامن'+(pull.length?'':' — ما في إشي جديد'));return{A,U,up:0,pull:pull.length}}
-    const ents=[],nb=Object.assign({},man.b);let k=0,mb=0;
-    for(const n of push){k++;const blob=L[n].blob||await L[n].make();mb+=blob.size;say('⬆️ برفع '+k+'/'+push.length+' ('+n+') — '+(mb/1048576).toFixed(1)+' MB');const b=await syGH(R+'/git/blobs',{method:'POST',body:{content:await b64(blob),encoding:'base64'}});ents.push({path:'b/'+n+'.gz',mode:'100644',type:'blob',sha:b.sha});nb[n]={h:L[n].h,sha:b.sha,n:L[n].n,at:L[n].at||Date.now(),dev:syDev()};if(push.length>30)await syZz(900)}
-    const mbl=await syGH(R+'/git/blobs',{method:'POST',body:{content:JSON.stringify({v:1,b:nb}),encoding:'utf-8'}});ents.push({path:'manifest.json',mode:'100644',type:'blob',sha:mbl.sha});
-    const nt=await syGH(R+'/git/trees',{method:'POST',body:{base_tree:cm.tree.sha,tree:ents}});const nc=await syGH(R+'/git/commits',{method:'POST',body:{message:'مزامنة من '+syDev()+' — '+push.length+' جزء',tree:nt.sha,parents:[head]}});
-    try{await syGH(R+'/git/refs/heads/'+br,{method:'PATCH',body:{sha:nc.sha}})}catch(e){if(e.status===422&&att<3){say('↻ الجهاز الثاني رفع بنفس اللحظة — بعيد');continue}throw e}
-    push.forEach(n=>{st.p[n]=L[n].h});st.at=Date.now();SY.save(st);say('✅ خلص: رفعت '+push.length+' جزء ('+(mb/1048576).toFixed(1)+' MB)');return{A,U,up:push.length,pull:pull.length}}}
+    push.forEach(n=>{if(L[n].grp)L[n].grp.need.add(L[n].q)});
+    let ents=[],k=0,mb=0,bat=0,up=0,bad=[],tree=cm.tree.sha,par=head;const nb=Object.assign({},man.b),done=[];
+    const commit=async()=>{if(!ents.length)return;const mbl=await syGH(R+'/git/blobs',{method:'POST',body:{content:JSON.stringify({v:1,b:nb}),encoding:'utf-8'}});ents.push({path:'manifest.json',mode:'100644',type:'blob',sha:mbl.sha});
+      const nt=await syGH(R+'/git/trees',{method:'POST',body:{base_tree:tree,tree:ents}});const nc=await syGH(R+'/git/commits',{method:'POST',body:{message:'مزامنة من '+syDev()+' — '+ents.length+' ملف',tree:nt.sha,parents:[par]}});
+      await syGH(R+'/git/refs/heads/'+br,{method:'PATCH',body:{sha:nc.sha}});tree=nt.sha;par=nc.sha;ents=[];bat=0;done.splice(0).forEach(n=>{st.p[n]=L[n].h});st.at=Date.now();SY.save(st);say('💾 انحفظ على GitHub ('+up+'/'+push.length+')')};
+    try{for(const n of push){k++;let blob;try{blob=L[n].blob||await L[n].make()}catch(e){bad.push(n);say('⚠️ ما قدرت أجهّز '+n+': '+(e&&e.message||e),'e');continue}
+      if(blob.size>60e6){bad.push(n);say('⚠️ '+n+' كبير كثير ('+(blob.size/1048576).toFixed(0)+' MB) — تخطيته','e');continue}
+      mb+=blob.size;bat+=blob.size;say('⬆️ برفع '+k+'/'+push.length+' ('+n+') — '+(mb/1048576).toFixed(1)+' MB');
+      let b;try{b=await syGH(R+'/git/blobs',{method:'POST',body:{content:await b64(blob),encoding:'base64'}})}catch(e){if(e.status===422){bad.push(n);say('⚠️ GitHub رفض '+n+' ('+(blob.size/1048576).toFixed(1)+' MB) — تخطيته','e');continue}throw e}
+      ents.push({path:'b/'+n+'.gz',mode:'100644',type:'blob',sha:b.sha});nb[n]={h:L[n].h,sha:b.sha,n:L[n].n,at:L[n].at||Date.now(),dev:syDev(),fol:L[n].fol?1:0};done.push(n);up++;
+      if(ents.length>=25||bat>=50e6)await commit();if(push.length>30)await syZz(700)}
+      await commit()}
+    catch(e){if(e.status===422&&att<3){say('↻ الجهاز الثاني رفع بنفس اللحظة — بعيد');continue}throw e}
+    say((bad.length?'⚠️ ':'✅ ')+'خلص: رفعت '+up+' جزء ('+(mb/1048576).toFixed(1)+' MB)'+(bad.length?' — ما انرفع: '+bad.join('، '):''));return{A,U,up,pull:pull.length}}}
 function syCard(el){const st=SY.st();const log=el('div',{class:'msgs'});const lg=(t,c)=>log.prepend(el('div',{class:c==='e'?'e':''},t));const wrap=el('div',{class:'card'});const info=el('div',{class:'mut',style:'line-height:1.9'});
   const tok=el('input',{type:'password',placeholder:'الصق المفتاح هون (github_pat_…)',style:'flex:1;min-width:200px;font-size:15px;padding:7px'});
   const bS=el('button',{class:'p'},'☁️ زامن هلّق');const bK=el('button',null,'🔑 حفظ المفتاح');const bE=el('button',null,'✏️ غيّر المفتاح');
@@ -654,7 +681,7 @@ function syCard(el){const st=SY.st();const log=el('div',{class:'msgs'});const lg
   const draw=()=>{const has=!!SY.tk(),s=SY.st();info.replaceChildren(has?('✅ المفتاح محفوظ على هالجهاز. '+(s.at?'آخر مزامنة: '+new Date(s.at).toLocaleString('ar'):'لسا ما زامنت')):'','');kRow.style.display=has?'none':'';bS.style.display=has?'':'none';bE.style.display=has?'':'none';if(!has)info.append(el('div',null,'مرة وحدة على كل جهاز: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new?name=maktabati-sync&description=%D9%85%D8%B2%D8%A7%D9%85%D9%86%D8%A9%20%D9%85%D9%83%D8%AA%D8%A8%D8%AA%D9%8A&contents=write',target:'_blank',rel:'noopener'},'اعمل مفتاح GitHub'),' ← Repository access: Only select repositories ← maktabati-sync ← Permissions: Contents = Read and write ← Generate ← انسخه والصقه تحت.'))};
   bK.onclick=()=>{const v=tok.value.trim();if(!/^(github_pat_|ghp_)/.test(v)){lg('⚠️ هاد مش شكل مفتاح GitHub','e');return}try{localStorage.setItem('tmSyncTok',v)}catch(e){}tok.value='';lg('🔑 انحفظ المفتاح');draw()};
   bE.onclick=()=>{try{localStorage.removeItem('tmSyncTok')}catch(e){}draw()};
-  bS.onclick=async()=>{bS.disabled=true;const t0=Date.now();try{const r=await syRun(t=>lg(t));lg('⏱ '+Math.round((Date.now()-t0)/1000)+' ثانية'+(r.pull?' — سكّر مكتبتي وافتحها عشان تشوف اللي انسحب':''))}catch(e){lg('⚠️ '+(e&&e.message||e),'e')}bS.disabled=false;draw()};
+  bS.onclick=async()=>{bS.disabled=true;const t0=Date.now();try{const r=await syRun((t,c)=>lg(t,c));lg('⏱ '+Math.round((Date.now()-t0)/1000)+' ثانية'+(r.pull?' — سكّر مكتبتي وافتحها عشان تشوف اللي انسحب':''))}catch(e){lg('⚠️ '+(e&&e.message||e),'e')}bS.disabled=false;draw()};
   wrap.append(el('h3',null,'☁️ مزامنة بين الآيباد والآيفون'),el('div',{class:'mut',style:'line-height:1.9'},'بتنقل المكتبة كاملة (البطولات، المسيرات، اللاعبين، النهائيات، الجوائز، أسئلة وتقدّم تحدي 30، والإعدادات) عن طريق ريبو خاص فيك على GitHub. بترفع وبتسحب الجديد واللي تغيّر بس، والدمج ما بيمسح إشي. أول مرة بتطول شوي.'),info,kRow,el('div',{class:'hr',style:'flex-wrap:wrap;gap:6px;margin-top:8px'},bS,bE),log);draw();return wrap}
 
 async function fullBackup(say,opt){opt=opt||{};
