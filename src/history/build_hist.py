@@ -193,6 +193,10 @@ rep("return c ? h('small', { class: 'coach', 'data-coach': c }, '👔 ' + c) : n
 rep("h('span', { class: 'n' }, tname(m.home), coachTag(m, 'home'))","h('span', { class: 'n' }, tname(m.home), xHst(m.home), coachTag(m, 'home'))")
 rep("h('span', { class: 'n' }, tname(m.away), coachTag(m, 'away'))","h('span', { class: 'n' }, tname(m.away), xHst(m.away), coachTag(m, 'away'))")
 rep("tmc(crest(r.team, 26), h('span', null, tname(r.team)))","tmc(crest(r.team, 26), h('span', null, tname(r.team), xHst(r.team)))")
+# ===== 📈 هدافين وصنّاع الموسم (top_now.js) + زر بتبويب البطولات =====
+_tn=open('mod/top_now.js' if __import__('os').path.exists('mod/top_now.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'top_now.js'),encoding='utf8').read()
+rep("async function fullBackup(say,opt){opt=opt||{};",_tn+"\nasync function fullBackup(say,opt){opt=opt||{};")
+rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null")
 # ===== ☁️ مزامنة المكتبة كاملة بين الأجهزة (ريبو خاص على GitHub) — الكود بـsync_core.js =====
 _sy=open('mod/sync_core.js' if __import__('os').path.exists('mod/sync_core.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'sync_core.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_sy+"\nasync function fullBackup(say,opt){opt=opt||{};")
