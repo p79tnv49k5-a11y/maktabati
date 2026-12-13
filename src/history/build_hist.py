@@ -197,6 +197,9 @@ rep("tmc(crest(r.team, 26), h('span', null, tname(r.team)))","tmc(crest(r.team, 
 _tn=open('mod/top_now.js' if __import__('os').path.exists('mod/top_now.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'top_now.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_tn+"\nasync function fullBackup(say,opt){opt=opt||{};")
 rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null,window.__TMPSEARCH?el('button',{onclick:()=>{HOST.style.display='none';window.__TMPSEARCH(()=>{HOST.style.display=''})}},'🔎 دوّر على لاعب'):null")
+# ===== 🧭 المسيرات المحفوظة بثلاث جهات: لاعبين حاليين، معتزلين، مدربين
+rep("rc(box,...(LL.length?LL.map(card):[","rc(box,...(LL.length?fcGroups(LL,card):[")
+rep("async function favCarView(){","const fcGrp=e=>e.kind==='coach'?'c':(e.st||[]).some(x=>x&&x.end==='r')?'r':'a';function fcGroups(LL,card){return [['a','🟢 لاعبين لسا بيلعبوا'],['r','🏁 لاعبين معتزلين'],['c','👔 مدربين']].map(([g,t])=>{const X=LL.filter(e=>fcGrp(e)===g);return X.length?[H('h3',{class:'fgh',style:'margin:14px 4px 4px;font-size:18px'},t+' — '+X.length),X.map(card)]:null}).flat(2).filter(Boolean)}\nasync function favCarView(){")
 # ===== ☁️ مزامنة المكتبة كاملة بين الأجهزة (ريبو خاص على GitHub) — الكود بـsync_core.js =====
 _sy=open('mod/sync_core.js' if __import__('os').path.exists('mod/sync_core.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'sync_core.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_sy+"\nasync function fullBackup(say,opt){opt=opt||{};")
