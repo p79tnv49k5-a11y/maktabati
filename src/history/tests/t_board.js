@@ -7,11 +7,11 @@ let body='<h1>⚽ مسيرات اللاعبين — GB1</h1><div class="snlgbar"
 for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+body+'</body></html>'}));
 await p.goto('https://www.transfermarkt.com/');await p.addScriptTag({path:OUT});await p.waitForTimeout(1200);
-await p.evaluate(()=>{[...document.querySelectorAll('html > *, body > *')].forEach(e=>{if(e.shadowRoot)e.style.display='none'});window.__TMCARBOARD(document)});await p.waitForTimeout(500);
+await p.evaluate(()=>{[...document.querySelectorAll('html > *, body > *')].forEach(e=>{if(e.shadowRoot)e.style.display='none'});const P={};for(let g=0;g<3;g++)for(let i=1;i<=6;i++)P[1000+g*10+i]=['gk','df','df','mf','fw',''][i-1];document.__plyPos=P;document.__clubKey=n=>n.trim();document.__plyCoach={byClub:{'أرسنال':{id:'4255',name:'Mikel Arteta',nameA:'ميكيل أرتيتا',ph:''}},car:{'4255':{A:[{n:'أرسنال',lg:''},{n:'مانشستر سيتي (مساعد)',lg:''}]}}};window.__TMCARBOARD(document)});await p.waitForTimeout(500);
 console.log(dev,'btn',await p.evaluate(()=>!!document.getElementById('tmBoardBtn')));
 await p.evaluate(()=>document.getElementById('tmBoardBtn').click());await p.waitForTimeout(500);
 console.log(await p.evaluate(()=>{const B=document.getElementById('tmBoard');return B.querySelector('h2').textContent+' | tiles '+B.querySelectorAll('.tl').length+' gold '+B.querySelectorAll('.tl.gold').length+' | '+B.querySelector('.tl').innerText.replace(/\n/g,' / ')}));
-await p.screenshot({path:SP+dev.replace(' ','_')+'_board.png'});
+await p.screenshot({path:SP+dev.replace(' ','_')+'_board.png'});console.log('lines',await p.evaluate(()=>[...document.querySelectorAll('#tmBoard .bl,#tmBoard .bc')].map(x=>x.textContent).join(' | ')));console.log('coach',await p.evaluate(()=>document.querySelector('#tmBoard .tl.co').innerText.replace(/\n/g,' / ')));
 await p.evaluate(()=>{const B=document.getElementById('tmBoard');const i=B.querySelector('input[type=search]');i.value='ساكا';i.dispatchEvent(new Event('input'))});await p.waitForTimeout(400);
 console.log('search',await p.evaluate(()=>document.querySelectorAll('#tmBoard .tl').length));
 await p.evaluate(()=>{document.querySelector('#tmBoard .og').click()});await p.waitForTimeout(300);

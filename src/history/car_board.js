@@ -28,17 +28,20 @@ function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))retur
 #tmBoard .cs .clublogo,#tmBoard .cs img{width:18px!important;height:18px!important;min-width:18px;object-fit:contain;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;display:inline-block;margin:0!important;border:0!important}
 #tmBoard .cs i{font-style:normal;color:#8a979f;font-size:11px}
 #tmBoard .ar{color:#9aa7ae;font-size:12px}
+#tmBoard .bl{margin:10px 2px 5px;font-size:16px;font-weight:900;color:#2b5d7a;border-bottom:1px solid #d4e0e8;padding-bottom:3px}
+#tmBoard .tl.co{background:#eef5fb;border:2px solid #9cc0dc}
 #tmBoard .mut{color:#5b6b62;padding:20px;text-align:center}
 `;(d.head||d.body).append(st);
   const AR=()=>{const a=d.getElementById('snlgA');const v=d.querySelector(a&&!a.checked?'.vE':'.vA');return v||d.body};
   const photo=(c,id)=>{const im=c.querySelector('details.snapans .snpi img,details.snapans img:not(.clublogo):not(.flag)');if(im&&im.getAttribute('src'))return im.getAttribute('src');const PI=d.__plyInfo;if(PI&&PI[id]&&PI[id].ph)return PI[id].ph;const PP=d.__plyPh;if(PP&&PP[id])return PP[id];return ''};
   const data=()=>{const root=AR();const G=[...root.querySelectorAll('details.snapgrp')];const grpOf=c=>{const g=c.closest('details.snapgrp');const s=g&&g.querySelector('summary');return s?tx(s).replace(/\s*\(\d+\)\s*$/,''):''};
-    const out=[];let cur=null;[...root.querySelectorAll('.snapcard')].forEach(c=>{const gn=grpOf(c)||'كل اللاعبين';if(!cur||cur.n!==gn){cur={n:gn,L:[]};out.push(cur)}
+    const GE=[...(d.querySelector('.vE')||root).querySelectorAll('details.snapgrp')];const PC=d.__plyCoach,CK=d.__clubKey;const coachOf=g=>{try{if(!PC||!PC.byClub||!CK)return null;const gi=G.indexOf(g);const ns=[g,GE[gi]].filter(Boolean).map(x=>tx(x.querySelector('summary')).replace(/\s*\(\d+\)\s*$/,''));for(const n of ns){const o=PC.byClub[CK(n)];if(o)return Object.assign({},o,{car:PC.car&&PC.car[o.id]})}}catch(e){}return null};
+    const out=[];let cur=null;[...root.querySelectorAll('.snapcard')].forEach(c=>{const gn=grpOf(c)||'كل اللاعبين';if(!cur||cur.n!==gn){const g=c.closest('details.snapgrp');cur={n:gn,L:[],co:g?coachOf(g):null};out.push(cur)}
       const ans=c.querySelector('details.snapans');const a=ans&&ans.querySelector('a[href*="/spieler/"],a[href*="/trainer/"]');const m=a&&String(a.getAttribute('href')).match(/\/(spieler|trainer)\/(\d+)/);
       const h=ans&&ans.querySelector('h2');const nm=h?tx(h):tx(a)||String(c.getAttribute('data-name')||'').slice(0,40);
       const steps=[...c.querySelectorAll('.snapframe .step')].filter(s=>!s.closest('details.snapans'));
       const en=a?String(a.getAttribute('title')||tx(a)):'';
-      cur.L.push({c,nm,en:en&&en!==nm?en:'',kind:m&&m[1]==='trainer'?'coach':'player',id:m?m[2]:'',ph:photo(c,m?m[2]:''),gold:c.getAttribute('data-star')==='1',steps})});
+      cur.L.push({c,nm,en:en&&en!==nm?en:'',kind:m&&m[1]==='trainer'?'coach':'player',id:m?m[2]:'',ph:photo(c,m?m[2]:''),gold:c.getAttribute('data-star')==='1',pos:(d.__plyPos&&m&&d.__plyPos[m[2]])||'',steps})});
     return {out,nG:G.length}};
   const open=()=>{let B=d.getElementById('tmBoard');if(B){B.remove()}const {out}=data();const W=d.defaultView;
     B=d.createElement('div');B.id='tmBoard';const n=out.reduce((s,g)=>s+g.L.length,0);const ng=out.reduce((s,g)=>s+g.L.filter(x=>x.gold).length,0);
@@ -54,9 +57,15 @@ function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))retur
       const nn=d.createElement('span');nn.className='n';const b=d.createElement('b');b.textContent=(p.gold?'⭐ ':'')+(p.nm||'؟');nn.append(b);if(p.en){const s=d.createElement('small');s.textContent=p.en;nn.append(s)}th.append(nn);t.append(th);
       const cr=d.createElement('div');cr.className='cr';p.steps.forEach((s,i)=>{if(i){const a=d.createElement('span');a.className='ar';a.textContent='←';cr.append(a)}const cs=d.createElement('span');cs.className='cs';const lg=s.querySelector('.clublogo');if(lg){const L=lg.cloneNode(true);L.removeAttribute('style');cs.append(L)}const nm=d.createElement('span');nm.textContent=tx(s.querySelector('.name'))||tx(s);cs.append(nm);const y=s.querySelector('.years,.yr,.season');if(y&&tx(y)){const ii=d.createElement('i');ii.textContent=' '+tx(y);cs.append(ii)}cr.append(cs)});t.append(cr);
       t.onclick=()=>{try{const C=(W.parent&&W.parent.__TMCAR)||W.top.__TMCAR||W.__TMCAR;if(C&&p.id){C.show({kind:p.kind,id:p.id,name:p.en||p.nm,ph:p.ph});return}}catch(e){}const a=p.c.querySelector('details.snapans');if(a)a.open=true};return t};
+    const coTile=o=>{const t=d.createElement('div');t.className='tl co';const th=d.createElement('div');th.className='th';let ph;if(o.ph){ph=d.createElement('img');ph.className='ph';ph.src=o.ph;ph.alt='';ph.referrerPolicy='no-referrer';ph.onerror=()=>{const s=d.createElement('span');s.className='ph';s.textContent='👔';ph.replaceWith(s)}}else{ph=d.createElement('span');ph.className='ph';ph.textContent='👔'}th.append(ph);const nn=d.createElement('span');nn.className='n';const sm=d.createElement('small');sm.textContent='👔 المدرب';const b=d.createElement('b');b.textContent=o.nameA||o.name;nn.append(sm,b);if(o.nameA&&o.name&&o.nameA!==o.name){const e=d.createElement('small');e.textContent=o.name;nn.append(e)}th.append(nn);t.append(th);
+      const st=o.car&&(o.car.A||o.car.E);if(st&&st.length){const cr=d.createElement('div');cr.className='cr';st.forEach((x,i)=>{if(i){const a=d.createElement('span');a.className='ar';a.textContent='←';cr.append(a)}const cs=d.createElement('span');cs.className='cs';if(x.lg){const im=d.createElement('img');im.src=x.lg;im.alt='';cs.append(im)}const nm=d.createElement('span');nm.textContent=x.n;cs.append(nm);cr.append(cs)});t.append(cr)}
+      t.onclick=()=>{try{const C=(W.parent&&W.parent.__TMCAR)||W.top.__TMCAR;if(C&&o.id)C.show({kind:'coach',id:o.id,name:o.name,ph:o.ph})}catch(e){}};return t};
     const draw=()=>{const q=nz(inp.value),g=sel.value,only=og.checked;bi.textContent='';let shown=0;
       out.forEach((G,gi)=>{if(g!==''&&+g!==gi)return;const L=G.L.map((p,i)=>[p,i+1]).filter(([p])=>(!only||p.gold)&&(!q||nz(p.nm+' '+p.en+' '+G.n+' '+p.steps.map(s=>s.textContent).join(' ')).includes(q)));if(!L.length)return;shown+=L.length;
-        const h=d.createElement('div');h.className='bc';h.textContent=G.n+' ';const sm=d.createElement('small');sm.textContent=L.length+' لاعب';h.append(sm);const gr=d.createElement('div');gr.className='bg';L.forEach(([p,k])=>gr.append(tile(p,k)));bi.append(h,gr)});
+        const h=d.createElement('div');h.className='bc';h.textContent=G.n+' ';const sm=d.createElement('small');sm.textContent=L.length+' لاعب';h.append(sm);bi.append(h);
+        if(G.co&&!only&&(!q||nz(G.co.name+' '+(G.co.nameA||'')+' '+G.n).includes(q))){const gr=d.createElement('div');gr.className='bg';gr.append(coTile(G.co));bi.append(gr)}
+        const LNS=[['gk','🧤 الحراس'],['df','🛡 الدفاع'],['mf','⚙️ الوسط'],['fw','⚡ الهجوم'],['','👤 مراكز مش معروفة']];const any=L.some(([p])=>p.pos);
+        (any?LNS:[['','']]).forEach(([ln,lt])=>{const X=any?L.filter(([p])=>(p.pos||'')===ln):L;if(!X.length)return;if(lt){const lh=d.createElement('div');lh.className='bl';lh.textContent=lt+' · '+X.length;bi.append(lh)}const gr=d.createElement('div');gr.className='bg';X.forEach(([p,k])=>gr.append(tile(p,k)));bi.append(gr)})});
       if(!shown){const m=d.createElement('div');m.className='mut';m.textContent='ما في حدا بهالبحث.';bi.append(m)}};
     let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};sel.onchange=og.onchange=draw;B.querySelector('.x').onclick=()=>B.remove();
     d.body.append(B);draw();B.scrollTop=0};
