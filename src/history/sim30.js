@@ -55,10 +55,10 @@ async function coverageMap(){const S=stage('🗺 خريطة التغطية');rc(
   const R=[...rows.values()].map(r=>Object.assign(r,{tot:mapCell(r.all)})).sort((a,b)=>b.all.length-a.all.length);
   const ICON={w:'⚪',r:'🔴',y:'🟡',g:'🟢'};const cols=MAP_DEC.concat(R.some(r=>r.by['—'])?['—']:[]);
   const medal=c=>c.n>=30&&c.pct>=90?'🥇':c.pct>=70?'🥈':c.pct>=40?'🥉':'';
-  const cell=(L,lbl)=>{if(!L||!L.length)return H('td',{class:'mpx'},'·');const c=mapCell(L);return H('td',{class:'mpc '+c.col,title:lbl,onclick:()=>{S.P.remove();startBell(L,{n:15})}},H('span',null,ICON[c.col]),H('small',null,c.col==='w'?String(c.n):c.pct+'%'))};
+  const cell=(L,lbl)=>{if(!L||!L.length)return H('td',{class:'cvxm'},'·');const c=mapCell(L);return H('td',{class:'cvcm cv-'+c.col,title:lbl,onclick:()=>{S.P.remove();startBell(L,{n:15})}},H('span',null,ICON[c.col]),H('small',null,c.col==='w'?String(c.n):c.pct+'%'))};
   const tot=mapCell(all);const cnt={w:0,r:0,y:0,g:0};R.forEach(r=>cols.forEach(dc=>{const L=r.by[dc];if(L&&L.length)cnt[mapCell(L).col]++}));
   rc(S.body,H('div',{class:'card'},H('div',{class:'sum'},H('div',null,H('b',null,tot.pct+'%'),'بتعرفه من الكل'),H('div',null,H('b',null,'🟢 '+cnt.g),'قوي'),H('div',null,H('b',null,'🟡 '+cnt.y+' · 🔴 '+cnt.r),'بدهم شغل'),H('div',null,H('b',null,'⚪ '+cnt.w),'لسا ما بلّشت')),
       H('div',{class:'mut',style:'margin-top:6px'},'🟢 بتعرف 75% أو أكثر · 🟡 بين 40 و75 · 🔴 أقل من 40 · ⚪ لسا ما تدربت عليه (الرقم = عدد الأسئلة). اكبس على أي مربع وبتتدرب عليه. 🥇 = 90% وأكثر.')),
-    H('div',{class:'mpw'},H('table',{class:'mpt'},H('thead',null,H('tr',null,H('th',null,'الباب'),cols.map(c=>H('th',null,c)),H('th',null,'الكل'))),
-      H('tbody',null,R.map(r=>H('tr',null,H('th',{class:'mpn'},(medal(r.tot)?medal(r.tot)+' ':'')+r.nm,H('small',null,r.all.length+' سؤال')),cols.map(dc=>cell(r.by[dc],r.nm+' · '+dc)),cell(r.all,r.nm)))))),
+    H('div',{class:'cvwm'},H('table',{class:'cvtm'},H('thead',null,H('tr',null,H('th',null,'الباب'),cols.map(c=>H('th',null,c)),H('th',null,'الكل'))),
+      H('tbody',null,R.map(r=>H('tr',null,H('th',{class:'cvnm'},(medal(r.tot)?medal(r.tot)+' ':'')+r.nm,H('small',null,r.all.length+' سؤال')),cols.map(dc=>cell(r.by[dc],r.nm+' · '+dc)),cell(r.all,r.nm)))))),
     H('button',{class:'one',onclick:()=>S.exit()},'↩ رجوع'))}

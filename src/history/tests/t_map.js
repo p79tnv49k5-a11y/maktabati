@@ -13,6 +13,6 @@ await p.evaluate(f=>{[...eval(f).querySelectorAll('.simhome button')].find(x=>/Ø
 const R=s=>p.evaluate(([f,s])=>{const r=eval(f);return eval(s)},[find,s]);
 console.log('map',await R("r.querySelector('.qp .pb').innerText.replace(/\\n+/g,' | ').slice(0,1200)"));
 await p.screenshot({path:SP+dev.replace(' ','_')+'_map.png'});
-await R("r.querySelector('.mpc.g,.mpc.r,.mpc.w').click()");await p.waitForTimeout(600);console.log('opened',await R("r.querySelector('.qp .ph b').textContent+' | '+(r.querySelector('.qp .qq')||{}).textContent"));
+await R("r.querySelector('.cvcm').click()");await p.waitForTimeout(600);console.log('opened',await R("r.querySelector('.qp .ph b').textContent+' | '+(r.querySelector('.qp .qq')||{}).textContent"));
 console.log('ERR',errs);await ctx.close()}
 await b.close()})();
