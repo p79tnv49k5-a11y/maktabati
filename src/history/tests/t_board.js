@@ -1,0 +1,20 @@
+const {chromium,devices}=require('playwright');const OUT='/home/user/work/out.js',SP='/home/user/tests/';
+const clubs=[['Arsenal',11],['Chelsea',631],['Liverpool',31],['Man City',281],['Real Madrid',418]];
+const card=(i,star,nm,id)=>`<div class="snapcard" data-star="${star}" data-name="${nm}"><div class="snaphd">#${i}</div><div class="frame snapframe"><div>${clubs.slice(0,3+i%3).map((c,j)=>`<div class="step"><span class="number">${j+1}</span><img class="clublogo" src="https://tmssl.akamaized.net/images/wappen/small/${c[1]}.png" alt="شعار ${c[0]}"><div class="info"><div class="name">${c[0]}</div><div class="country">إنجلترا</div></div></div>`).join('')}</div><details class="snapans"><summary>👁 إظهار الإجابة</summary><div class="answer"><h2>${nm}</h2><a href="/x/profil/spieler/${id}" title="Player ${id}">${nm}</a></div></details></div></div>`;
+let body='<h1>⚽ مسيرات اللاعبين — GB1</h1><div class="snlgbar"><input type="radio" class="snlg" id="snlgA" name="l" checked></div><div class="snnav"><div class="snrow"><select></select></div></div><div class="vA">';
+['أرسنال','تشيلسي','ليفربول'].forEach((g,gi)=>{body+=`<details class="snapgrp" open><summary>${g} (6)</summary>`;for(let i=1;i<=6;i++)body+=card(i,i%3===1?1:0,['بوكايو ساكا','ديكلان رايس','مارتن أوديغارد','وليام صليبا','غابرييل','ديفيد رايا'][i-1]+' '+gi,1000+gi*10+i);body+='</details>'});body+='</div>';
+(async()=>{const b=await chromium.launch();
+for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+body+'</body></html>'}));
+await p.goto('https://www.transfermarkt.com/');await p.addScriptTag({path:OUT});await p.waitForTimeout(1200);
+await p.evaluate(()=>{[...document.querySelectorAll('html > *, body > *')].forEach(e=>{if(e.shadowRoot)e.style.display='none'});window.__TMCARBOARD(document)});await p.waitForTimeout(500);
+console.log(dev,'btn',await p.evaluate(()=>!!document.getElementById('tmBoardBtn')));
+await p.evaluate(()=>document.getElementById('tmBoardBtn').click());await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>{const B=document.getElementById('tmBoard');return B.querySelector('h2').textContent+' | tiles '+B.querySelectorAll('.tl').length+' gold '+B.querySelectorAll('.tl.gold').length+' | '+B.querySelector('.tl').innerText.replace(/\n/g,' / ')}));
+await p.screenshot({path:SP+dev.replace(' ','_')+'_board.png'});
+await p.evaluate(()=>{const B=document.getElementById('tmBoard');const i=B.querySelector('input[type=search]');i.value='ساكا';i.dispatchEvent(new Event('input'))});await p.waitForTimeout(400);
+console.log('search',await p.evaluate(()=>document.querySelectorAll('#tmBoard .tl').length));
+await p.evaluate(()=>{document.querySelector('#tmBoard .og').click()});await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('#tmBoard .tl').click());await p.waitForTimeout(800);console.log('carv',await p.evaluate(()=>!!document.getElementById('tm-carv')));
+console.log('ERR',errs);await ctx.close()}
+await b.close()})();

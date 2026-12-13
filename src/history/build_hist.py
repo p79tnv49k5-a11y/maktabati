@@ -200,6 +200,10 @@ rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,win
 # ===== 🧭 المسيرات المحفوظة بثلاث جهات: لاعبين حاليين، معتزلين، مدربين
 rep("rc(box,...(LL.length?LL.map(card):[","rc(box,...(LL.length?fcGroups(LL,card):[")
 rep("async function favCarView(){","const fcGrp=e=>e.kind==='coach'?'c':(e.st||[]).some(x=>x&&x.end==='r')?'r':'a';function fcGroups(LL,card){return [['a','🟢 لاعبين لسا بيلعبوا'],['r','🏁 لاعبين معتزلين'],['c','👔 مدربين']].map(([g,t])=>{const X=LL.filter(e=>fcGrp(e)===g);return X.length?[H('h3',{class:'fgh',style:'margin:14px 4px 4px;font-size:18px'},t+' — '+X.length),X.map(card)]:null}).flat(2).filter(Boolean)}\nasync function favCarView(){")
+# ===== 🗂 لوحة كل اللاعبين ومسيراتهم (car_board.js) بصفحة المسيرات المحفوظة
+_cb=open('mod/car_board.js' if __import__('os').path.exists('mod/car_board.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'car_board.js'),encoding='utf8').read()
+rep("function navFor(tool){",_cb+"\nfunction navFor(tool){")
+rep("navFor(m.tool||detect(html))(d);compactFr(d);","navFor(m.tool||detect(html))(d);compactFr(d);try{if((m.tool||detect(html))==='car')carBoard(d)}catch(e){}")
 # ===== ☁️ مزامنة المكتبة كاملة بين الأجهزة (ريبو خاص على GitHub) — الكود بـsync_core.js =====
 _sy=open('mod/sync_core.js' if __import__('os').path.exists('mod/sync_core.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'sync_core.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_sy+"\nasync function fullBackup(say,opt){opt=opt||{};")
