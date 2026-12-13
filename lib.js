@@ -1824,7 +1824,7 @@ img.qi:not([src]){display:none}
 .qp .pb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px max(14px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;max-width:820px;width:100%;margin:0 auto}
 .qp .cat{font-size:13px;color:var(--mut);font-weight:700}
 .qp .qq{font-size:23px;font-weight:800;line-height:1.55;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px 16px}
-.qp .tmr{height:10px;border-radius:99px;background:var(--acs);overflow:hidden}.qp .tmr i{display:block;height:100%;background:linear-gradient(90deg,#2e9d57,#f5a623,#d9534f);width:100%;transition:width .2s linear}
+.qp .tmr{height:10px;border-radius:99px;background:var(--acs);overflow:hidden}.simtop{display:flex;align-items:center;gap:10px;margin:6px 0}.simtop .tmr{flex:1}.simsec{font-size:22px;min-width:34px;text-align:center}.simmeh{font-size:13px!important;opacity:.75}.simr{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;margin:4px 0;background:#f4f6f8;font-size:16px}.simr.bad{background:#fdecea}.simr.good{background:#e8f6ee}.simq{padding:8px 2px;border-bottom:1px solid #e3e8ec;font-size:15px;line-height:1.7}.simq small{display:block;color:#1f7a45}.simhome{border:2px solid #2e9d5b}.qp .tmr i{display:block;height:100%;background:linear-gradient(90deg,#2e9d57,#f5a623,#d9534f);width:100%;transition:width .2s linear}
 .qp .ans{font-size:22px;font-weight:800;line-height:1.6;background:var(--ok);border-radius:18px;padding:16px;animation:qpop .25s ease}
 .qp .ans small{display:block;font-size:15px;font-weight:600;color:var(--mut);margin-top:6px}
 .qp .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qp .acts button,.qp .one{font-size:19px;padding:16px;border-radius:16px;min-height:60px}
@@ -1920,7 +1920,7 @@ function home(){EXITH=null;try{metaView()}catch(e){}try{syncSaved()}catch(e){}if
   w.append(H('div',{class:'hero'},H('div',{class:'stat'},H('b',null,'⭐ '+lv),H('span',null,'المستوى · '+(ST.xp||0)+' نقطة'),H('div',{class:'xpbar'},H('i',{style:'width:'+pct+'%'}))),H('div',{class:'stat'},H('b',null,'🔥 '+stk),H('span',null,'أيام ورا بعض')),H('div',{class:'stat'},H('b',null,'📅 '+due),H('span',null,'مراجعة مستحقة')),H('div',{class:'stat'},H('b',null,'🎯 '+mas+'%'),H('span',null,'الإتقان · اليوم '+todayN))));
   {const th=topHere();if(th)w.append(th)}
   if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea;border-color:#e8a29a'},H('h3',{style:'color:#8a1c12'},'⚠️ الأسئلة اللي عندك قديمة'),H('div',{class:'mut',style:'line-height:1.8;color:#5b1a12'},'فيها أغلاط انصلحت (زي «Ray Wilkins بيلعب هالموسم») وناقصها الأنماط الجديدة. لازم تجهّزها من جديد مرة وحدة.'),H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'red',onclick:()=>rebuild()},'🔄 حدّث الأسئلة هلّق',H('small',null,'بياخد دقيقة أو دقيقتين')))));
-  if(META){w.append(pathCard());w.append(patCard())}
+  if(META){try{w.append(simCard())}catch(e){}w.append(pathCard());w.append(patCard())}
   if(!META){w.append(H('div',{class:'card'},H('h3',null,'🧠 أهلا بتحدي 30'),H('div',{class:'mut',style:'line-height:1.9'},'هون بتتدرّب على أسئلة زي البرنامج بالزبط، والأسئلة بتنعمل من كل اللي جمعته: البطولات (أدوار، مجموعات، تشكيلات)، النهائيات، المسيرات، الجوائز.'),H('div',{class:'big',style:'margin-top:10px'},H('button',{class:'go',onclick:()=>rebuild()},'🔄 جهّز الأسئلة أول مرة',H('small',null,'بياخد دقيقة تقريبًا')))));return}
   if(API&&API.liveAll)w.append(H('button',{class:'live',onclick:()=>liveConfirm()},'🔄 حدّث كل الشغّال',H('small',null,'بيجيب الجديد من البطولات اللي موسمها شغّال، وآخر نهائي لكل بطولة محفوظة، وبعدين بيجهّز الأسئلة لحاله')));
   const TOOLS=H('details',{class:'dcat tools'},H('summary',null,H('b',null,'🧰 تدريب حر (لما تخلص تمرين اليوم)'),H('span',{class:'cnt'},'جرس، مزاد، قصة لاعب، المحفوظة…')));w.append(TOOLS);
@@ -9132,7 +9132,7 @@ let ALLQ=null,EXITH=null;async function pool(list,opts){if(list)return list;if(!
 function order(qs,o){const t=Date.now();let L=qs;if(o.wrong)L=qs.filter(q=>SRS[q.i]&&SRS[q.i].bad>0&&SRS[q.i].b<3);const due=shuffle(L.filter(q=>SRS[q.i]&&SRS[q.i].due<=t)),nw=L.filter(q=>!SRS[q.i]);const easy=shuffle(nw.filter(q=>q.v===1)),mid=shuffle(nw.filter(q=>q.v===2)),hard=shuffle(nw.filter(q=>q.v>=3));if(o.dueOnly&&due.length)return due;if(o.wrong)return shuffle(L);const mixNew=[];while(easy.length||mid.length||hard.length){if(easy.length)mixNew.push(easy.pop());if(easy.length)mixNew.push(easy.pop());if(mid.length)mixNew.push(mid.pop());if(hard.length&&mixNew.length%4===0)mixNew.push(hard.pop());if(!easy.length&&!mid.length&&hard.length)mixNew.push(hard.pop())}const later=shuffle(L.filter(q=>SRS[q.i]&&SRS[q.i].due>t));return due.concat(mixNew,later)}
 function isFav(id){return !!(ST.fav&&ST.fav[id])}
 function favBtn(q){const b=H('button',{class:'fav'});const upd=()=>{b.textContent=isFav(q.i)?'⭐ محفوظ':'☆ احفظ السؤال';b.classList.toggle('on',isFav(q.i))};b.onclick=e=>{e.stopPropagation();ST.fav=ST.fav||{};if(ST.fav[q.i])delete ST.fav[q.i];else ST.fav[q.i]=Date.now();persist();upd()};upd();return b}
-async function startBell(list,o){o=o||{};let qs=(await pool(list,o)).filter(q=>q.k==='b');if(o.fav)qs=qs.filter(q=>isFav(q.i));let OQ=o.seq?qs:o.fav?shuffle(qs):order(qs,o);if(o.mix&&META){const gm={};META.decks.forEach(d=>(d.dids||[d.id]).forEach(x=>gm[x]=d.grp));const bk={};OQ.forEach(q=>{const g=gm[q.d]||'x';(bk[g]=bk[g]||[]).push(q)});const ks=shuffle(Object.keys(bk));const mix=[];for(let r=0;mix.length<(o.n||10)&&r<50;r++)ks.forEach(k=>{if(bk[k][r])mix.push(bk[k][r])});OQ=mix}const Q=OQ.slice(0,o.n||10);
+async function startBell(list,o){o=o||{};let qs=(await pool(list,o)).filter(q=>q.k==='b'&&!(ST.meh&&ST.meh[q.i]));if(o.fav)qs=qs.filter(q=>isFav(q.i));let OQ=o.seq?qs:o.fav?shuffle(qs):order(qs,o);if(o.mix&&META){const gm={};META.decks.forEach(d=>(d.dids||[d.id]).forEach(x=>gm[x]=d.grp));const bk={};OQ.forEach(q=>{const g=gm[q.d]||'x';(bk[g]=bk[g]||[]).push(q)});const ks=shuffle(Object.keys(bk));const mix=[];for(let r=0;mix.length<(o.n||10)&&r<50;r++)ks.forEach(k=>{if(bk[k][r])mix.push(bk[k][r])});OQ=mix}const Q=OQ.slice(0,o.n||10);
   if(!Q.length&&list&&!o.fav&&!o.wrong&&list.some(q=>q.k==='l'&&q.L&&q.L.length>=3)){alertBox('🔨 هالنوع قوائم (زي التشكيلات) — فتحتلك المزاد');return startAuction(list,o.seq?{seq:1}:{})}
   if(!Q.length){alertBox(o.fav?'⭐ لسا ما حفظت أسئلة جرس — اكبس «☆ احفظ السؤال» على أي سؤال عجبك':o.wrong?'👏 ما عندك أخطاء هون — كمّل جرس عادي':'ما في أسئلة جرس هون');return}
   const S=stage(o.fav?'⭐ المحفوظة':o.wrong?'❌ أخطائي':'🔔 الجرس');let i=0,combo=0,best=0,xp0=ST.xp||0;const G={};
@@ -9157,6 +9157,55 @@ async function startBell(list,o){o=o||{};let qs=(await pool(list,o)).filter(q=>q
   function listView(){clearInterval(timer);rc(S.body,H('div',{class:'cat'},'📋 كل أسئلة الجلسة — اكبس على أي سؤال لترجعله'),Q.map((q,k)=>{const g=G[q.i+'#'+k];return H('button',{class:'qli'+(k===i?' cur':''),onclick:()=>{i=k;show()}},H('b',null,(k+1)+'. '),g===undefined?'⬜ ':g?'✅ ':'❌ ',isFav(q.i)?'⭐ ':'',rich(q.q))}),H('button',{class:'one',onclick:()=>show()},'↩ رجوع للسؤال'))}
   function finish(){clearInterval(timer);S.prog.style.width='100%';const n=doneN(),gd=good();if(o.onDone)try{o.onDone({n,gd})}catch(e){}const acc=Math.round(gd*100/Math.max(1,n));rc(S.body,H('div',{class:'combo'},acc>=80?'🏆 أداء بطل!':acc>=50?'💪 ماشي صح':'📚 كمّل وبتتحسن'),H('div',{class:'sum'},H('div',null,H('b',null,gd+'/'+n),'صح'),H('div',null,H('b',null,acc+'%'),'الدقة'),H('div',null,H('b',null,'🔥 '+best),'أطول سلسلة'),H('div',null,H('b',null,'⭐ '+((ST.xp||0)-xp0)),'نقاط')),H('button',{class:'one',onclick:()=>listView()},'📋 راجع أسئلة الجلسة'),H('button',{class:'one go',onclick:()=>{S.P.remove();startBell(list,o)}},'▶ كمان جلسة'),H('button',{class:'one',onclick:()=>S.exit()},'↩ رجوع'))}
   show()}
+/* 🎬 محاكاة حلقة تحدي 30 + التقرير + 👎 «سطحي» (جوّا تحدي 30) */
+const SIM_N=30,SIM_T=15;
+function simDeckMap(){const M={};(META&&META.decks||[]).forEach(d=>{(d.dids||[d.id]).forEach(x=>{M[x]=d})});return M}
+function isMeh(id){return !!(ST.meh&&ST.meh[id])}
+function simDec(y){y=+y;if(!y)return '';if(y<1970)return 'قبل 1970';if(y<1990)return 'السبعينات والثمانينات';if(y<2000)return 'التسعينات';if(y<2010)return '2000–2009';if(y<2020)return '2010–2019';return '2020 وبعد'}
+function simPick(qs){const DM=simDeckMap();const t=Date.now();const mehC={};Object.keys(ST.meh||{}).forEach(id=>{const c=ST.meh[id];if(c&&c.c)mehC[c.c]=(mehC[c.c]||0)+1});
+  const score=q=>{const r=SRS[q.i];let s=Math.random();if((q.v||1)>=2)s+=1;if((q.v||1)>=3)s+=.3;if(r&&r.due<=t&&r.bad>0)s+=.8;if(r&&r.b>=4)s-=1.2;if(q.c&&mehC[q.c]>=3)s-=1.5;return s};
+  const bk={};qs.forEach(q=>{const d=DM[q.d];const k=d?d.name:q.d;(bk[k]=bk[k]||[]).push([score(q),q])});Object.values(bk).forEach(L=>L.sort((a,b)=>b[0]-a[0]));
+  const ks=shuffle(Object.keys(bk));const out=[],used=new Set();for(let r=0;out.length<SIM_N&&r<60;r++)for(const k of ks){if(out.length>=SIM_N)break;const e=bk[k][r];if(e&&!used.has(e[1].i)){used.add(e[1].i);out.push(e[1])}}
+  return {Q:shuffle(out),rest:qs.filter(q=>!used.has(q.i)),DM}}
+async function startSim(){const all=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i));if(all.length<10){alertBox('لازم تجهّز الأسئلة أول');return}
+  const {Q,rest,DM}=simPick(all);const S=stage('🎬 حلقة تحدي 30');let i=0,timer=null;const R=[];const T=+(ST.simT||SIM_T);
+  const pN=H('span',{class:'pill'}),pS=H('span',{class:'pill'});S.pills.append(pS,pN);
+  const upd=()=>{pN.textContent=(i+1)+'/'+Q.length;pS.textContent='✅ '+R.filter(r=>r.ok).length;S.prog.style.width=(R.length*100/Q.length)+'%'};
+  function show(){clearInterval(timer);if(i>=Q.length)return finish();upd();const q=Q[i];const d=DM[q.d];let shown=false;const T0=Date.now();
+    const tb=H('i');const tm=H('div',{class:'tmr'},tb);const sec=H('b',{class:'simsec'},String(T));const rev=H('button',{class:'one go'},'👁 الجواب');const area=H('div');
+    const meh=H('button',{class:'simmeh',title:'سؤال سطحي: شيله وما تجيبلي زيه كثير'},'👎 سطحي');
+    meh.onclick=()=>{clearInterval(timer);ST.meh=ST.meh||{};ST.meh[q.i]={at:Date.now(),c:q.c||''};persist();const j=rest.findIndex(x=>!isMeh(x.i)&&(DM[x.d]&&d?DM[x.d].name===d.name:true));const nq=j>=0?rest.splice(j,1)[0]:rest.shift();if(nq)Q[i]=nq;else Q.splice(i,1);toast(S.P,'👎 انشال. بنقلل من هالنوع');show()};
+    rc(S.body,H('div',{class:'cat'},(d?d.name:'')+(q.c?' · '+q.c:'')+(q.y?' · '+q.y:'')+' · '+('⭐'.repeat(Math.min(3,q.v||1)))),H('div',{class:'simtop'},sec,tm),qH(q),area,H('div',{class:'acts'},meh));area.append(rev);
+    const reveal=late=>{if(shown)return;shown=true;clearInterval(timer);const ms=Date.now()-T0;const ans=H('div',{class:'ans'},ansView(q),q.x&&!q.sg?H('small',null,rich(q.x)):null,late?H('small',null,'⏱ خلص الوقت، بتنحسب غلط'):null);
+      if(late){rc(area,ans,H('div',{class:'acts'},H('button',{class:'one go',onclick:()=>next(false,ms,1)},'التالي ◀')));return}
+      const ok=H('button',{class:'ok'},'✅ عرفتها'),no=H('button',{class:'no'},'❌ ما عرفتها');rc(area,ans,H('div',{class:'acts'},ok,no));ok.onclick=()=>next(true,ms);no.onclick=()=>next(false,ms)};
+    rev.onclick=()=>reveal(false);
+    timer=setInterval(()=>{const el=(Date.now()-T0)/1000,r=Math.max(0,1-el/T);tb.style.width=(r*100)+'%';sec.textContent=String(Math.ceil(T-el>0?T-el:0));if(r<=0)reveal(true)},100);
+    S.setKeys(e=>{if((e.key===' '||e.key==='Enter')&&!shown){e.preventDefault();reveal(false)}})}
+  function next(ok,ms,late){const q=Q[i];if(!R.some(r=>r.q===q)){grade(q.i,ok);beep(ok);const d=DM[q.d];R.push({q,ok,ms,late:late?1:0,dn:d?d.name:'',dec:simDec(q.y)})}i++;setTimeout(show,180)}
+  function finish(){clearInterval(timer);S.prog.style.width='100%';const n=R.length,gd=R.filter(r=>r.ok).length,acc=Math.round(gd*100/Math.max(1,n));const okMs=R.filter(r=>r.ok).map(r=>r.ms);const avg=okMs.length?(okMs.reduce((a,b)=>a+b,0)/okMs.length/1000).toFixed(1):'–',fast=okMs.length?(Math.min(...okMs)/1000).toFixed(1):'–';
+    const agg=key=>{const m={};R.forEach(r=>{const k=r[key];if(!k)return;const o=m[k]||(m[k]={k,n:0,g:0});o.n++;if(r.ok)o.g++});return Object.values(m)};
+    const byD=agg('dn'),byY=agg('dec');const weak=byD.filter(o=>o.n>=2&&o.g/o.n<.6).sort((a,b)=>a.g/a.n-b.g/b.n||b.n-a.n).slice(0,3),strong=byD.filter(o=>o.n>=2&&o.g===o.n).sort((a,b)=>b.n-a.n).slice(0,3);
+    ST.sims=(ST.sims||[]).concat([{at:Date.now(),n,g:gd,weak:weak.map(o=>o.k)}]).slice(-30);ST.focus=weak.map(o=>o.k);persist();
+    const prev=(ST.sims||[]).slice(-6,-1);const row=(o,cls)=>H('div',{class:'simr '+cls},H('b',null,o.k),H('span',null,o.g+' من '+o.n));
+    const wrong=R.filter(r=>!r.ok);
+    rc(S.body,H('div',{class:'combo'},acc>=85?'🏆 مستوى بطل':acc>=65?'💪 قريب، كمّل':'📚 في شغل، والخطة جاهزة'),
+      H('div',{class:'sum'},H('div',null,H('b',null,gd+'/'+n),'النتيجة'),H('div',null,H('b',null,acc+'%'),'الدقة'),H('div',null,H('b',null,avg+'ث'),'معدل وقت الصح'),H('div',null,H('b',null,fast+'ث'),'أسرع جواب')),
+      prev.length?H('div',{class:'card simtr'},H('b',null,'📈 آخر الحلقات: '),prev.map(s=>Math.round(s.g*100/Math.max(1,s.n))+'%').join(' ← ')+' ← '+acc+'%'):null,
+      weak.length?H('div',{class:'card simw'},H('h3',null,'🔴 أضعف أبوابك (تركيز الأسبوع)'),weak.map(o=>row(o,'bad'))):H('div',{class:'card'},H('b',null,'👏 ما في باب ضعيف واضح بهالحلقة')),
+      strong.length?H('div',{class:'card simg'},H('h3',null,'🟢 أقوى أبوابك'),strong.map(o=>row(o,'good'))):null,
+      byY.length?H('details',{class:'card'},H('summary',null,H('b',null,'🕰 حسب الزمن')),byY.sort((a,b)=>a.k.localeCompare(b.k)).map(o=>row(o,o.g/o.n>=.7?'good':o.g/o.n<.5?'bad':''))):null,
+      wrong.length?H('details',{class:'card',open:''},H('summary',null,H('b',null,'❌ اللي غلطت فيهم ('+wrong.length+') — بيرجعولك بكرة بالمراجعة')),wrong.map(r=>H('div',{class:'simq'},H('div',null,rich(r.q.q)),H('small',null,'✔ ',ansView(r.q))))):null,
+      weak.length?H('button',{class:'one gold',onclick:()=>{S.P.remove();simFocus(weak.map(o=>o.k))}},'🎯 تدرّب هلّق على أضعف باب',H('small',null,weak[0].k)):null,
+      H('button',{class:'one go',onclick:()=>{S.P.remove();startSim()}},'🎬 حلقة ثانية'),H('button',{class:'one',onclick:()=>S.exit()},'↩ رجوع'))}
+  show()}
+async function simFocus(names){const DM=simDeckMap();const set=new Set(names);const qs=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i)&&DM[q.d]&&set.has(DM[q.d].name));if(!qs.length){alertBox('ما في أسئلة جرس بهالباب');return}return startBell(qs,{n:15})}
+function simCard(){const L=ST.sims||[];const last=L[L.length-1];const f=(ST.focus||[]).filter(Boolean);
+  return H('div',{class:'card simhome'},H('h3',null,'🎬 حلقة تحدي 30'),H('div',{class:'mut'},'30 سؤال مخلوطين من كل الأبواب، كل سؤال '+(ST.simT||SIM_T)+' ثانية، وبالآخر تقرير بيقلك وين ضعيف.'),
+    last?H('div',{class:'mut',style:'margin-top:4px'},'آخر حلقة: '+last.g+'/'+last.n+' ('+Math.round(last.g*100/Math.max(1,last.n))+'%)'+(L.length>1?' · عدد الحلقات '+L.length:'')):null,
+    H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'go',onclick:()=>startSim()},'🎬 ابدأ حلقة',H('small',null,'30 سؤال · '+(ST.simT||SIM_T)+' ثانية')),
+      f.length?H('button',{class:'gold',onclick:()=>simFocus(f)},'🎯 تركيز الأسبوع',H('small',null,f.join('، '))):null))}
+
 function deckName(id){const d=META&&META.decks.find(x=>x.id===id);return d?d.name:''}
 function alertBox(t){const b=ROOT;const e=H('div',{class:'card',style:'font-weight:800'},t);b.prepend(e);setTimeout(()=>e.remove(),3000)}
 // ترتيب إجابات المزاد حسب المركز (إذا القائمة لاعبين ومعروف مركز أغلبهم)
