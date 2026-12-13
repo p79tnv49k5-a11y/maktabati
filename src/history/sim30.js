@@ -45,4 +45,20 @@ function simCard(){const L=ST.sims||[];const last=L[L.length-1];const f=(ST.focu
   return H('div',{class:'card simhome'},H('h3',null,'🎬 حلقة تحدي 30'),H('div',{class:'mut'},'30 سؤال مخلوطين من كل الأبواب، كل سؤال '+(ST.simT||SIM_T)+' ثانية، وبالآخر تقرير بيقلك وين ضعيف.'),
     last?H('div',{class:'mut',style:'margin-top:4px'},'آخر حلقة: '+last.g+'/'+last.n+' ('+Math.round(last.g*100/Math.max(1,last.n))+'%)'+(L.length>1?' · عدد الحلقات '+L.length:'')):null,
     H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'go',onclick:()=>startSim()},'🎬 ابدأ حلقة',H('small',null,'30 سؤال · '+(ST.simT||SIM_T)+' ثانية')),
-      f.length?H('button',{class:'gold',onclick:()=>simFocus(f)},'🎯 تركيز الأسبوع',H('small',null,f.join('، '))):null))}
+      f.length?H('button',{class:'gold',onclick:()=>simFocus(f)},'🎯 تركيز الأسبوع',H('small',null,f.join('، '))):null,H('button',{class:'purp',onclick:()=>coverageMap()},'🗺 خريطة التغطية',H('small',null,'وين قوي ووين ضعيف، بطولة بطولة وعقد عقد'))))}
+/* 🗺 خريطة التغطية: لكل باب ولكل فترة زمنية، قديش بتعرف */
+const MAP_DEC=['قبل 1970','السبعينات والثمانينات','التسعينات','2000–2009','2010–2019','2020 وبعد'];
+function mapCell(L){const n=L.length;if(!n)return {n:0};let seen=0,known=0;L.forEach(q=>{const r=SRS[q.i];if(r){seen++;if(r.b>=2||(r.ok>r.bad&&r.b>=1))known++}});const s=seen/n,k=known/n;return {n,seen,known,col:s<.1?'w':k>=.75?'g':k>=.4?'y':'r',pct:Math.round(k*100)}}
+async function coverageMap(){const S=stage('🗺 خريطة التغطية');rc(S.body,H('div',{class:'mut',style:'padding:20px;text-align:center'},'⏳ بحسب قديش بتعرف من كل باب…'));
+  const all=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i));const DM=simDeckMap();const rows=new Map();
+  all.forEach(q=>{const d=DM[q.d];const nm=d?d.name:'أخرى';let r=rows.get(nm);if(!r){r={nm,all:[],by:{}};rows.set(nm,r)}r.all.push(q);const dc=simDec(q.y)||'—';(r.by[dc]=r.by[dc]||[]).push(q)});
+  const R=[...rows.values()].map(r=>Object.assign(r,{tot:mapCell(r.all)})).sort((a,b)=>b.all.length-a.all.length);
+  const ICON={w:'⚪',r:'🔴',y:'🟡',g:'🟢'};const cols=MAP_DEC.concat(R.some(r=>r.by['—'])?['—']:[]);
+  const medal=c=>c.n>=30&&c.pct>=90?'🥇':c.pct>=70?'🥈':c.pct>=40?'🥉':'';
+  const cell=(L,lbl)=>{if(!L||!L.length)return H('td',{class:'mpx'},'·');const c=mapCell(L);return H('td',{class:'mpc '+c.col,title:lbl,onclick:()=>{S.P.remove();startBell(L,{n:15})}},H('span',null,ICON[c.col]),H('small',null,c.col==='w'?String(c.n):c.pct+'%'))};
+  const tot=mapCell(all);const cnt={w:0,r:0,y:0,g:0};R.forEach(r=>cols.forEach(dc=>{const L=r.by[dc];if(L&&L.length)cnt[mapCell(L).col]++}));
+  rc(S.body,H('div',{class:'card'},H('div',{class:'sum'},H('div',null,H('b',null,tot.pct+'%'),'بتعرفه من الكل'),H('div',null,H('b',null,'🟢 '+cnt.g),'قوي'),H('div',null,H('b',null,'🟡 '+cnt.y+' · 🔴 '+cnt.r),'بدهم شغل'),H('div',null,H('b',null,'⚪ '+cnt.w),'لسا ما بلّشت')),
+      H('div',{class:'mut',style:'margin-top:6px'},'🟢 بتعرف 75% أو أكثر · 🟡 بين 40 و75 · 🔴 أقل من 40 · ⚪ لسا ما تدربت عليه (الرقم = عدد الأسئلة). اكبس على أي مربع وبتتدرب عليه. 🥇 = 90% وأكثر.')),
+    H('div',{class:'mpw'},H('table',{class:'mpt'},H('thead',null,H('tr',null,H('th',null,'الباب'),cols.map(c=>H('th',null,c)),H('th',null,'الكل'))),
+      H('tbody',null,R.map(r=>H('tr',null,H('th',{class:'mpn'},(medal(r.tot)?medal(r.tot)+' ':'')+r.nm,H('small',null,r.all.length+' سؤال')),cols.map(dc=>cell(r.by[dc],r.nm+' · '+dc)),cell(r.all,r.nm)))))),
+    H('button',{class:'one',onclick:()=>S.exit()},'↩ رجوع'))}
