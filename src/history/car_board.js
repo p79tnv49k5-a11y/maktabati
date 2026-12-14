@@ -46,7 +46,7 @@ function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))retur
   const open=()=>{let B=d.getElementById('tmBoard');if(B){B.remove()}const {out}=data();const W=d.defaultView;
     B=d.createElement('div');B.id='tmBoard';const n=out.reduce((s,g)=>s+g.L.length,0);const ng=out.reduce((s,g)=>s+g.L.filter(x=>x.gold).length,0);
     const ttl=tx(d.querySelector('h1'))||'مسيرات اللاعبين';
-    B.innerHTML='<div class="bt"><h2></h2><button type="button" class="x">✕ رجوع للأسئلة</button><input type="search" placeholder="👤 دوّر على لاعب أو نادي من المسيرة…"><select></select><label><input type="checkbox" class="og"> ⭐ المميزين بس</label></div><div class="bi"></div>';
+    B.innerHTML='<div class="bt"><h2></h2><button type="button" class="rd">🎧 اسمع</button><button type="button" class="x">✕ رجوع للأسئلة</button><input type="search" placeholder="👤 دوّر على لاعب أو نادي من المسيرة…"><select></select><label><input type="checkbox" class="og"> ⭐ المميزين بس</label></div><div class="bi"></div>';
     B.querySelector('h2').textContent='🗂 '+ttl.replace(/^⚽\s*/,'')+' — '+n+' لاعب'+(ng?' · ⭐ '+ng+' مميز':'');
     const sel=B.querySelector('select');sel.innerHTML='<option value="">كل الأندية ('+out.length+')</option>'+out.map((g,i)=>'<option value="'+i+'"></option>').join('');[...sel.options].slice(1).forEach((o,i)=>{o.textContent=out[i].n+' ('+out[i].L.length+')'});if(out.length<2)sel.style.display='none';
     const bi=B.querySelector('.bi'),inp=B.querySelector('input[type=search]'),og=B.querySelector('.og');
@@ -71,10 +71,32 @@ function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))retur
       out.forEach((G,gi)=>{if(g!==''&&+g!==gi)return;const qG=q&&nz(G.n).includes(q);const L=G.L.map((p,i)=>[p,i+1]).filter(([p])=>(!only||p.gold)&&(!q||qG||sx(p).includes(q)));if(!L.length)return;shown+=L.length;
         const h=d.createElement('div');h.className='bc';h.textContent=G.n+' ';const sm=d.createElement('small');sm.textContent=L.length+' لاعب';h.append(sm);bi.append(h);
         const box=d.createElement('div');box.style.minHeight=(Math.ceil(L.length/cols)*150+(G.co?150:0))+'px';bi.append(box);
-        if(IO){box.__fill=()=>fill(box,G,L,q,only);IO.observe(box)}else fill(box,G,L,q,only)});
+        box.__G=G;box.__h=h;box.__fillNow=()=>{if(box.__done)return;box.__done=1;box.__fill=null;fill(box,G,L,q,only)};if(IO){box.__fill=box.__fillNow;IO.observe(box)}else box.__fillNow()});
       if(!shown){const m=d.createElement('div');m.className='mut';m.textContent='ما في حدا بهالبحث.';bi.append(m)}};
-    let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};sel.onchange=og.onchange=draw;B.querySelector('.x').onclick=()=>B.remove();
+    let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};sel.onchange=og.onchange=draw;B.querySelector('.x').onclick=()=>{try{RDr()&&RDr().stop()}catch(e){}B.remove()};
+    /* 🎧 بيقرا كل نادي: اسمه ومدربه، وبعدين كل لاعب وأنديته (بدون إنجازات)، وبيكمّل للنادي اللي بعده */
+    const RDr=()=>{try{return W.parent.__TMREAD||W.top.__TMREAD||W.__TMREAD}catch(e){return W.__TMREAD}};
+    const boxes=()=>[...bi.children].filter(x=>x.__G);
+    const readClub=i=>{const R=RDr(),X=boxes();const bx=X[i];if(!R||!bx)return;if(bx.__fillNow)bx.__fillNow();const P=[{t:'نادي '+bx.__G.n,el:bx.__h}];
+      bx.querySelectorAll('.bl,.tl').forEach(t=>{if(t.classList.contains('bl')){P.push({t:tx(t).replace(/^[^\p{L}]+/u,'').replace(/\s*·\s*\d+\s*$/,''),el:t});return}const nm=tx(t.querySelector('.th b')).replace(/^⭐\s*/,'');const cl=[...t.querySelectorAll('.cr .cs')].map(c=>tx(c.querySelector('span:not(.clublogo)'))||tx(c)).filter(Boolean);
+        P.push({t:(t.classList.contains('co')?'المدرب '+nm:nm)+(cl.length?': '+cl.join('، ')+'.':'.'),el:t})});
+      R.play(P,{nextL:'النادي الجاي',prevL:'النادي اللي قبل',title:'🗂 '+bx.__G.n,next:X[i+1]?()=>readClub(i+1):null,prev:i>0?()=>readClub(i-1):null})};
+    B.querySelector('.rd').onclick=()=>{const X=boxes();let i=X.findIndex(b=>b.getBoundingClientRect().bottom>80);readClub(i<0?0:i)};
     d.body.append(B);draw();B.scrollTop=0};
   const add=k=>{const nav=d.querySelector('.snnav');if(!nav){if(k<30)setTimeout(()=>add(k+1),250);return}if(d.getElementById('tmBoardBtn'))return;const b=d.createElement('button');b.type='button';b.id='tmBoardBtn';b.textContent='🗂 كل اللاعبين ومسيراتهم';b.onclick=open;const r=nav.querySelector('.snrow')||nav;r.insertBefore(b,r.firstChild)};add(0);
   d.__tmBoardOpen=open}catch(e){}}
-try{window.__TMCARBOARD=carBoard}catch(e){}
+/* 🎧 قائمة اللاعبين: النادي ومدربه، بعدين الحراس والدفاع والوسط والهجوم بالأسماء بس */
+function plyRead(d){try{if(!d||d.__tmPlyRead)return;d.__tmPlyRead=1;const W=d.defaultView;const tx=e=>String(e&&e.textContent||'').replace(/\s+/g,' ').trim();
+  const RDr=()=>{try{return W.parent.__TMREAD||W.top.__TMREAD||W.__TMREAD}catch(e){return W.__TMREAD}};
+  const act=()=>{const a=d.getElementById('snlgA');return d.querySelector(a&&!a.checked?'.vE':'.vA')||d.body};
+  const LG=t=>{t=String(t||'');if(/حارس|حراس|goal ?keeper|keeper|torwart/i.test(t))return 'gk';if(/وسط|ارتكاز|صانع|midfield|playmaker|mittelfeld/i.test(t))return 'mf';if(/دفاع|ظهير|مدافع|قلب|back|defen|sweeper|libero|abwehr|verteidig/i.test(t))return 'df';if(/جناح|مهاجم|هجوم|حربة|wing|forward|striker|attack|sturm/i.test(t))return 'fw';return ''};
+  const LN={gk:'الحراس',df:'الدفاع',mf:'الوسط',fw:'الهجوم','':'لاعبين ثانيين'};
+  const secs=()=>[...act().querySelectorAll('section')].filter(s=>s.style.display!=='none'&&s.querySelector('tbody tr'));
+  const readSec=i=>{const R=RDr(),S=secs(),s=S[i];if(!R||!s)return;const h=s.querySelector('h3,h2');const ttl=tx(h).replace(/\s*\(\d+[^)]*\)\s*$/,'');const P=[{t:ttl,el:h||s}];
+    const co=s.querySelector('.sncoach')||(s.previousElementSibling&&s.previousElementSibling.classList&&s.previousElementSibling.classList.contains('sncoach')?s.previousElementSibling:null);const cn=co&&co.querySelector('.cn');if(cn)P.push({t:'المدرب: '+tx(cn),el:co});
+    const G={gk:[],df:[],mf:[],fw:[],'':[]};let cur='',curEl=null;s.querySelectorAll('tbody tr').forEach(tr=>{if(tr.classList.contains('tm9-sub')){cur=LG(tx(tr));curEl=tr;return}if(tr.style.display==='none')return;const a=tr.querySelector('.tm9-person a')||tr.querySelector('a[href*="/spieler/"],a[href*="/trainer/"]');const nm=tx(a);if(!nm)return;G[cur].push({nm,tr,sub:curEl})});
+    ['gk','df','mf','fw',''].forEach(k=>{const L=G[k];if(!L.length)return;P.push({t:LN[k],el:L[0].sub||L[0].tr});L.forEach((x,j)=>P.push({t:x.nm+(j===L.length-1?'.':'،'),el:x.tr}))});
+    R.play(P,{nextL:'النادي الجاي',prevL:'النادي اللي قبل',title:'👥 '+ttl,next:S[i+1]?()=>readSec(i+1):null,prev:i>0?()=>readSec(i-1):null})};
+  const add=k=>{const q=d.getElementById('snSec');if(!q){if(k<30)setTimeout(()=>add(k+1),250);return}if(d.getElementById('tmPlyRd'))return;const b=d.createElement('button');b.type='button';b.id='tmPlyRd';b.textContent='🎧 اسمع اللاعبين';b.style.cssText='border:1px solid #2e9d5b;background:#e8f6ee;color:#1f6b46;border-radius:999px;padding:6px 12px;font-weight:800;font-family:inherit;font-size:14px;cursor:pointer';
+    b.onclick=()=>{const S=secs();let i=S.findIndex(x=>x.getBoundingClientRect().bottom>120);readSec(i<0?0:i)};q.parentNode.appendChild(b)};add(0)}catch(e){}}
+try{window.__TMCARBOARD=carBoard;window.__TMPLYREAD=plyRead}catch(e){}
