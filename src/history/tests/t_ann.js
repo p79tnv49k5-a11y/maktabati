@@ -21,32 +21,26 @@ await p.evaluate(async()=>{const d=await new Promise(r=>{const q=indexedDB.open(
 await p.evaluate(()=>window.__TMTOUROPEN('AFT-1985'));await p.waitForTimeout(1500);
 await p.evaluate(()=>{[...document.querySelectorAll('body *, html > *')].forEach(e=>{if(e.shadowRoot&&e.id!=='tmw-view')e.style.display='none'})});
 const S=f=>p.evaluate(f);
-const pos=await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const w=document.createTreeWalker(R.querySelector('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.data.indexOf('بلاتيني');if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+7);r.startContainer.parentElement.scrollIntoView({block:'center'});const q=r.getBoundingClientRect();return {x:q.left,y:q.bottom,w:q.width,top:q.top}}}return null});
-const pos2=await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const w=document.createTreeWalker(R.querySelector('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.data.indexOf('بلاتيني');if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+7);const q=r.getBoundingClientRect();return {x:q.left,y:q.bottom,w:q.width,top:q.top}}}return null});
-console.log('pos',JSON.stringify(pos2));
-await p.keyboard.press('KeyP');await p.waitForTimeout(200);
-await p.mouse.move(pos2.x-2,pos2.y+3);await p.mouse.down();for(let i=0;i<=10;i++)await p.mouse.move(pos2.x-2+(pos2.w+4)*i/10,pos2.y+4);await p.mouse.up();await p.waitForTimeout(700);
-const hl=()=>S(()=>[...document.getElementById('tmw-view').shadowRoot.querySelectorAll('.xnhl')].map(x=>x.textContent).join('/'));
-console.log('hl',await hl());
-await p.screenshot({path:SP+dev.replace(' ','_')+'_pen.png'});
-await p.keyboard.press('Escape');await p.waitForTimeout(200);
-// note
-await p.keyboard.press('KeyM');await p.waitForTimeout(200);
-const p3=await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const w=document.createTreeWalker(R.querySelector('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.data.indexOf('روشتو');if(i>=0&&n.parentElement.closest('#app')){n.parentElement.scrollIntoView({block:'center'});const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+5);const q=r.getBoundingClientRect();if(q.width)return {x:q.left+q.width/2,y:(q.top+q.bottom)/2}}}return null});
-console.log('p3',JSON.stringify(p3),await S(()=>window.__XANN.get().mode));await p.mouse.click(p3.x,p3.y);await p.waitForTimeout(300);console.log('box?',await S(()=>!!document.getElementById('tmw-view').shadowRoot.querySelector('#xabox')));
-await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;R.querySelector('#xabox textarea').value='روشتو سجّل بالدقيقة 2';[...R.querySelectorAll('#xabox button')][0].click()});await p.waitForTimeout(900);
-console.log('star',await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const s=R.querySelector('.xnst');return s?s.previousSibling&&s.previousSibling.textContent.slice(-12):'none'}));
-// reopen and check persistence
+
+const VR=()=>document.getElementById('tmw-view').shadowRoot;
+const cnt=sel=>p.evaluate(s=>document.getElementById('tmw-view').shadowRoot.querySelectorAll(s).length,sel);
+const pos2=await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const w=document.createTreeWalker(R.querySelector('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.data.indexOf('بلاتيني');if(i>=0){n.parentElement.scrollIntoView({block:'center'});const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+7);const q=r.getBoundingClientRect();return {x:q.left,y:q.bottom,w:q.width,top:q.top}}}return null});
+await p.keyboard.press('KeyP');await p.waitForTimeout(300);console.log('bar',await cnt('canvas'),await S(()=>document.getElementById('tmw-view').shadowRoot.querySelectorAll('button[title]').length));
+const draw=async(x,y,dx,dy)=>{await p.mouse.move(x,y);await p.mouse.down();for(let i=0;i<=12;i++)await p.mouse.move(x+dx*i/12,y+dy*Math.sin(i/2));await p.mouse.up();await p.waitForTimeout(600)};
+await draw(pos2.x-40,pos2.y+30,160,8);console.log('ink',await cnt('.xnink'));
+await p.screenshot({path:SP+dev.replace(' ','_')+'_ink.png'});
+// highlighter tap on word
+await S(()=>window.__XANN.tool('hl'));await p.mouse.click(pos2.x+pos2.w/2,pos2.top+6);await p.waitForTimeout(600);console.log('hl tap',await cnt('.xnhl'));
+// eraser over ink
+await S(()=>window.__XANN.tool('erase'));await draw(pos2.x-40,pos2.y+30,160,8);console.log('after erase ink',await cnt('.xnink'));
+await p.keyboard.press('KeyZ');await p.waitForTimeout(600);console.log('undo ink',await cnt('.xnink'));
+// star anywhere
+await S(()=>window.__XANN.tool('star'));await p.mouse.click(pos2.x+100,pos2.y+60);await p.waitForTimeout(300);
+await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;R.querySelector('#xabox textarea').value='ملاحظة حرة';[...R.querySelectorAll('#xabox button')][0].click()});await p.waitForTimeout(800);console.log('pin',await cnt('.xnpin'));
+await p.keyboard.press('Escape');await p.waitForTimeout(200);console.log('mode off',await S(()=>window.__XANN.get().mode),await cnt('canvas'));
 await p.evaluate(()=>window.__TMTOUROPEN('CL-2003'));await p.waitForTimeout(1200);await p.evaluate(()=>window.__TMTOUROPEN('AFT-1985'));await p.waitForTimeout(1800);
-console.log('persist hl',await hl(),'stars',await S(()=>document.getElementById('tmw-view').shadowRoot.querySelectorAll('.xnst').length));
-await S(()=>document.getElementById('tmw-view').shadowRoot.querySelector('.xnst').click());await p.waitForTimeout(300);
-console.log('show',await S(()=>document.getElementById('tmw-view').shadowRoot.querySelector('#xabox').textContent.slice(0,80)));
-await p.screenshot({path:SP+dev.replace(' ','_')+'_note.png'});
-await S(()=>[...document.getElementById('tmw-view').shadowRoot.querySelectorAll('#xabox button')].find(b=>/امسح/.test(b.textContent)).click());await p.waitForTimeout(700);
-console.log('after del',await S(()=>document.getElementById('tmw-view').shadowRoot.querySelectorAll('.xnst').length));
-// erase hl by tap in pen mode
-await p.keyboard.press('KeyP');await p.waitForTimeout(200);
-const p4=await S(()=>{const m=document.getElementById('tmw-view').shadowRoot.querySelector('.xnhl');m.scrollIntoView({block:'center'});const q=m.getBoundingClientRect();return {x:q.left+q.width/2,y:(q.top+q.bottom)/2}});
-console.log('p4',JSON.stringify(p4),await p.evaluate(o=>{const R=document.getElementById('tmw-view').shadowRoot;const c=window.__XANN.get().cv;c.style.pointerEvents='none';const e=R.elementFromPoint(o.x,o.y);c.style.pointerEvents='';return e&&e.outerHTML.slice(0,120)},p4).catch(e=>e.message));await p.mouse.click(p4.x,p4.y);await p.waitForTimeout(700);console.log('erased',JSON.stringify(await hl()));
+console.log('persist ink',await cnt('.xnink'),'hl',await cnt('.xnhl'),'pin',await cnt('.xnpin'));
+await S(()=>document.getElementById('tmw-view').shadowRoot.querySelector('.xnpin').click());await p.waitForTimeout(300);console.log('show',await S(()=>document.getElementById('tmw-view').shadowRoot.querySelector('#xabox').textContent.slice(0,60)));
+await p.screenshot({path:SP+dev.replace(' ','_')+'_pin.png'});
 console.log('ERR',errs);await ctx.close()}
 await b.close()})();
