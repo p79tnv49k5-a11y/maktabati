@@ -36,5 +36,9 @@ const IN=[];await p.mouse.move(box.x+box.w*0.7,box.y+60);await p.mouse.down();fo
 const out=await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const A=R.querySelector('#app'),AR=A.getBoundingClientRect();const sv=[...R.querySelectorAll('.xnink')].pop();return (sv&&sv.__pts||[]).map(([x,y])=>[AR.left+x,AR.top+y])});
 let mx=0;out.forEach(([x,y])=>{let best=1e9;IN.forEach(([a,b])=>{best=Math.min(best,Math.hypot(a-x,b-y))});mx=Math.max(mx,best)});console.log('N',await S(()=>JSON.stringify(Object.values(window.__XANN.get().N).map(v=>v.kind+':'+(v.A?v.A.length:'')+':'+(v.p?v.p.length:'')))),await cnt('.xnink'));console.log('pts',out.length,'max dev px',mx.toFixed(1));
 await p.screenshot({path:SP+dev.replace(' ','_')+'_tbl.png'});
+
+console.log('palm',await p.evaluate(async b=>{const R=document.getElementById('tmw-view').shadowRoot;const cv=window.__XANN.get().cv;const n0=R.querySelectorAll('.xnink').length;const E=(t,id,ty,x,y)=>cv.dispatchEvent(new PointerEvent(t,{pointerId:id,pointerType:ty,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+ E('pointerdown',5,'pen',b.x+20,b.y+80);for(let i=1;i<10;i++)E('pointermove',5,'pen',b.x+20+i*8,b.y+80+(i%2)*10);E('pointerdown',6,'touch',b.x+200,b.y+200);E('pointermove',6,'touch',b.x+205,b.y+210);for(let i=10;i<20;i++)E('pointermove',5,'pen',b.x+20+i*8,b.y+80+(i%2)*10);E('pointerup',5,'pen',b.x+180,b.y+80);E('pointerup',6,'touch',b.x+205,b.y+210);await new Promise(z=>setTimeout(z,300));
+ const sv=[...R.querySelectorAll('.xnink')].pop();return (R.querySelectorAll('.xnink').length-n0)+' new, pts '+(sv&&sv.__pts.length)+' sawPen='+window.__XANN.get().sawPen},box));
 console.log('ERR',errs);await ctx.close()}
 await b.close()})();

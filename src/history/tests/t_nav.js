@@ -43,5 +43,9 @@ await p.keyboard.press('Shift+Backspace');await p.waitForTimeout(1500);console.l
 await p.keyboard.press('KeyY');await p.waitForTimeout(1500);console.log('Y',await S(()=>{const t=document.getElementById('tm-hist');return t?t.shadowRoot.textContent.slice(0,80):'none'}));
 await p.keyboard.press('Escape');await p.waitForTimeout(300);console.log('esc',await S(()=>!!document.getElementById('tm-hist')));
 await p.keyboard.press('KeyG');await p.waitForTimeout(300);console.log('empty pal',await S(()=>[...document.getElementById('tmw-view').shadowRoot.querySelectorAll('#xpal div[style*=cursor]')].map(x=>x.textContent).join(' || ')));await p.keyboard.press('Escape');
+
+await p.keyboard.press('Shift+Slash');await p.waitForTimeout(300);console.log('keys',await S(()=>{const k=document.getElementById('tmw-view').shadowRoot.querySelector('#xkeys');return k?k.textContent.slice(0,80):'none'}));
+await p.screenshot({path:SP+dev.replace(' ','_')+'_keys.png'});
+await p.keyboard.press('Escape');await p.waitForTimeout(200);console.log('keys esc',await S(()=>!!document.getElementById('tmw-view').shadowRoot.querySelector('#xkeys')));
 console.log('ERR',errs);await ctx.close()}
 await b.close()})();
