@@ -15991,7 +15991,7 @@ function render() {
 carvGlobal();
 const app = $('#app');
 const sc = scroller(), y = sc.scrollTop;
-app.innerHTML = '';
+app.innerHTML = ''; app.style.paddingBottom = '';
 renderHead(); renderTabs();
 if (!cur) { app.append(...viewEmpty()); wireDrop(); return; }
 const d = cur.data;
@@ -16001,11 +16001,11 @@ const mc = cur.mc;
 if (mc && mc.n && mc.bad / mc.n > .25 && d.matches.some(m => m.goals.some(g => g.sp))) app.append(h('div', { class: 'banner' }, h('span', null, 'أرقام الدقائق في ' + mc.bad + ' من ' + mc.n + ' مباراة تبدو غير منطقية.'), h('button', { class: 'btn sm', onclick: openSettings }, 'معايرة الدقائق')));
 let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz, finals: xFinView }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }
 app.append(...v.filter(Boolean));
-const act = $('#rchips .chip[aria-pressed="true"]'); if (act && act.scrollIntoView) { try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+const act = $('#rchips .chip[aria-pressed="true"]'); if (act) { try { const rc = act.parentElement; if (rc && rc.scrollWidth > rc.clientWidth) { const ar = act.getBoundingClientRect(), pr = rc.getBoundingClientRect(); rc.scrollLeft += (ar.left + ar.width / 2) - (pr.left + pr.width / 2); } } catch (e) {} }
 if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' }); Array.from(app.childNodes).filter(n => n !== LIBSIDE).forEach(n => mw.appendChild(n)); app.append(mw); try { const tp = $('.top'); app.style.setProperty('--toph', ((tp && tp.offsetHeight) || 0) + 8 + 'px'); } catch (e) {} }
 applyAr();
 try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {}
-sc.scrollTop = y;
+sc.scrollTop = y; try { sc.style.overflowAnchor = 'none'; const gap = y - sc.scrollTop; if (gap > 2) { app.style.paddingBottom = gap + 'px'; sc.scrollTop = y; } requestAnimationFrame(() => { if (Math.abs(sc.scrollTop - y) > 2) sc.scrollTop = y; }); } catch (e) {}
 store.set('tmv-state', { key: cur.key, tab, rIdx });
 }
 function wireDrop() {

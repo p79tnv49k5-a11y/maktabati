@@ -316,6 +316,10 @@ rep("return STARX_Q.has(k)||!!(STARN&&STARN.has(k))}","if(STARX_Q.has(k)||(STARN
 
 # ===== 🔑 الكلمات المفتاحية فوق القصة (بتبيّن والقصة مسكّرة)
 rep("h('summary', null, h('b', null, '📖 قصة ' + s.compName + ' ' + (s.yl || s.year)), h('div', { class: 'muted small edhk' }, s.hk)),","h('summary', null, h('b', null, '📖 قصة ' + s.compName + ' ' + (s.yl || s.year)), h('div', { class: 'muted small edhk' }, s.hk), s.kw && s.kw.length ? h('div', { class: 'edkw', style: 'margin-top:6px;display:flex;flex-wrap:wrap;gap:6px' }, h('span', { style: 'font-weight:800' }, '🔑'), s.kw.map(w => h('span', { style: 'background:#fff4d6;border:1px solid #f0d58a;border-radius:999px;padding:2px 10px;font-size:15px' }, w))) : null),")
+# ===== ثبات الشاشة لما تتنقل بين المواسم والمراحل (طلب المستخدم: بلا إزاحة) =====
+rep("const act = $('#rchips .chip[aria-pressed=\"true\"]'); if (act && act.scrollIntoView) { try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }","const act = $('#rchips .chip[aria-pressed=\"true\"]'); if (act) { try { const rc = act.parentElement; if (rc && rc.scrollWidth > rc.clientWidth) { const ar = act.getBoundingClientRect(), pr = rc.getBoundingClientRect(); rc.scrollLeft += (ar.left + ar.width / 2) - (pr.left + pr.width / 2); } } catch (e) {} }")
+rep("const sc = scroller(), y = sc.scrollTop;\napp.innerHTML = '';","const sc = scroller(), y = sc.scrollTop;\napp.innerHTML = ''; app.style.paddingBottom = '';")
+rep("sc.scrollTop = y;\nstore.set('tmv-state'","sc.scrollTop = y; try { sc.style.overflowAnchor = 'none'; const gap = y - sc.scrollTop; if (gap > 2) { app.style.paddingBottom = gap + 'px'; sc.scrollTop = y; } requestAnimationFrame(() => { if (Math.abs(sc.scrollTop - y) > 2) sc.scrollTop = y; }); } catch (e) {}\nstore.set('tmv-state'")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
