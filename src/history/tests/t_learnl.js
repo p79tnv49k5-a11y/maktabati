@@ -1,0 +1,24 @@
+const {chromium,devices}=require('playwright');const SP='/home/user/tests/';
+(async()=>{const b=await chromium.launch();
+for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><meta name=viewport content="width=device-width,initial-scale=1"></head><body><p>x</p></body></html>'}));await p.goto('https://www.transfermarkt.com/');
+await p.evaluate(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('tm-30',2);q.onupgradeneeded=()=>{['bank','kv','img'].forEach(n=>q.result.createObjectStore(n))};q.onsuccess=()=>r(q.result)});const t=d.transaction(['kv','bank'],'readwrite');
+ const N=['Iker Casillas','Sergio Ramos','Pepe','Marcelo','Xabi Alonso','Luka Modric','Mesut Özil','Cristiano Ronaldo','Karim Benzema','Gonzalo Higuaín','Ángel Di María','Raphaël Varane','Sami Khedira','Fabio Coentrão'];
+ t.objectStore('bank').put([{i:'u1',k:'l',q:'اذكر لاعبين تدرّبوا تحت قيادة ⟦José Mourinho⟧ في ⟦Real Madrid⟧ (2010–2012)',L:N.map(n=>'⟦'+n+'⟧')}],'UNDER');
+ t.objectStore('bank').put([{i:'m1',k:'l',q:'اذكر لاعبين زاملوا ⟦Xabi Alonso⟧ في ⟦Liverpool FC⟧',L:['Steven Gerrard','Jamie Carragher','Fernando Torres','Pepe Reina','Dirk Kuyt','Javier Mascherano','Sami Hyypiä'].map(n=>'⟦'+n+'⟧')}],'MATES');
+ const P={};P['iker casillas']='gk';P['sergio ramos']='df';P['pepe']='df';P['marcelo']='df';P['xabi alonso']='mf';P['luka modric']='mf';P['mesut ozil']='mf';P['cristiano ronaldo']='fw';P['karim benzema']='fw';P['gonzalo higuain']='fw';t.objectStore('kv').put(P,'posn');await new Promise(z=>t.oncomplete=z);d.close()});
+await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(1500);
+await p.evaluate(()=>{[...document.querySelectorAll('html > *, body *')].forEach(e=>{if(e.shadowRoot&&e.id!=='tm-learn')e.style.display='none'});window.__TMLEARN(()=>{})});await p.waitForTimeout(800);
+const R=f=>p.evaluate(f);const txt=()=>R(()=>document.getElementById('tm-learn').shadowRoot.querySelector('.in').innerText.replace(/\n/g,' | ').slice(0,500));
+console.log('home:',(await txt()).slice(0,450));
+await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('.chip')].find(x=>/Mourinho|مورينيو/.test(x.textContent)).click());await p.waitForTimeout(300);
+console.log('read:',await txt());await p.screenshot({path:SP+dev.replace(' ','_')+'_lread.png'});
+await p.keyboard.press('Enter');await p.waitForTimeout(1200);console.log('go:',(await txt()).slice(0,200));await p.keyboard.press('Space');await p.waitForTimeout(300);
+await R(()=>{const r=document.getElementById('tm-learn').shadowRoot;[...r.querySelectorAll('.chip')].slice(0,10).forEach(c=>c.click());[...r.querySelectorAll('button')].find(x=>/غلط \+1/.test(x.textContent)).click()});
+await p.screenshot({path:SP+dev.replace(' ','_')+'_lchk.png'});
+await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/احسب/.test(x.textContent)).click());await p.waitForTimeout(400);
+console.log('res:',(await txt()).slice(0,200));
+const L=await R(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('tm-30');q.onsuccess=()=>r(q.result)});const v=await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('learn');q.onsuccess=()=>r(q.result)});d.close();return v});
+console.log('learn',JSON.stringify(L.u));
+console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
+await b.close()})();
