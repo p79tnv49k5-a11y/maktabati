@@ -15109,6 +15109,10 @@ function xKeys(){const old=root.querySelector('#xkeys');if(old){old.remove();try
   root.append(W)}
 try{window.__XNAV.keys=xKeys;setInterval(()=>{try{if(xVisible()&&!root.querySelector('#xkeys')&&localStorage.getItem('tmKeysPin'))xKeys()}catch(e){}},1500)}catch(e){}
 
+/* 🏷 سنة الموسم: إذا كل مباريات البطولة بنفس سنة season (زي فيناليسيما 1985 بآب)، ما نزيد سنة */
+function xFixOne(d){try{const m=d&&d.meta;if(!m||m.__lf)return;const s=+m.season,l=String(m.seasonLabel||'');if(!s||l!==String(s+1)){if(d.matches&&d.matches.length)m.__lf=1;return}const ys=new Set();(d.matches||[]).forEach(x=>{const y=(String(x&&x.date||'').match(/(18|19|20)\d{2}/)||[])[0];if(y)ys.add(+y)});if(!ys.size)return;m.__lf=1;if(ys.size===1&&ys.has(s))m.seasonLabel=String(s)}catch(e){}}
+function xFixLbl(){try{lib.forEach(x=>xFixOne(x.data));if(cur)xFixOne(cur.data)}catch(e){}}
+
 function edCard(d) {
 const f = window.__TMEDST; if (typeof f !== 'function' || !d || !d.meta) return null; let s = null; try { s = f(d.meta, d.matches); } catch (e) {} if (!s) return null;
 let op = true; try { op = localStorage.getItem('tmEdOpen') !== '0'; } catch (e) {}
@@ -15269,6 +15273,7 @@ if (!cur) return;
 TABS.forEach(([k, n]) => t.append(h('button', { class: 'tab', role: 'tab', 'aria-selected': k === tab ? 'true' : 'false', onclick: () => { tab = k; if (!OV) { try { location.hash = k; } catch (e) {} } render(); } }, n)));
 }
 function renderHead() {
+xFixLbl();
 const d = cur && cur.data;
 $('#tname').textContent = d ? (d.meta.ar || d.meta.name || d.meta.id || 'بطولة') + (d.meta.sample ? ' (مثال)' : '') : 'عارض البطولات';
 $('#tsub').textContent = d ? [d.meta.seasonLabel || d.meta.season, d.matches.length + ' مباراة', cur.derived.detailed !== d.matches.length ? cur.derived.detailed + ' بتفاصيل' : ''].filter(Boolean).join(' · ') : 'افتح ملف JSON الناتج من الأداة';
@@ -15422,6 +15427,7 @@ return det;
 }
 let LIBSIDE = null; const LSOPEN = { all: null, c: new Set(), q: '' }; const sq0 = () => !!(LSOPEN.q || '').trim();
 function libNav() {
+xFixLbl();
 const real = lib.filter(x => !x.data.meta.sample);
 const contOf = m => m.cont || ((TM_ENTRY_OF(TM_BASE_META(m)) || {}).g) || 'بطولات أخرى';
 const nameOf = m => (TM_ALIAS()[m.id] ? (TM_ENTRY_OF(TM_BASE_META(m)) || {}).n : '') || m.ar || ((TM_ENTRY_OF(m) || {}).n) || m.name || m.id;

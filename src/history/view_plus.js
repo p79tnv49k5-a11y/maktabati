@@ -293,3 +293,7 @@ function xKeys(){const old=root.querySelector('#xkeys');if(old){old.remove();try
     G.map(([t,L])=>h('div',{style:'margin:6px 0'},h('div',{style:'font-weight:800;color:#1f6b46;margin-bottom:2px'},t),L.map(([a,ar,d])=>h('div',{style:'display:flex;align-items:center;gap:4px;padding:2px 0'},k(a),ar?h('span',{style:'color:#8a6100;font-size:12px;min-width:30px'},'('+ar+')'):h('span',{style:'min-width:30px'}),h('span',null,d))))));
   root.append(W)}
 try{window.__XNAV.keys=xKeys;setInterval(()=>{try{if(xVisible()&&!root.querySelector('#xkeys')&&localStorage.getItem('tmKeysPin'))xKeys()}catch(e){}},1500)}catch(e){}
+
+/* 🏷 سنة الموسم: إذا كل مباريات البطولة بنفس سنة season (زي فيناليسيما 1985 بآب)، ما نزيد سنة */
+function xFixOne(d){try{const m=d&&d.meta;if(!m||m.__lf)return;const s=+m.season,l=String(m.seasonLabel||'');if(!s||l!==String(s+1)){if(d.matches&&d.matches.length)m.__lf=1;return}const ys=new Set();(d.matches||[]).forEach(x=>{const y=(String(x&&x.date||'').match(/(18|19|20)\d{2}/)||[])[0];if(y)ys.add(+y)});if(!ys.size)return;m.__lf=1;if(ys.size===1&&ys.has(s))m.seasonLabel=String(s)}catch(e){}}
+function xFixLbl(){try{lib.forEach(x=>xFixOne(x.data));if(cur)xFixOne(cur.data)}catch(e){}}
