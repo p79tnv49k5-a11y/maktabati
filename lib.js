@@ -909,7 +909,7 @@ async function lnNowUnit(){const T=(await lnKv('topNow'))||{};const arN=n=>{try{
       {i:'tm',p:'↔️ مين بنص جدول '+nm+' هلّق (المراكز '+(Math.floor(n/2)-1)+'–'+(Math.floor(n/2)+1)+')؟',a:ta.slice(Math.floor(n/2)-2,Math.floor(n/2)+1).map(r=>r.r+'. '+arC(r.c)).join('، ')}].map(o=>Object.assign(o,{k:'now',y:k,t:'هلّق'}));
     U.push({id:'now:tab:'+k,k:'now',name:'الموسم الحالي',lab:'📊 ترتيب '+nm,now:tb,o:-1,at,tab:ta.map(r=>r.r+'. '+arC(r.c)+(r.p!=null?' — '+r.p:'')+(r.co?' · 👔 '+arN(r.co):''))})});
   return U.length?U:null}
-const LNPRI={f:0,c:1,'a:fs':2,'a:st':3,s:4,'a:fl':5,v:5.5,r:6,'a:ss':7,'a:sc':8,h:9,'a:fr':10,'a:fp':11,'a:sr':12,'a:xi':13};
+const LNPRI={f:0,c:1,'a:fs':2,'a:st':3,s:4,'a:fl':5,v:5.5,r:6,'a:ss':7,'a:sc':8,h:9,'a:fr':10,'a:fp':11,'a:sr':12,'a:xi':13,'a:op':4.5,'a:og':6.5};
 function unitItems(u){if(u.now)return u.now.slice();return u.ys.flatMap(y=>{const X=lnItems(u.k,u.C,y).concat(lnAngItems(u,y));X.sort((a,b)=>(LNPRI[a.i]!=null?LNPRI[a.i]:20)-(LNPRI[b.i]!=null?LNPRI[b.i]:20));return X.slice(0,8)})}
 function lnPattern(u){if(u.now)return '';const W={};u.ys.forEach(y=>{const s=u.C.ed[y];const f=String(s.f||'');let w=(f.match(/^البطل:\s*(.+)$/)||[])[1];if(!w){const m=f.match(/^([^0-9–()·—]+?)\s+\d/);w=m&&m[1]}if(w){w=w.trim();(W[w]=W[w]||[]).push(u.C.yr?u.C.yr(y):y)}});
   const R=Object.keys(W).filter(w=>W[w].length>1).sort((a,b)=>W[b].length-W[a].length);return R.length?'🔗 الأنماط: '+R.map(w=>w+' '+(W[w].length===2?'مرتين':W[w].length+' مرات')+' ('+W[w].join('، ')+')').join(' · '):''}
@@ -966,7 +966,7 @@ async function lnVGet(key){const d=await lnVDb();if(!d)return null;try{if(!d.obj
 let LNIDX=null;async function lnIdx(){if(LNIDX)return LNIDX;const M={};(await lnVAll('idx')).forEach(r=>{try{const d=r.data||{};const s=window.__TMEDST&&window.__TMEDST(d.meta,d.matches||[]);if(s&&s.comp&&s.year){const k=s.comp+'|'+s.year;(M[k]=M[k]||[]).push(r.key)}}catch(e){}});return LNIDX=M}
 const lnCl=n=>{try{return (window.__CLUBAR&&window.__CLUBAR(n))||n}catch(e){return n}};const lnPl=n=>lnAr1(n);
 const lnCo=c=>c?(typeof c==='string'?c:c.name||''):'';
-function lnAng(rec){const ms=((rec&&rec.data&&rec.data.matches)||[]).filter(m=>m&&m.home&&m.away);const rk=m=>{try{return window.__TMRK?window.__TMRK(m).o||0:0}catch(e){return 0}};
+function lnAng(rec,k){const ms=((rec&&rec.data&&rec.data.matches)||[]).filter(m=>m&&m.home&&m.away);const rk=m=>{try{return window.__TMRK?window.__TMRK(m).o||0:0}catch(e){return 0}};
   const ft=m=>{const f=m.score&&m.score.ft;return Array.isArray(f)&&f.length===2&&f.every(x=>x!=null)?f:null};
   const line=m=>{const f=ft(m);const p=m.score&&m.score.pen;return lnCl(m.home.name)+' '+(f?f[0]+'–'+f[1]:'×')+' '+lnCl(m.away.name)+(p?' (ترجيح '+p[0]+'–'+p[1]+')':'')};
   const gl=m=>(m.goals||[]).filter(g=>g&&g.p&&g.p.name).map(g=>lnPl(g.p.name)+(g.m?' '+g.m+"'":'')+(g.pen?' (جزاء)':'')+(g.og?' (عكسي)':''));
@@ -979,16 +979,20 @@ function lnAng(rec){const ms=((rec&&rec.data&&rec.data.matches)||[]).filter(m=>m
       xi:w&&m.lineups&&m.lineups[w]&&(m.lineups[w].starters||[]).map(x=>lnPl(x.name)),wt:w?lnCl(m[w].name):''}}
   if(SF.length){const T=new Map();SF.forEach(m=>['home','away'].forEach(sd=>{const t=lnCl(m[sd].name);if(!T.has(t)||!T.get(t))T.set(t,lnPl(co(m,sd)))}));A.sf={lines:SF.map(line),sc:[...new Set(SF.flatMap(gl).map(x=>x.replace(/ \d+'.*$/,'')))],teams:[...T.keys()],co:[...T.entries()].filter(x=>x[1]).map(([t,c])=>c+' ('+t+')'),red:SF.flatMap(rd)}}
   if(QF.length)A.qf={lines:QF.map(line)};
+  /* 🎬 الافتتاح: أول يوم بالبطولة لازم فيه مباراة وحدة بس (غير هيك ما بنعرف مين الأولى) */
+  if(ms.length>=8&&(EDNTX.has(k)||k==='KLUB')){const dy=m=>{const r=String(m.date||'').match(/(\d{4})-(\d{2})-(\d{2})/);return r?Date.UTC(+r[1],r[2]-1,+r[3]):null};const D=ms.map(dy).filter(x=>x!=null);if(D.length>=ms.length*.8){const d0=Math.min(...D);const O=ms.filter(m=>dy(m)===d0);
+    if(O.length===1){const m=O[0];const g=(m.goals||[]).filter(g=>g&&g.p&&g.p.name&&g.m!=null).sort((a,b)=>(parseInt(a.m)||0)-(parseInt(b.m)||0));A.op={line:line(m),st:m.stadium&&m.stadium.name||'',sc:gl(m),fg:g.length?lnPl(g[0].p.name)+' ('+lnCl(g[0].side==='a'?m.away.name:m.home.name)+(g[0].og?'، عكسي':'')+') '+g[0].m+"'":''}}}}
   return Object.keys(A).length?A:null}
-async function lnAngles(u){if(u.A!==undefined)return u.A;u.A={};try{const I=await lnIdx();for(const y of u.ys){const ks=I[u.k+'|'+y];if(!ks)continue;let best=null;for(const key of ks){const r=await lnVGet(key);const a=lnAng(r);if(a&&(!best||Object.keys(a).length>Object.keys(best).length))best=a}if(best)u.A[y]=best}}catch(e){}return u.A}
+async function lnAngles(u){if(u.A!==undefined)return u.A;u.A={};try{const I=await lnIdx();for(const y of u.ys){const ks=I[u.k+'|'+y];if(!ks)continue;let best=null;for(const key of ks){const r=await lnVGet(key);const a=lnAng(r,u.k);if(a&&(!best||Object.keys(a).length>Object.keys(best).length))best=a}if(best)u.A[y]=best}}catch(e){}return u.A}
 function lnAngItems(u,y){const A=u.A&&u.A[y];if(!A)return [];const sh=u.C.short||u.C.name;const yl=u.C.yr?u.C.yr(+y):String(y);return lnAngQ(A,sh+' '+yl).map(x=>Object.assign(x,{y:String(y),k:u.k}))}
 function lnAngQ(A,t){const L=[];
   if(A.fin){const F=A.fin;if(F.sc.length)L.push({i:'a:fs',p:'🎬 '+t+': مين سجّل بالنهائي؟',a:F.sc.join('، '),core:1});const lo=F.co.find(x=>!x.w);if(lo&&F.co.some(x=>x.w))L.push({i:'a:fl',p:'🎬 '+t+': مين درّب '+lo.t+' (الخاسر بالنهائي)؟',a:lo.c});if(F.red.length)L.push({i:'a:fr',p:'🎬 '+t+': مين انطرد بالنهائي؟',a:F.red.join('، ')});if(F.pso.length)L.push({i:'a:fp',p:'🎬 '+t+': مين ضيّع ركلة ترجيح بالنهائي؟',a:F.pso.join('، ')});if(F.xi&&F.xi.length>=11)L.push({i:'a:xi',p:'🎬 '+t+': اذكر تشكيلة '+F.wt+' الأساسية بالنهائي',a:F.xi.join('، ')})}
+  if(A.op){const O=A.op;L.push({i:'a:op',p:'🎬 '+t+': مين لعب مباراة الافتتاح وكم النتيجة؟',a:O.line+(O.st?' — '+lnCl(O.st):''),core:1});if(O.fg)L.push({i:'a:og',p:'🎬 '+t+': مين سجّل أول هدف بالبطولة؟',a:O.fg})}
   if(A.sf){const S=A.sf;if(S.teams.length>=3)L.push({i:'a:st',p:'🎬 '+t+': مين الفرق اللي وصلت نص النهائي؟',a:S.teams.join('، '),core:1});if(S.sc.length)L.push({i:'a:ss',p:'🎬 '+t+': مين سجّل بنص النهائي؟',a:S.sc.join('، ')});if(S.co.length>=3)L.push({i:'a:sc',p:'🎬 '+t+': مين المدربين اللي وصلوا نص النهائي؟',a:S.co.join('، ')});if(S.red.length)L.push({i:'a:sr',p:'🎬 '+t+': مين انطرد بنص النهائي؟',a:S.red.join('، ')})}
   return L.map(x=>Object.assign(x,{t}))}
 /* للقصة نفسها: أسئلة الزوايا بتنضاف تحت «🎯 اختبر حالك» بدون تكرار اللي موجود */
-const LNDUP={'a:fs':/سجّل.*النهائي|سجل.*النهائي|أهداف النهائي/,'a:fl':/درّب.*خاسر|مدرب.*الخاسر|مدرب الوصيف/,'a:st':/نص النهائي.*(مين|وصل)|وصلت نص النهائي/,'a:ss':/سجّل.*نص النهائي/,'a:sc':/مدربين.*نص النهائي/,'a:fr':/انطرد.*النهائي/,'a:fp':/ترجيح.*النهائي|ضيّع.*ترجيح/,'a:sr':/انطرد.*نص النهائي/,'a:xi':/تشكيلة/};
-function lnStoryQA(d,s){try{const A=lnAng({data:d});if(!A)return [];const t=(s.compName||'')+' '+(s.yl||s.year);const Q=(s.qa||[]).map(x=>x[0]).join(' | ');return lnAngQ(A,t).filter(x=>!(LNDUP[x.i]&&LNDUP[x.i].test(Q))).map(x=>[x.p,x.a])}catch(e){return []}}
+const LNDUP={'a:fs':/سجّل.*النهائي|سجل.*النهائي|أهداف النهائي/,'a:fl':/درّب.*خاسر|مدرب.*الخاسر|مدرب الوصيف/,'a:st':/نص النهائي.*(مين|وصل)|وصلت نص النهائي/,'a:ss':/سجّل.*نص النهائي/,'a:sc':/مدربين.*نص النهائي/,'a:fr':/انطرد.*النهائي/,'a:fp':/ترجيح.*النهائي|ضيّع.*ترجيح/,'a:sr':/انطرد.*نص النهائي/,'a:xi':/تشكيلة/,'a:op':/افتتاح/,'a:og':/أول هدف/};
+function lnStoryQA(d,s){try{const A=lnAng({data:d},s.comp||s.k);if(!A)return [];const t=(s.compName||'')+' '+(s.yl||s.year);const Q=(s.qa||[]).map(x=>x[0]).join(' | ');return lnAngQ(A,t).filter(x=>!(LNDUP[x.i]&&LNDUP[x.i].test(Q))).map(x=>[x.p,x.a])}catch(e){return []}}
 /* المواعيد */
 function lnGrade(rec,pct,miss){const now=Date.now();rec=Object.assign({lv:0,hist:[],miss:{}},rec||{});rec.hist=(rec.hist||[]).concat([[now,pct]]).slice(-12);
   const M=Object.assign({},rec.miss||{});Object.keys(M).forEach(i=>{if(!miss.includes(i))M[i]=Math.max(0,M[i]-1);if(!M[i])delete M[i]});miss.forEach(i=>M[i]=(M[i]||0)+1);rec.miss=M;
@@ -1110,6 +1114,7 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
     if(A.fin){const F=A.fin;R.push(ln('النهائي: ',F.lines.join(' · ')),ln('⚽ سجّلوا: ',F.sc.join('، ')),ln('👔 المدربين: ',F.co.map(x=>x.c+' ('+x.t+(x.w?' ✓':'')+')').join(' × ')),ln('🟥 انطرد: ',F.red.join('، ')),ln('🥅 ضيّعوا ترجيح: ',F.pso.join('، ')),ln('🏟 الملعب: ',lnCl(F.st)),F.xi&&F.xi.length?ln('📋 تشكيلة '+F.wt+': ',F.xi.join('، ')):null)}
     if(A.sf){const S=A.sf;R.push(ln('نص النهائي: ',S.lines.join(' · ')),ln('⚽ سجّلوا بنص النهائي: ',S.sc.join('، ')),ln('👔 مدربين نص النهائي: ',S.co.join('، ')),ln('🟥 انطرد بنص النهائي: ',S.red.join('، ')))}
     if(A.qf)R.push(ln('ربع النهائي: ',A.qf.lines.join(' · ')));
+    if(A.op)R.push(ln('🎬 الافتتاح: ',A.op.line+(A.op.st?' — '+lnCl(A.op.st):'')),ln('⚽ أول هدف بالبطولة: ',A.op.fg));
     return E('div',{class:'pat',style:'background:#fff7ec'},E('b',null,'🎬 زوايا البرنامج (من مبارياتك)'),R)}
   function readView(u,S,head){titleEl.textContent='📖 '+head+'اقرأ: '+u.name+' '+u.lab;
     const c=E('div',{class:'card'},E('div',{class:'mut'},'① اقرأ بهدوء (دقيقتين). ② سكّر وحاول تتذكّر. لا تحاول تحفظ كل حرف — ركّز عالرابط 🔗 وعالبطل والمدرب والهداف.'));
