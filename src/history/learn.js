@@ -257,7 +257,7 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
     if(u.pf){const o=u.pf;c.append(E('div',{class:'ed'},E('div',{class:'row'},o.ph?E('img',{src:o.ph,style:'width:56px;height:56px;border-radius:50%;object-fit:cover'}):null,E('h3',null,'📁 '+o.an+(o.an!==o.n?' ('+o.n+')':''))),o.st.length?E('div',{class:'pat'},'🧭 '+o.st.map(s=>lnCl(s.n)+(s.loan?' (إعارة)':'')+(s.y?' '+s.y:'')).join(' ← ')):null))}
     if(u.now){u.now.filter(x=>!(u.pf&&x.i==='car')).forEach(x=>c.append(E('div',{class:'ed'},E('div',null,x.p.replace(/؟$/,':')+' ',E('b',null,x.a)))))}
     else u.ys.slice().reverse().forEach(y=>{const s=u.C.ed[y];const yl=u.C.yr?u.C.yr(+y):String(y);const lab=u.C.lab||{};const ev=(s.ev||[]).filter(e=>typeof e==='object'&&e.l<=2).slice(0,2).map(e=>e.t);
-      c.append(E('div',{class:'ed'},E('h3',null,'🏆 '+u.name+' '+yl),s.hk?E('div',{class:'hk'},s.hk):null,
+      c.append(E('div',{class:'ed'},E('h3',null,'🏆 '+u.name+' '+yl),s.hk?E('div',{class:'hk'},s.hk):null,s.kw&&s.kw.length?E('div',{class:'pat'},'🔑 '+s.kw.join(' · ')):null,
         ok(s.f)?E('div',{class:'f'},E('b',null,/^البطل:/.test(s.f)?'':'النهائي: '),s.f):null,ok(s.r)?E('div',{class:'f'},E('b',null,'الوصيف: '),s.r):null,ok(s.c)?E('div',{class:'f'},E('b',null,'المدرب: '),s.c):null,ok(s.s)?E('div',{class:'f'},E('b',null,(lab.s||'الهداف')+': '),s.s):null,ok(s.h)&&!/^\d/.test(s.h)?E('div',{class:'f'},E('b',null,(lab.h||'الاستضافة')+': '),s.h):null,
         (s.fx||[]).filter(t=>!/^(البطل|الوصيف|المدرب):/.test(t)).slice(0,2).map(t=>E('div',{class:'ev'},'• '+t)),ev.map(t=>E('div',{class:'ev'},'🎢 '+t)),angBox(u,y)))});
     const go=E('button',{class:'p',onclick:()=>recall(u,S,false)},'🙈 سكّرت، خليني أتذكّر');
