@@ -31,5 +31,9 @@ await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll(
 console.log('home2:',(await txt()).replace(/\n/g,' | ').slice(0,200));
 const MP=await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;return {cells:s.querySelectorAll('.mc').length,plan:/الأسبوع \d من 4/.test(s.querySelector('.in').innerText)}});console.log('map',JSON.stringify(MP));if(!MP.cells||!MP.plan)errs.push('nomap');
 await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;const d=[...s.querySelectorAll('details')].find(x=>/خريطة/.test(x.textContent));if(d)d.open=true;s.querySelector('.map')&&s.querySelector('.map').scrollIntoView()});await p.waitForTimeout(200);await p.screenshot({path:SP+dev.replace(' ','_')+'_map.png'});
+await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/مكثّف/.test(x.textContent)).click());await p.waitForTimeout(800);
+const IN=await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;return /مكثّف شغّال/.test(s.querySelector('.in').innerText)});
+await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/جلسة اليوم/.test(x.textContent)).click());await p.waitForTimeout(800);
+const TT=await R(()=>document.getElementById('tm-learn').shadowRoot.querySelector('h1').textContent);console.log('int',IN,TT);if(!IN||!/\/([4-9]|\d\d)\)/.test(TT))errs.push('int');
 console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
 await b.close()})();
