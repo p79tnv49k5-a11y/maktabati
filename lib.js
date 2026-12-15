@@ -2020,16 +2020,27 @@ async function build(prog){const B=Bank();imgReset();const st={tours:0,finals:0,
   prog('⏳ بجهّز أنماط البرنامج (أول/آخر/الوحيد، التقاطعات، بالترتيب…)…');try{st.pat=await genPatterns(B,await loadPeople())}catch(e){prog('⚠️ الأنماط: '+(e&&e.message||e));await sleep(1200)}
   // إذا الصفحة سكّرت بنص خطوة ثقيلة (ذاكرة الآيفون) — هالجهاز بيتذكّر ويعملها أخف من هون ورايح، وإذا الأخف كمان سكّر بيفوّتها
   {let was='',HV={};try{was=localStorage.getItem('q30step')||'';HV=JSON.parse(localStorage.getItem('q30heavy')||'{}')||{}}catch(e){}const mark=v=>{try{v?localStorage.setItem('q30step',v):localStorage.removeItem('q30step')}catch(e){}};
-   if(was&&!/:/.test(was)){HV[was]=HV[was]==='lite'?'skip':'lite';try{localStorage.setItem('q30heavy',JSON.stringify(HV))}catch(e){}}
+   if(was&&!/:/.test(was)){HV[was]=HV[was]==='lite'&&was!=='save'?'skip':'lite';try{localStorage.setItem('q30heavy',JSON.stringify(HV))}catch(e){}}
    const heavy=async(key,label,fn)=>{const lv=HV[key]||'';if(lv==='skip'){prog('⚠️ «'+label+'» بتسكّر الصفحة على هالجهاز — فوّتناها (جهّزها عالآيباد وانقلها بالنسخة الاحتياطية)');await sleep(1800);return 0}if(lv==='lite'&&was===key){prog('⚠️ المرة الماضية الصفحة سكّرت وقت «'+label+'» — من هلّق بنجهّزها على هالجهاز بنسخة أخف');await sleep(1500)}mark(key);try{return await fn(lv==='lite')}catch(e){return 0}};
    st.story=await heavy('story','قصة لاعب',lite=>{prog('⏳ بجهّز «قصة لاعب»…');return genStory3(B,prog,lite)});
    st.bell2=await heavy('bell2','أسئلة الجرس الجديدة',lite=>{prog('⏳ بجهّز أسئلة جرس جديدة…');return genBell2(B,prog,lite)});
-   try{prog('⏳ بجهّز المراكز وصور اللاعبين…');st.pos=await genPosIdx(prog)}catch(e){}
-   mark('');SQX=null;NPROF=null;await sleep(0)}
-  prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}
-  prog('⏳ بحفظ الأسئلة…');await clearBank();const decks=[];let total=0;
-  for(const o of B.D.values()){delete o.seen;const nb=o.qs.filter(q=>q.k==='b').length,nl=o.qs.filter(q=>q.k==='l').length,ns=o.qs.filter(q=>q.k==='s').length,nr=o.qs.filter(q=>q.k==='r').length;if(!o.qs.length)continue;total+=nb+nl+nr;await kv('bank',o.id,o.qs);decks.push({id:o.id,name:o.name,grp:o.grp,sub:o.sub||undefined,nb,nl,ns,nr,ids:o.qs.filter(q=>q.k!=='s'&&q.k!=='r').map(q=>q.i)})}
-  const meta={v:Q30V,at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);return meta}
+   const skipOld=async(key,label)=>{if(!HV[key])return false;prog('⚠️ المرة الماضية الصفحة سكّرت وقت «'+label+'» — فوّتناها هالمرة وضلّ القديم زي ما هو');await sleep(1800);return true};
+   if(!(await skipOld('pos','المراكز وصور اللاعبين'))){mark('pos');try{prog('⏳ بجهّز المراكز وصور اللاعبين…');st.pos=await genPosIdx(prog)}catch(e){}}
+   SQX=null;NPROF=null;PEOPLE=null;REVAR=null;await sleep(50);
+   if(await skipOld('img','حفظ الصور والشعارات'))IMGC=null;else{mark('img');prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}}
+   await sleep(50);
+   /* الحفظ: دفعات صغيرة، وكل دفعة بنفضّي أسئلتها من الذاكرة. البنك القديم ما بينمسح أول — بس الأقسام اللي ما عادت موجودة بالآخر.
+      إذا الصفحة سكّرت هون قبل، بنحفظ بدفعات أصغر وعلى مهل. */
+   const lite=!!HV.save;if(lite){prog('⚠️ المرة الماضية الصفحة سكّرت وقت حفظ الأسئلة — هالمرة بحفظ على مهل');await sleep(1500)}
+   mark('save');const decks=[];let total=0;const dbx=await db();
+   const old=new Set(await new Promise(res=>{try{const q=dbx.transaction('bank').objectStore('bank').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}}));
+   const LD=[...B.D.values()];const per=lite?2:12;
+   for(let i=0;i<LD.length;i+=per){const part=LD.slice(i,i+per);prog('⏳ بحفظ الأسئلة… '+Math.min(i+per,LD.length)+' / '+LD.length);
+     await new Promise(res=>{const t=dbx.transaction('bank','readwrite');const os=t.objectStore('bank');part.forEach(o=>{delete o.seen;if(!o.qs||!o.qs.length)return;const nb=o.qs.filter(q=>q.k==='b').length,nl=o.qs.filter(q=>q.k==='l').length,ns=o.qs.filter(q=>q.k==='s').length,nr=o.qs.filter(q=>q.k==='r').length;total+=nb+nl+nr;os.put(o.qs,o.id);old.delete(o.id);decks.push({id:o.id,name:o.name,grp:o.grp,sub:o.sub||undefined,nb,nl,ns,nr,ids:o.qs.filter(q=>q.k!=='s'&&q.k!=='r').map(q=>q.i)})});t.oncomplete=res;t.onerror=res;t.onabort=res});
+     part.forEach(o=>{o.qs=[]});await sleep(lite?80:0)}
+   if(old.size)await new Promise(res=>{const t=dbx.transaction('bank','readwrite');old.forEach(k=>t.objectStore('bank').delete(k));t.oncomplete=res;t.onerror=res;t.onabort=res});
+   const meta={v:Q30V,at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);
+   mark('');return meta}}
 async function signature(){let s='';try{if(typeof FINSRC!=='undefined'){await FINSRC.refresh();s+=FINSRC.comps().map(c=>c.code+c.n).join(',')}}catch(e){}const d=await openDB('tm-viewer');if(d){if(d.objectStoreNames.contains('tours'))s+='|t'+await new Promise(res=>{const q=d.transaction('tours').objectStore('tours').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)});d.close()}let c=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('tmCareerQuiz14:')===0)c+=(localStorage.getItem(k)||'').length}s+='|c'+Math.round(c/1000);const a=await openDB('tmAwardsCollect');if(a){if(a.objectStoreNames.contains('c'))s+='|a'+await new Promise(res=>{const q=a.transaction('c').objectStore('c').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)});a.close()}return s}
 // ---------- التكرار المتباعد والنقاط ----------
 const IV=[0,1,3,7,16,35];

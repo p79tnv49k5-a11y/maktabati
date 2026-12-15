@@ -243,6 +243,31 @@ rep("tmc(crest(r.team, 26), h('span', null, tname(r.team)))","tmc(crest(r.team, 
 _tn=open('mod/top_now.js' if __import__('os').path.exists('mod/top_now.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'top_now.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_tn+"\nasync function fullBackup(say,opt){opt=opt||{};")
 rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null,window.__TMPSEARCH?el('button',{onclick:()=>{HOST.style.display='none';window.__TMPSEARCH(()=>{HOST.style.display=''})}},'🔎 دوّر على لاعب'):null")
+# ===== «حدّث الأسئلة» ما يسكّر الصفحة بالآخر: كل خطوة متعلّمة، الحفظ على دفعات بدون ما نمسح البنك القديم أول =====
+rep("if(was&&!/:/.test(was)){HV[was]=HV[was]==='lite'?'skip':'lite';","if(was&&!/:/.test(was)){HV[was]=HV[was]==='lite'&&was!=='save'?'skip':'lite';")
+rep("""   try{prog('⏳ بجهّز المراكز وصور اللاعبين…');st.pos=await genPosIdx(prog)}catch(e){}
+   mark('');SQX=null;NPROF=null;await sleep(0)}
+  prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}
+  prog('⏳ بحفظ الأسئلة…');await clearBank();const decks=[];let total=0;
+  for(const o of B.D.values()){delete o.seen;const nb=o.qs.filter(q=>q.k==='b').length,nl=o.qs.filter(q=>q.k==='l').length,ns=o.qs.filter(q=>q.k==='s').length,nr=o.qs.filter(q=>q.k==='r').length;if(!o.qs.length)continue;total+=nb+nl+nr;await kv('bank',o.id,o.qs);decks.push({id:o.id,name:o.name,grp:o.grp,sub:o.sub||undefined,nb,nl,ns,nr,ids:o.qs.filter(q=>q.k!=='s'&&q.k!=='r').map(q=>q.i)})}
+  const meta={v:Q30V,at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);return meta}""",
+"""   const skipOld=async(key,label)=>{if(!HV[key])return false;prog('⚠️ المرة الماضية الصفحة سكّرت وقت «'+label+'» — فوّتناها هالمرة وضلّ القديم زي ما هو');await sleep(1800);return true};
+   if(!(await skipOld('pos','المراكز وصور اللاعبين'))){mark('pos');try{prog('⏳ بجهّز المراكز وصور اللاعبين…');st.pos=await genPosIdx(prog)}catch(e){}}
+   SQX=null;NPROF=null;PEOPLE=null;REVAR=null;await sleep(50);
+   if(await skipOld('img','حفظ الصور والشعارات'))IMGC=null;else{mark('img');prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}}
+   await sleep(50);
+   /* الحفظ: دفعات صغيرة، وكل دفعة بنفضّي أسئلتها من الذاكرة. البنك القديم ما بينمسح أول — بس الأقسام اللي ما عادت موجودة بالآخر.
+      إذا الصفحة سكّرت هون قبل، بنحفظ بدفعات أصغر وعلى مهل. */
+   const lite=!!HV.save;if(lite){prog('⚠️ المرة الماضية الصفحة سكّرت وقت حفظ الأسئلة — هالمرة بحفظ على مهل');await sleep(1500)}
+   mark('save');const decks=[];let total=0;const dbx=await db();
+   const old=new Set(await new Promise(res=>{try{const q=dbx.transaction('bank').objectStore('bank').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}}));
+   const LD=[...B.D.values()];const per=lite?2:12;
+   for(let i=0;i<LD.length;i+=per){const part=LD.slice(i,i+per);prog('⏳ بحفظ الأسئلة… '+Math.min(i+per,LD.length)+' / '+LD.length);
+     await new Promise(res=>{const t=dbx.transaction('bank','readwrite');const os=t.objectStore('bank');part.forEach(o=>{delete o.seen;if(!o.qs||!o.qs.length)return;const nb=o.qs.filter(q=>q.k==='b').length,nl=o.qs.filter(q=>q.k==='l').length,ns=o.qs.filter(q=>q.k==='s').length,nr=o.qs.filter(q=>q.k==='r').length;total+=nb+nl+nr;os.put(o.qs,o.id);old.delete(o.id);decks.push({id:o.id,name:o.name,grp:o.grp,sub:o.sub||undefined,nb,nl,ns,nr,ids:o.qs.filter(q=>q.k!=='s'&&q.k!=='r').map(q=>q.i)})});t.oncomplete=res;t.onerror=res;t.onabort=res});
+     part.forEach(o=>{o.qs=[]});await sleep(lite?80:0)}
+   if(old.size)await new Promise(res=>{const t=dbx.transaction('bank','readwrite');old.forEach(k=>t.objectStore('bank').delete(k));t.oncomplete=res;t.onerror=res;t.onabort=res});
+   const meta={v:Q30V,at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);
+   mark('');return meta}}""")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
