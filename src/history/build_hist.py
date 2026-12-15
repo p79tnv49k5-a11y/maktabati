@@ -268,6 +268,8 @@ rep("""   try{prog('⏳ بجهّز المراكز وصور اللاعبين…')
    if(old.size)await new Promise(res=>{const t=dbx.transaction('bank','readwrite');old.forEach(k=>t.objectStore('bank').delete(k));t.oncomplete=res;t.onerror=res;t.onabort=res});
    const meta={v:Q30V,at:Date.now(),decks,total,st,sig:await signature()};await kv('kv','meta',meta);
    mark('');return meta}}""")
+rep("function drRounds(d){","try{window.__TMRK=drRk}catch(e){}\nfunction drRounds(d){")
+rep("h('details', { class: 'edq' }, h('summary', null, '🎯 اختبر حالك (' + s.qa.length + ' أسئلة)'), s.qa.map(([q, a]) => h('details', { class: 'edqa' }, h('summary', null, q), h('div', null, '✅ ' + a)))));","(() => { const aq = (window.__TMANGQA && window.__TMANGQA(d, s)) || []; const qq = s.qa.concat(aq); return h('details', { class: 'edq' }, h('summary', null, '🎯 اختبر حالك (' + qq.length + ' أسئلة' + (aq.length ? '، منهم ' + aq.length + ' 🎬 زي البرنامج من مبارياتك' : '') + ')'), qq.map(([q, a]) => h('details', { class: 'edqa' }, h('summary', null, q), h('div', null, '✅ ' + a)))); })());")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")

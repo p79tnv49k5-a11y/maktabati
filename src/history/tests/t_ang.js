@@ -1,0 +1,25 @@
+const {chromium,devices}=require('playwright');const SP='/home/user/tests/';
+(async()=>{const b=await chromium.launch();
+for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><meta name=viewport content="width=device-width,initial-scale=1"></head><body><p>x</p></body></html>'}));await p.goto('https://www.transfermarkt.com/');
+await p.evaluate(async()=>{const db=await new Promise(r=>{const q=indexedDB.open('tm-viewer',2);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('tours',{keyPath:'key'});d.createObjectStore('idx',{keyPath:'key'});d.createObjectStore('assets')};q.onsuccess=()=>r(q.result)});
+ const T=n=>({id:n,name:n});const P=(id,name)=>({id,name});const LU=(co,ps)=>({coach:co,starters:ps.map(([i,n])=>P(i,n)),subs:[]});
+ const porto=[[1,'Vítor Baía'],[2,'Paulo Ferreira'],[3,'Ricardo Carvalho'],[4,'Jorge Costa'],[5,'Nuno Valente'],[6,'Costinha'],[7,'Maniche'],[8,'Pedro Mendes'],[9,'Deco'],[10,'Carlos Alberto'],[11,'Derlei']];
+ const mon=[[21,'Flavio Roma'],[22,'Hugo Ibarra'],[23,'Julien Rodriguez'],[24,'Gaël Givet'],[25,'Patrice Evra'],[26,'Lucas Bernardi'],[27,'Édouard Cissé'],[28,'Jérôme Rothen'],[29,'Ludovic Giuly'],[30,'Fernando Morientes'],[31,'Dado Pršo']];
+ const fin={id:9,date:'2004-05-26',round:'Final',home:T('FC Porto'),away:T('AS Monaco'),score:{ft:[3,0]},stadium:{name:'Arena AufSchalke'},lineups:{home:LU('José Mourinho',porto),away:LU('Didier Deschamps',mon)},goals:[{m:39,side:'h',p:P(10,'Carlos Alberto')},{m:71,side:'h',p:P(9,'Deco')},{m:75,side:'h',p:P(40,'Dmitri Alenichev')}],cards:[],subs:[]};
+ const s1={id:11,date:'2004-04-21',round:'Semi-Finals',home:T('FC Porto'),away:T('Deportivo de La Coruña'),score:{ft:[0,0]},lineups:{home:LU('José Mourinho',porto),away:LU('Javier Irureta',[])},goals:[],cards:[]};
+ const s2={id:12,date:'2004-05-04',round:'Semi-Finals',home:T('Deportivo de La Coruña'),away:T('FC Porto'),score:{ft:[0,1]},lineups:{home:LU('Javier Irureta',[]),away:LU('José Mourinho',porto)},goals:[{m:60,side:'a',p:P(11,'Derlei'),pen:1}],cards:[{m:80,side:'h',type:'R',p:P(50,'Jorge Andrade')}]};
+ const s3={id:13,date:'2004-04-20',round:'Semi-Finals',home:T('AS Monaco'),away:T('Chelsea FC'),score:{ft:[3,1]},lineups:{home:LU('Didier Deschamps',mon),away:LU('Claudio Ranieri',[])},goals:[{m:17,side:'h',p:P(29,'Ludovic Giuly')}],cards:[]};
+ const q1={id:14,date:'2004-03-24',round:'Quarter-Finals',home:T('Real Madrid'),away:T('AS Monaco'),score:{ft:[4,2]},goals:[],cards:[]};
+ const r={key:'CL-2003',data:{meta:{id:'CL',slug:'uefa-champions-league',season:'2003',seasonLabel:'03/04',name:'UEFA Champions League'},matches:[q1,s1,s2,s3,fin],groups:[],rounds:[]}};
+ const t=db.transaction(['tours','idx'],'readwrite');t.objectStore('tours').put(r);t.objectStore('idx').put({key:r.key,data:{meta:r.data.meta,matches:r.data.matches.map(m=>({id:m.id,date:m.date})),light:1}});await new Promise(z=>t.oncomplete=z)});
+await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(1500);
+await p.evaluate(()=>window.__TMTOUROPEN('CL-2003'));await p.waitForTimeout(1500);
+const st=await p.evaluate(()=>{for(const e of document.querySelectorAll('*')){const R=e.shadowRoot;if(!R)continue;const q=[...R.querySelectorAll('details.edq')].find(x=>/اختبر حالك/.test(x.querySelector('summary').textContent));if(q)return {sum:q.querySelector('summary').textContent,qs:[...q.querySelectorAll('.edqa')].map(x=>x.textContent).filter(x=>/🎬/.test(x))}}return null});
+console.log('story',JSON.stringify(st,null,0));
+await p.evaluate(()=>{[...document.querySelectorAll('html > *, body *')].forEach(e=>{if(e.shadowRoot&&e.id!=='tm-learn')e.style.display='none'});window.__TMLEARN(()=>{})});await p.waitForTimeout(1000);
+await p.evaluate(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('.chip')].find(x=>/2003\/04/.test(x.textContent)).click());await p.waitForTimeout(800);
+const rd=await p.evaluate(()=>{const R=document.getElementById('tm-learn').shadowRoot;const b=[...R.querySelectorAll('.pat')].find(x=>/زوايا/.test(x.textContent));if(b)b.scrollIntoView();return b?b.innerText:'none'});console.log('read',rd.replace(/\n/g,' | '));
+await p.screenshot({path:SP+dev.replace(' ','_')+'_ang.png'});
+console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
+await b.close()})();
