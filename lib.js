@@ -917,9 +917,45 @@ const lnNrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'
 const lnRaw=x=>{const m=String(x).match(/⟦([^⟧]+)⟧/);return m?m[1]:String(x)};
 const lnAr1=r=>{let a='';try{a=(window.__TMAR&&window.__TMAR(r))||''}catch(e){}return a||r};const lnAr=x=>/⟦/.test(String(x))?String(x).replace(/⟦([^⟧]+)⟧/g,(m,r)=>lnAr1(r)):lnAr1(String(x));
 async function lnBank(id){const d=await lnDb();if(!d)return null;try{if(!d.objectStoreNames.contains('bank'))return null;return await new Promise(res=>{const q=d.transaction('bank').objectStore('bank').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}finally{d.close()}}
-async function lnLists(){const out=[];const seen=new Set();for(const [dk,ic] of [['UNDER','👔'],['MATES','🤝']]){const qs=(await lnBank(dk))||[];qs.forEach(q=>{if(!q||q.k!=='l'||!q.L||q.L.length<6||q.L.length>45)return;const id='L:'+lnHash(qn(q.q));if(seen.has(id))return;seen.add(id);out.push({id,list:1,ic,k:dk,name:ic+' '+(dk==='UNDER'?'دربهم':'لعب معهم'),q:lnAr(q.q),L:q.L.map(lnAr),raw:q.L.map(lnRaw),lab:lnAr(q.q).replace(/^اذكر لاعبين /,''),o:0})})}
+async function lnLists(){const out=[];const seen=new Set();for(const [dk,ic] of [['UNDER','👔'],['MATES','🤝']]){const qs=(await lnBank(dk))||[];LNB[dk]=qs;qs.forEach(q=>{if(!q||q.k!=='l'||!q.L||q.L.length<6||q.L.length>45)return;const id='L:'+lnHash(qn(q.q));if(seen.has(id))return;seen.add(id);out.push({id,list:1,ic,k:dk,name:ic+' '+(dk==='UNDER'?'دربهم':'لعب معهم'),q:lnAr(q.q),L:q.L.map(lnAr),raw:q.L.map(lnRaw),lab:lnAr(q.q).replace(/^اذكر لاعبين /,''),o:0})})}
   /* الأهم أول: القوائم المتوسطة (10–30 اسم) أسهل للحفظ، ونخلط المدربين مع الزملاء */
   const sc=u=>Math.abs(u.L.length-20);const U=out.filter(u=>u.k==='UNDER').sort((a,b)=>sc(a)-sc(b)),M=out.filter(u=>u.k==='MATES').sort((a,b)=>sc(a)-sc(b));const R=[];for(let i=0;i<Math.max(U.length,M.length);i++){if(U[i])R.push(U[i]);if(M[i])R.push(M[i])}R.forEach((u,i)=>u.o=i);return R}
+/* 📁 ملفات أهم 50 اسم: لكل لاعب ملف (المسيرة بالترتيب، مين دربه بكل نادي، زملاءه، البطولات اللي كان فيها مع ناديه، وذكره بالمكتبة)
+   الترتيب: لاعبين انسألوا بالبرنامج + مسيراتك المحفوظة + أكثر حدا إله قوائم «لعب معهم» بالبنك. كله من بياناتك، ولا إشي من الخيال. */
+const LNB={};
+const PF_SHOW=['Virgil van Dijk','Memphis Depay','Zlatan Ibrahimovic','Thiago Silva','Didier Drogba','Michael Ballack','Gervinho','Jesus Corona','Alessandro Matri','Jan Koller','Cengiz Under','Ryan Fraser','Mohamed Salah','Toni Kroos','Marco van Basten','Sergio Ramos','Cristiano Ronaldo','Lionel Messi','Karim Benzema','Luka Modric'].map(lnNrm);
+const PF_CUPS=['CL','EL','ES1','GB1','IT1','L1','FR1','FAC','CDR','CIT','DFB','CGB','FRC','KLUB','USC'];
+const arN=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^(نادي|ال)\s*/,'').replace(/\s+/g,' ').trim();
+const lnTok=q=>[...String(q).matchAll(/⟦([^⟧]+)⟧/g)].map(m=>m[1]);
+function lnWin(){const E=(window.__TMED&&window.__TMED.edst&&window.__TMED.edst())||{};const W={};PF_CUPS.forEach(k=>{const C=E[k];if(!C)return;Object.keys(C.ed).forEach(y=>{if(+y<1990)return;const f=String(C.ed[y].f||'').replace(/^البطل:\s*/,'');const w=arN(f.split(/\s+\d/)[0].split(/[—(]/)[0]);if(!w)return;(W[w]=W[w]||[]).push({k,y:+y,t:(C.short||C.name)+' '+(C.yr?C.yr(+y):y)})})});return W}
+function lnMent(){const E=(window.__TMED&&window.__TMED.edst&&window.__TMED.edst())||{};const R=[];['CL','FIWC','EURO','EL','ES1','GB1','IT1','L1','FR1','KLUB','COPA','AFCN','ARAB'].forEach(k=>{const C=E[k];if(!C)return;Object.keys(C.ed).forEach(y=>{if(+y<1990)return;const s=C.ed[y];R.push({k,y:+y,t:(C.short||C.name)+' '+(C.yr?C.yr(+y):y),s:String(s.s||''),f:String(s.f||''),lab:(C.lab&&C.lab.s)||'الهداف'})})});return R}
+async function lnFiles(){const BU=LNB.UNDER||[],BM=LNB.MATES||[];const P={};const get=(n)=>{const k=lnNrm(n);if(!k||k.split(' ').length<1)return null;return P[k]=P[k]||{n,k,sc:0,cl:{},mt:0}};
+  BM.forEach(q=>{if(!q||q.k!=='l'||!q.L)return;const T=lnTok(q.q);if(T.length<2)return;const [p,c]=T;const o=get(p);if(!o)return;o.sc+=o.mt<4?3:0;o.mt++;const x=o.cl[c]=o.cl[c]||{co:[],tm:[]};q.L.map(lnRaw).forEach(n=>{if(!x.tm.includes(n))x.tm.push(n)});
+    q.L.slice(0,45).map(lnRaw).forEach(n=>{const m=get(n);if(!m)return;m.sc+=0.3;const z=m.cl[c]=m.cl[c]||{co:[],tm:[]};if(!z.tm.includes(p)&&z.tm.length<12)z.tm.push(p)})});
+  BU.forEach(q=>{if(!q||q.k!=='l'||!q.L)return;const T=lnTok(q.q);if(T.length<2)return;const [co,c]=T;const per=(String(q.q).match(/\((\d{4}[–-]\d{4})\)/)||[])[1]||'';q.L.slice(0,60).map(lnRaw).forEach(n=>{const m=get(n);if(!m)return;m.sc+=0.5;const z=m.cl[c]=m.cl[c]||{co:[],tm:[]};if(!z.co.some(v=>v[0]===co))z.co.push([co,per])})});
+  let FC={},CL={};try{FC=(await lnKv('favCar'))||{}}catch(e){}try{CL=(await lnKv('carLive'))||{}}catch(e){}
+  const car={};Object.values(CL).forEach(e=>{if(e&&e.name&&e.st)car[lnNrm(e.name)]=e});Object.values(FC).forEach(e=>{if(e&&e.kind!=='coach'&&e.name&&e.st){const k=lnNrm(e.name);car[k]=Object.assign({},car[k]||{},{st:e.st,ph:e.ph||(car[k]||{}).ph,fav:1});const o=get(e.name);if(o)o.sc+=6}});
+  PF_SHOW.forEach(k=>{if(P[k])P[k].sc+=8;else if(car[k]){const o=get(car[k].name||k);if(o)o.sc+=8}});
+  const W=lnWin();const M=lnMent();
+  const out=[];Object.values(P).forEach(o=>{const cr=car[o.k];const st=cr?(cr.st||[]).filter(s=>s.n&&!s.end):[];const clubs=Object.keys(o.cl);
+    if(st.length<2&&!(o.mt&&clubs.length))return;
+    if(st.length&&!st.some(s=>(s.y||0)>=1998)&&!PF_SHOW.includes(o.k))return;
+    o.st=st;o.ph=cr&&cr.ph||'';const an=lnAr1(o.n);o.an=an;
+    /* البطولات: نسخ فاز فيها ناديه والموسم ضمن فترته بالنادي (انتقال الشتوي مش محسوب عشان الدقة) */
+    const raw=cr?(cr.st||[]):[];const tr=[];for(let i=0;i<raw.length;i++){const s=raw[i];if(!s.y||!s.n||s.end)continue;const nx=raw.slice(i+1).find(z=>z.y);const y1=nx?nx.y:(raw[i+1]?s.y+1:9999);const w=W[arN(lnCl(s.n))]||[];w.forEach(e=>{/* بداية الموسم: السوبر الأوروبي آب ومونديال الأندية كانون الأول = نفس سنة النسخة */const S=e.k==='USC'?e.y:e.k==='KLUB'?(e.y===2000?1999:e.y>=2025?e.y-1:e.y):e.y-1;if(S>=s.y&&S<y1&&e.y<=2026)tr.push(e)})}
+    o.tr=tr.sort((a,b)=>a.y-b.y);
+    o.mn=an!==o.n?M.filter(e=>e.s.includes(an)).map(e=>e.lab+' '+e.t):[];o.sc+=Math.min(6,o.mn.length*2)+(st.length?1:0)+Math.min(3,tr.length*.3);
+    out.push(o)});
+  out.sort((a,b)=>b.sc-a.sc);return out.slice(0,50).map((o,i)=>lnFileUnit(o,i)).filter(u=>u.now.length>=3)}
+function lnFileUnit(o,ix){const nm=o.an;const L=[];const st=o.st;const cl=s=>lnCl(s.n)+(s.loan?' (إعارة)':'')+(s.y?' '+s.y:'');
+  if(st.length>=2){L.push({i:'car',p:'📁 '+nm+': مسيرته بالترتيب؟',a:st.map(cl).join(' ← '),core:1});if(st.length>=3)L.push({i:'c1',p:'📁 '+nm+': أول نادي بمسيرته؟',a:cl(st[0])});
+    const ls=st[st.length-1];L.push({i:'cl',p:'📁 '+nm+': آخر نادي بمسيرته المحفوظة؟',a:cl(ls)})}
+  const CK=Object.keys(o.cl).sort((a,b)=>(o.cl[b].co.length+o.cl[b].tm.length)-(o.cl[a].co.length+o.cl[a].tm.length)).slice(0,4);
+  CK.forEach(c=>{const x=o.cl[c];if(x.co.length)L.push({i:'co'+lnHash(c),p:'👔 '+nm+': مين دربه بـ'+lnCl(c)+'؟',a:x.co.slice(0,5).map(v=>lnAr1(v[0])+(v[1]?' ('+v[1]+')':'')).join('، '),core:1});
+    if(x.tm.length>=3)L.push({i:'tm'+lnHash(c),p:'🤝 '+nm+': اذكر 5 لعبوا معه بـ'+lnCl(c),a:x.tm.slice(0,10).map(lnAr1).join('، ')})});
+  if(o.tr.length){const by={};o.tr.forEach(e=>{const c=e.t.split(' ').slice(0,-1).join(' ');(by[c]=by[c]||[]).push(e.t.split(' ').pop())});L.push({i:'tr',p:'🏆 '+nm+': شو البطولات اللي فاز فيها ناديه وهو فيه؟',a:Object.keys(by).map(c=>c+' ('+by[c].join('، ')+')').join(' · '),core:1})}
+  if(o.mn.length)L.push({i:'mn',p:'⭐ '+nm+': وين انذكر بالمكتبة كهداف؟',a:o.mn.slice(0,4).join(' · ')});
+  return {id:'P:'+o.k,k:'pf',name:'📁 ملف',lab:nm,now:L.map(x=>Object.assign(x,{k:'pf',y:o.k,t:nm})),pf:o,o:ix}}
 /* 🎬 زوايا البرنامج من المباريات اللي إنت جامعها: النهائي، نص النهائي، ربع النهائي، المدربين، الطرد، الترجيح، تشكيلة البطل */
 function lnVDb(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-viewer')}catch(e){res(null);return}r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=e=>{try{e.preventDefault()}catch(x){}res(null)}})}
 async function lnVAll(store){const d=await lnVDb();if(!d)return [];try{if(!d.objectStoreNames.contains(store))return [];return await new Promise(res=>{const q=d.transaction(store).objectStore(store).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}finally{d.close()}}
@@ -968,14 +1004,14 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
   let L={u:{},days:{}};let keyH=null;const onKey=e=>{if(keyH&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(keyH(e)){e.preventDefault();e.stopPropagation()}}};document.addEventListener('keydown',onKey,true);
   const save=async()=>{await lnKv('learn',L)};const today=()=>new Date().toISOString().slice(0,10);
   const scroll=()=>{const w=R.querySelector('.w');if(w)w.scrollTop=0};
-  let ALL=[];let NOWU=null;let showAll=false;let LISTS=[];let POS={};
-  async function load(){L=(await lnKv('learn'))||{};L.u=L.u||{};L.days=L.days||{};ALL=lnUnits();NOWU=await lnNowUnit();try{LISTS=await lnLists();POS=(await lnKv('posn'))||{}}catch(e){LISTS=[]}}
+  let ALL=[];let NOWU=null;let showAll=false;let LISTS=[];let POS={};let FILES=[];
+  async function load(){L=(await lnKv('learn'))||{};L.u=L.u||{};L.days=L.days||{};ALL=lnUnits();NOWU=await lnNowUnit();try{LISTS=await lnLists();POS=(await lnKv('posn'))||{}}catch(e){LISTS=[]}try{FILES=await lnFiles()}catch(e){FILES=[]}}
   const units=()=>(NOWU||[]).concat(ALL);
   function pinfo(){const P=L.plan||{};const st=P.start?new Date(P.start+'T00:00:00'):new Date();const ex=P.exam?new Date(P.exam+'T00:00:00'):new Date(Date.now()+30*DAY);const d0=new Date(today()+'T00:00:00');const day=Math.max(0,Math.round((d0-st)/DAY));const left=Math.round((ex-d0)/DAY);const tot=Math.max(7,Math.round((ex-st)/DAY));const w=Math.min(3,Math.floor(day/Math.max(1,tot/4)));return {day,left,w,W:LN_W[w],last:left<=2,exam:P.exam||''}}
-  function plan(){const U=units().concat(LISTS);const due=U.filter(u=>lnState(L.u[u.id])==='due').sort((a,b)=>L.u[a.id].due-L.u[b.id].due);const pi=pinfo();const ks=pi.W.ks;
+  function plan(){const U=units().concat(LISTS,FILES);const due=U.filter(u=>lnState(L.u[u.id])==='due').sort((a,b)=>L.u[a.id].due-L.u[b.id].due);const pi=pinfo();const ks=pi.W.ks;
     const T=ALL.filter(u=>lnState(L.u[u.id])==='new');const nw=(ks?T.find(u=>ks.includes(u.k)&&u.end>=2000):null)||T.find(u=>u.end>=2000)||T[0]||null;
-    const nn=(NOWU||[]).find(u=>lnState(L.u[u.id])==='new');const nl=LISTS.find(u=>lnState(L.u[u.id])==='new');return {due,nw:nn||nw,nw2:nn?nw:null,nl,pi}}
-  async function home(){keyH=null;await load();titleEl.textContent='🧠 مسار الحفظ';const {due,nw,nl}=plan();const U=units().concat(LISTS);
+    const nn=(NOWU||[]).find(u=>lnState(L.u[u.id])==='new');const nl=LISTS.find(u=>lnState(L.u[u.id])==='new');const nf=FILES.find(u=>lnState(L.u[u.id])==='new');return {due,nw:nn||nw,nw2:nn?nw:null,nl,nf,pi}}
+  async function home(){keyH=null;await load();titleEl.textContent='🧠 مسار الحفظ';const {due,nw,nl}=plan();const U=units().concat(LISTS,FILES);
     const cnt={new:0,due:0,learn:0,solid:0};U.forEach(u=>cnt[lnState(L.u[u.id])]++);const td=L.days[today()]||0;
     const go=E('button',{class:'p',onclick:()=>session()},'▶️ جلسة اليوم');
     const how=E('details',null,E('summary',null,'🧠 كيف بنحفظ؟ (4 خطوات)'),E('ol',{class:'steps'},E('li',null,'اقرأ وحدة صغيرة (فترة من بطولة) — دقيقتين، وركّز عالرابط 🔗 والأنماط.'),E('li',null,'سكّر وتذكّر من راسك قبل ما تشوف الجواب — هاد اللي بيثبّت، مش القراية.'),E('li',null,'قيّم حالك بصدق: عرفتها ✅ أو لا ❌. اللي غلطت فيه برجعلك بآخر الوحدة.'),E('li',null,'المراجعة بمواعيد: بكرا، بعد 3 أيام، أسبوع، شهر، 3 شهور. إذا جبت أقل من 80% بترجع بكرا.')));
@@ -995,6 +1031,7 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
       E('table',{class:'map'},E('tr',null,E('th',null,''),DEC.map(d=>E('th',null,d[1]))),
         T0?E('tr',null,E('th',null,'📈 هلّق'),E('td',{colspan:'4',style:'padding:0'},E('div',{class:'chips'},NOWU.map(u=>{const st2=lnState(L.u[u.id]);return E('span',{class:'chip '+st2,onclick:()=>learnUnit(u,null)},LN_IC[st2]+' '+u.lab)})))):null,
         LN_MAP.filter(k=>ALL.some(u=>u.k===k)).map(k=>{const U2=ALL.filter(u=>u.k===k);return E('tr',null,E('th',null,U2[0].name),DEC.map(([d0])=>cell(U2.filter(u=>d0===2020?u.end>=2020:(u.end>=d0&&u.end<d0+10)))))}),
+        FILES.length?E('tr',null,E('th',null,'📁 ملفات'),E('td',{colspan:'4'},(()=>{const S=FILES.map(u=>lnState(L.u[u.id]));return '🟢 '+S.filter(x=>x==='solid').length+' · 🟡 '+S.filter(x=>x==='learn').length+' · 🔴 '+S.filter(x=>x==='due').length+' · ⚪ '+S.filter(x=>x==='new').length+' من '+FILES.length})())):null,
         LISTS.length?E('tr',null,E('th',null,'🤝👔 قوايم'),E('td',{colspan:'4'},(()=>{const S=LISTS.map(u=>lnState(L.u[u.id]));return '🟢 '+S.filter(x=>x==='solid').length+' · 🟡 '+S.filter(x=>x==='learn').length+' · 🔴 '+S.filter(x=>x==='due').length+' · ⚪ '+S.filter(x=>x==='new').length+' من '+LISTS.length})())):null));
     const byK={};U.forEach(u=>{(byK[u.k]=byK[u.k]||[]).push(u)});
     const tg=E('button',{onclick:()=>{showAll=!showAll;home()}},showAll?'🎯 الأهم بس (من 1990)':'📚 كل السنين');
@@ -1003,8 +1040,10 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
         return E('div',{style:'margin-top:10px'},E('b',null,X[0].name),E('div',{class:'chips'},X.map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,title:r&&r.due?fmtD(r.due):'',onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.lab+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})))}));
     const lc=E('div',{class:'card'},E('b',null,'🤝 لعب معهم · 👔 دربهم'),E('div',{class:'mut'},LISTS.length?('أكثر نوع سؤال بيتكرر بالبرنامج. عندك '+LISTS.length+' قائمة من أسئلتك (من «حدّث الأسئلة»). احفظ القائمة مقسّمة حسب المراكز، وبعدين عدّهم بصوت عالي بـ45 ثانية — والاسم الغلط بيخصم زي البرنامج.'):'لسا ما في قوائم — اكبس «🔄 حدّث الأسئلة» بتحدي 30 وبيطلعوا هون.'),
       E('div',{class:'chips'},LISTS.filter(u=>lnState(L.u[u.id])!=='new').concat(LISTS.filter(u=>lnState(L.u[u.id])==='new').slice(0,12)).map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.ic+' '+u.lab+' ('+u.L.length+')'+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})));
-    body.replaceChildren(top,map,lc,E('details',null,E('summary',{class:'card',style:'cursor:pointer'},'📚 كل الوحدات بالتفصيل'),list));scroll()}
-  async function session(){await load();const {due,nw,nw2,nl,pi}=plan();const Q=due.slice(0,6).map(u=>({u,rev:true}));if(!pi.last){if(nw)Q.push({u:nw,rev:false});if(nw2)Q.push({u:nw2,rev:false});if(nl&&pi.w<3)Q.push({u:nl,rev:false})}if(!Q.length)return home();let i=0;
+    const fc=E('div',{class:'card'},E('b',null,'📁 ملفات أهم '+FILES.length+' اسم'),E('div',{class:'mut'},FILES.length?'البرنامج بيسأل عن اللاعب من كل الزوايا: مسيرته بالترتيب (التعويض)، مين دربه، مين لعب معه، وشو فاز (قصة لاعب). كل ملف من مسيراتك المحفوظة وأسئلة بنكك — احفظ ملف باليوم.':'لسا ما في ملفات — احفظ مسيرات (☆) واكبس «🔄 حدّث الأسئلة» بتحدي 30.'),
+      E('div',{class:'chips'},FILES.map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.lab+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})));
+    body.replaceChildren(top,map,fc,lc,E('details',null,E('summary',{class:'card',style:'cursor:pointer'},'📚 كل الوحدات بالتفصيل'),list));scroll()}
+  async function session(){await load();const {due,nw,nw2,nl,nf,pi}=plan();const Q=due.slice(0,6).map(u=>({u,rev:true}));if(!pi.last){if(nw)Q.push({u:nw,rev:false});if(nw2)Q.push({u:nw2,rev:false});if(nl&&pi.w<3)Q.push({u:nl,rev:false});if(nf&&pi.w<3)Q.push({u:nf,rev:false})}if(!Q.length)return home();let i=0;
     const next=()=>{if(i>=Q.length){done();return}const x=Q[i++];learnUnit(x.u,{rev:x.rev,pos:i,n:Q.length,next})};
     const done=async()=>{keyH=null;L.tk=L.tk||{};L.tk[today()]=Object.assign({},L.tk[today()]||{},{s:1,at:Date.now()});await save();const td=L.days[today()]||0;body.replaceChildren(E('div',{class:'card'},E('div',{class:'big'},'🎉 خلصت جلسة اليوم'),E('div',{class:'mut'},'تذكّرت اليوم '+td+' معلومة. ارجع بكرا للمراجعات — الثبات أهم من الكمية.'),E('div',{class:'row',style:'margin-top:10px'},E('button',{class:'p',onclick:()=>home()},'🏠 المسار'),nw?E('button',{onclick:()=>session()},'➕ وحدة كمان'):null)));scroll()};next()}
   /* الوحدة: قراية (إذا جديدة أو ضعيفة) ← تذكّر */
@@ -1041,7 +1080,8 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
   function readView(u,S,head){titleEl.textContent='📖 '+head+'اقرأ: '+u.name+' '+u.lab;
     const c=E('div',{class:'card'},E('div',{class:'mut'},'① اقرأ بهدوء (دقيقتين). ② سكّر وحاول تتذكّر. لا تحاول تحفظ كل حرف — ركّز عالرابط 🔗 وعالبطل والمدرب والهداف.'));
     const pat=lnPattern(u);if(pat)c.append(E('div',{class:'pat'},pat));
-    if(u.now){u.now.forEach(x=>c.append(E('div',{class:'ed'},E('div',null,x.p.replace(/؟$/,':')+' ',E('b',null,x.a)))))}
+    if(u.pf){const o=u.pf;c.append(E('div',{class:'ed'},E('div',{class:'row'},o.ph?E('img',{src:o.ph,style:'width:56px;height:56px;border-radius:50%;object-fit:cover'}):null,E('h3',null,'📁 '+o.an+(o.an!==o.n?' ('+o.n+')':''))),o.st.length?E('div',{class:'pat'},'🧭 '+o.st.map(s=>lnCl(s.n)+(s.loan?' (إعارة)':'')+(s.y?' '+s.y:'')).join(' ← ')):null))}
+    if(u.now){u.now.filter(x=>!(u.pf&&x.i==='car')).forEach(x=>c.append(E('div',{class:'ed'},E('div',null,x.p.replace(/؟$/,':')+' ',E('b',null,x.a)))))}
     else u.ys.slice().reverse().forEach(y=>{const s=u.C.ed[y];const yl=u.C.yr?u.C.yr(+y):String(y);const lab=u.C.lab||{};const ev=(s.ev||[]).filter(e=>typeof e==='object'&&e.l<=2).slice(0,2).map(e=>e.t);
       c.append(E('div',{class:'ed'},E('h3',null,'🏆 '+u.name+' '+yl),s.hk?E('div',{class:'hk'},s.hk):null,
         ok(s.f)?E('div',{class:'f'},E('b',null,/^البطل:/.test(s.f)?'':'النهائي: '),s.f):null,ok(s.r)?E('div',{class:'f'},E('b',null,'الوصيف: '),s.r):null,ok(s.c)?E('div',{class:'f'},E('b',null,'المدرب: '),s.c):null,ok(s.s)?E('div',{class:'f'},E('b',null,(lab.s||'الهداف')+': '),s.s):null,ok(s.h)&&!/^\d/.test(s.h)?E('div',{class:'f'},E('b',null,(lab.h||'الاستضافة')+': '),s.h):null,
