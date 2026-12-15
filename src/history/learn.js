@@ -28,9 +28,18 @@ function lnUnits(){if(LNU)return LNU;const E=(window.__TMED&&window.__TMED.edst&
     bs.forEach((b,ri)=>{const Y=B[b];const yl=y=>C.yr?C.yr(+y):String(y);const end=Y[Y.length-1];U.push({id:k+':'+b,k,ti,ri,end,ys:Y,C,name:C.short||C.name,lab:yl(Y[0])+(Y.length>1?' ← '+yl(end):'')})})});
   const era=u=>u.end>=2000?0:u.end>=1990?1:2;U.sort((a,b)=>era(a)-era(b)||a.ri-b.ri||a.ti-b.ti||b.end-a.end);U.forEach((u,i)=>u.o=i);return LNU=U}
 /* الموسم الحالي: هدافين وصنّاع كل بطولة من 📈 */
-async function lnNowUnit(){const T=(await lnKv('topNow'))||{};const arN=n=>{try{return (window.__TMAR&&window.__TMAR(n))||n}catch(e){return n}};const L=[];
+async function lnNowUnit(){const T=(await lnKv('topNow'))||{};const arN=n=>{try{return (window.__TMAR&&window.__TMAR(n))||n}catch(e){return n}};const arC=n=>{try{return (window.__CLUBAR&&window.__CLUBAR(n))||n}catch(e){return n}};const L=[];const U=[];
   Object.keys(T).forEach(k=>{const x=T[k];if(!x||!x.g||!x.g.length)return;const nm=x.nm||k;const g=x.g[0];L.push({i:'g'+k,k:'now',y:k,t:'هلّق',p:'⚽ مين هداف '+nm+' هلّق؟',a:arN(g.n)+' ('+g.v+')'+(x.g[1]?' — بعده '+arN(x.g[1].n)+' ('+x.g[1].v+')':''),core:1});if(x.a&&x.a[0])L.push({i:'a'+k,k:'now',y:k,t:'هلّق',p:'🅰️ مين أكثر واحد صنع أهداف بـ'+nm+' هلّق؟',a:arN(x.a[0].n)+' ('+x.a[0].v+')'})});
-  if(!L.length)return null;return {id:'now:'+(new Date().getFullYear()),k:'now',name:'الموسم الحالي',lab:'هدافين وصنّاع هلّق',now:L,o:-1}}
+  if(L.length)U.push({id:'now:top',k:'now',name:'الموسم الحالي',lab:'هدافين وصنّاع هلّق',now:L,o:-3});
+  /* الدوريات الخمس: الترتيب ومدربين كل الأندية (أسئلة التجارب) */
+  ['ES1','GB1','IT1','L1','FR1'].forEach((k,ix)=>{const x=T[k];if(!x||!x.ta||x.ta.length<6)return;const nm=x.nm||k;const ta=x.ta;const n=ta.length;const at=x.at||0;
+    const CO=ta.filter(r=>r.co).map(r=>({i:'co'+r.id,k:'now',y:k,t:'هلّق',p:'👔 مين مدرب '+arC(r.c)+' هلّق؟',a:arN(r.co),core:1}));
+    if(CO.length>=6)U.push({id:'now:co:'+k,k:'now',name:'الموسم الحالي',lab:'👔 مدربين '+nm,now:CO,o:-2,at});
+    const tb=[{i:'t1',p:'🥇 مين متصدّر '+nm+' هلّق؟',a:arC(ta[0].c)+' ('+(ta[0].p==null?'':ta[0].p+' نقطة')+')',core:1},{i:'t2',p:'🥈 مين ثاني '+nm+' هلّق؟',a:arC(ta[1].c)},{i:'t3',p:'🥉 مين ثالث '+nm+' هلّق؟',a:arC(ta[2].c)},
+      {i:'t4',p:'🏅 مين الأربعة الأوائل بـ'+nm+' هلّق؟',a:ta.slice(0,4).map(r=>arC(r.c)).join('، ')},{i:'tl',p:'⬇️ مين آخر 3 بـ'+nm+' هلّق (منطقة الهبوط)؟',a:ta.slice(n-3).map(r=>r.r+'. '+arC(r.c)).join('، ')},
+      {i:'tm',p:'↔️ مين بنص جدول '+nm+' هلّق (المراكز '+(Math.floor(n/2)-1)+'–'+(Math.floor(n/2)+1)+')؟',a:ta.slice(Math.floor(n/2)-2,Math.floor(n/2)+1).map(r=>r.r+'. '+arC(r.c)).join('، ')}].map(o=>Object.assign(o,{k:'now',y:k,t:'هلّق'}));
+    U.push({id:'now:tab:'+k,k:'now',name:'الموسم الحالي',lab:'📊 ترتيب '+nm,now:tb,o:-1,at,tab:ta.map(r=>r.r+'. '+arC(r.c)+(r.p!=null?' — '+r.p:'')+(r.co?' · 👔 '+arN(r.co):''))})});
+  return U.length?U:null}
 const LNPRI={f:0,c:1,'a:fs':2,'a:st':3,s:4,'a:fl':5,r:6,'a:ss':7,'a:sc':8,h:9,'a:fr':10,'a:fp':11,'a:sr':12,'a:xi':13};
 function unitItems(u){if(u.now)return u.now.slice();return u.ys.flatMap(y=>{const X=lnItems(u.k,u.C,y).concat(lnAngItems(u,y));X.sort((a,b)=>(LNPRI[a.i]!=null?LNPRI[a.i]:20)-(LNPRI[b.i]!=null?LNPRI[b.i]:20));return X.slice(0,8)})}
 function lnPattern(u){if(u.now)return '';const W={};u.ys.forEach(y=>{const s=u.C.ed[y];const f=String(s.f||'');let w=(f.match(/^البطل:\s*(.+)$/)||[])[1];if(!w){const m=f.match(/^([^0-9–()·—]+?)\s+\d/);w=m&&m[1]}if(w){w=w.trim();(W[w]=W[w]||[]).push(u.C.yr?u.C.yr(y):y)}});
@@ -93,7 +102,7 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
   const scroll=()=>{const w=R.querySelector('.w');if(w)w.scrollTop=0};
   let ALL=[];let NOWU=null;let showAll=false;let LISTS=[];let POS={};
   async function load(){L=(await lnKv('learn'))||{};L.u=L.u||{};L.days=L.days||{};ALL=lnUnits();NOWU=await lnNowUnit();try{LISTS=await lnLists();POS=(await lnKv('posn'))||{}}catch(e){LISTS=[]}}
-  const units=()=>(NOWU?[NOWU]:[]).concat(ALL);
+  const units=()=>(NOWU||[]).concat(ALL);
   function plan(){const U=units().concat(LISTS);const due=U.filter(u=>lnState(L.u[u.id])==='due').sort((a,b)=>L.u[a.id].due-L.u[b.id].due);const nw=units().find(u=>lnState(L.u[u.id])==='new');const nl=LISTS.find(u=>lnState(L.u[u.id])==='new');return {due,nw,nl}}
   async function home(){keyH=null;await load();titleEl.textContent='🧠 مسار الحفظ';const {due,nw,nl}=plan();const U=units().concat(LISTS);
     const cnt={new:0,due:0,learn:0,solid:0};U.forEach(u=>cnt[lnState(L.u[u.id])]++);const td=L.days[today()]||0;
