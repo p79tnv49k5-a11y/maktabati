@@ -917,9 +917,11 @@ const lnNrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'
 const lnRaw=x=>{const m=String(x).match(/⟦([^⟧]+)⟧/);return m?m[1]:String(x)};
 const lnAr1=r=>{let a='';try{a=(window.__TMAR&&window.__TMAR(r))||''}catch(e){}return a||r};const lnAr=x=>/⟦/.test(String(x))?String(x).replace(/⟦([^⟧]+)⟧/g,(m,r)=>lnAr1(r)):lnAr1(String(x));
 async function lnBank(id){const d=await lnDb();if(!d)return null;try{if(!d.objectStoreNames.contains('bank'))return null;return await new Promise(res=>{const q=d.transaction('bank').objectStore('bank').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}finally{d.close()}}
-async function lnLists(){const out=[];const seen=new Set();for(const [dk,ic] of [['UNDER','👔'],['MATES','🤝']]){const qs=(await lnBank(dk))||[];LNB[dk]=qs;qs.forEach(q=>{if(!q||q.k!=='l'||!q.L||q.L.length<6||q.L.length>45)return;const id='L:'+lnHash(qn(q.q));if(seen.has(id))return;seen.add(id);out.push({id,list:1,ic,k:dk,name:ic+' '+(dk==='UNDER'?'دربهم':'لعب معهم'),q:lnAr(q.q),L:q.L.map(lnAr),raw:q.L.map(lnRaw),lab:lnAr(q.q).replace(/^اذكر لاعبين /,''),o:0})})}
+async function lnLists(){const out=[];const seen=new Set();for(const [dk,ic] of [['UNDER','👔'],['MATES','🤝']]){const qs=(await lnBank(dk))||[];LNB[dk]=qs;qs.forEach(q=>{if(!q||q.k!=='l'||!q.L||q.L.length<6||q.L.length>45)return;const T=lnTok(q.q);if(T.length<2||!T.slice(0,2).every(t=>/[A-Za-zÀ-ɏ\u0600-\u06FF]{3}/.test(t)))return;const yy=+((String(q.q).match(/\((\d{4})/)||[])[1]||0);if(yy&&yy<1995)return;
+    /* الأشهر أول: نادي معروف (إله اسم عربي)، صاحب القائمة معروف، وحديث */const fm=(lnCl(T[1])!==T[1]?2:0)+(lnAr1(T[0])!==T[0]?1:0)+(yy>=2010||!yy?1:0);if(fm<2)return;
+    const id='L:'+lnHash(qn(q.q));if(seen.has(id))return;seen.add(id);out.push({id,fm,list:1,ic,k:dk,name:ic+' '+(dk==='UNDER'?'دربهم':'لعب معهم'),q:lnAr(q.q),L:q.L.map(lnAr),raw:q.L.map(lnRaw),lab:lnAr(q.q).replace(/^اذكر لاعبين /,''),o:0})})}
   /* الأهم أول: القوائم المتوسطة (10–30 اسم) أسهل للحفظ، ونخلط المدربين مع الزملاء */
-  const sc=u=>Math.abs(u.L.length-20);const U=out.filter(u=>u.k==='UNDER').sort((a,b)=>sc(a)-sc(b)),M=out.filter(u=>u.k==='MATES').sort((a,b)=>sc(a)-sc(b));const R=[];for(let i=0;i<Math.max(U.length,M.length);i++){if(U[i])R.push(U[i]);if(M[i])R.push(M[i])}R.forEach((u,i)=>u.o=i);return R}
+  const sc=u=>-u.fm*10+Math.abs(u.L.length-20)/5;const U=out.filter(u=>u.k==='UNDER').sort((a,b)=>sc(a)-sc(b)),M=out.filter(u=>u.k==='MATES').sort((a,b)=>sc(a)-sc(b));const R=[];for(let i=0;i<Math.max(U.length,M.length);i++){if(U[i])R.push(U[i]);if(M[i])R.push(M[i])}R.forEach((u,i)=>u.o=i);return R}
 /* 📁 ملفات أهم 50 اسم: لكل لاعب ملف (المسيرة بالترتيب، مين دربه بكل نادي، زملاءه، البطولات اللي كان فيها مع ناديه، وذكره بالمكتبة)
    الترتيب: لاعبين انسألوا بالبرنامج + مسيراتك المحفوظة + أكثر حدا إله قوائم «لعب معهم» بالبنك. كله من بياناتك، ولا إشي من الخيال. */
 const LNB={};
@@ -932,7 +934,7 @@ function lnMent(){const E=(window.__TMED&&window.__TMED.edst&&window.__TMED.edst
 async function lnFiles(){const BU=LNB.UNDER||[],BM=LNB.MATES||[];const P={};const get=(n)=>{const k=lnNrm(n);if(!k||k.split(' ').length<1)return null;return P[k]=P[k]||{n,k,sc:0,cl:{},mt:0}};
   BM.forEach(q=>{if(!q||q.k!=='l'||!q.L)return;const T=lnTok(q.q);if(T.length<2)return;const [p,c]=T;const o=get(p);if(!o)return;o.sc+=o.mt<4?3:0;o.mt++;const x=o.cl[c]=o.cl[c]||{co:[],tm:[]};q.L.map(lnRaw).forEach(n=>{if(!x.tm.includes(n))x.tm.push(n)});
     q.L.slice(0,45).map(lnRaw).forEach(n=>{const m=get(n);if(!m)return;m.sc+=0.3;const z=m.cl[c]=m.cl[c]||{co:[],tm:[]};if(!z.tm.includes(p)&&z.tm.length<12)z.tm.push(p)})});
-  BU.forEach(q=>{if(!q||q.k!=='l'||!q.L)return;const T=lnTok(q.q);if(T.length<2)return;const [co,c]=T;const per=(String(q.q).match(/\((\d{4}[–-]\d{4})\)/)||[])[1]||'';q.L.slice(0,60).map(lnRaw).forEach(n=>{const m=get(n);if(!m)return;m.sc+=0.5;const z=m.cl[c]=m.cl[c]||{co:[],tm:[]};if(!z.co.some(v=>v[0]===co))z.co.push([co,per])})});
+  BU.forEach(q=>{if(!q||q.k!=='l'||!q.L)return;const T=lnTok(q.q);if(T.length<2)return;const [co,c]=T;if(!/[A-Za-zÀ-ɏ\u0600-\u06FF]{3}/.test(co))return;const per=(String(q.q).match(/\((\d{4}[–-]\d{4})\)/)||[])[1]||'';q.L.slice(0,60).map(lnRaw).forEach(n=>{const m=get(n);if(!m)return;m.sc+=0.5;const z=m.cl[c]=m.cl[c]||{co:[],tm:[]};if(!z.co.some(v=>v[0]===co))z.co.push([co,per])})});
   let FC={},CL={};try{FC=(await lnKv('favCar'))||{}}catch(e){}try{CL=(await lnKv('carLive'))||{}}catch(e){}
   const car={};Object.values(CL).forEach(e=>{if(e&&e.name&&e.st)car[lnNrm(e.name)]=e});Object.values(FC).forEach(e=>{if(e&&e.kind!=='coach'&&e.name&&e.st){const k=lnNrm(e.name);car[k]=Object.assign({},car[k]||{},{st:e.st,ph:e.ph||(car[k]||{}).ph,fav:1});const o=get(e.name);if(o)o.sc+=6}});
   PF_SHOW.forEach(k=>{if(P[k])P[k].sc+=8;else if(car[k]){const o=get(car[k].name||k);if(o)o.sc+=8}});
@@ -1069,8 +1071,8 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
     const list=E('div',{class:'card'},E('div',{class:'row'},E('b',{style:'flex:1'},'🗺 البطولات (الأهم للبرنامج أول)'),tg),E('div',{class:'mut'},'⚪ لسا · 🟡 بتتعلّمها · 🟢 ثابتة · 🔴 لازم تراجعها'),
       Object.keys(byK).sort((a,b)=>Math.min(...byK[a].map(u=>u.o))-Math.min(...byK[b].map(u=>u.o))).map(k=>{const X=byK[k].filter(u=>showAll||u.now||u.end>=1990).sort((a,b)=>(b.end||0)-(a.end||0));if(!X.length)return null;
         return E('div',{style:'margin-top:10px'},E('b',null,X[0].name),E('div',{class:'chips'},X.map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,title:r&&r.due?fmtD(r.due):'',onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.lab+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})))}));
-    const lc=E('div',{class:'card'},E('b',null,'🤝 لعب معهم · 👔 دربهم'),E('div',{class:'mut'},LISTS.length?('أكثر نوع سؤال بيتكرر بالبرنامج. عندك '+LISTS.length+' قائمة من أسئلتك (من «حدّث الأسئلة»). احفظ القائمة مقسّمة حسب المراكز، وبعدين عدّهم بصوت عالي بـ45 ثانية — والاسم الغلط بيخصم زي البرنامج.'):'لسا ما في قوائم — اكبس «🔄 حدّث الأسئلة» بتحدي 30 وبيطلعوا هون.'),
-      E('div',{class:'chips'},LISTS.filter(u=>lnState(L.u[u.id])!=='new').concat(LISTS.filter(u=>lnState(L.u[u.id])==='new').slice(0,12)).map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.ic+' '+u.lab+' ('+u.L.length+')'+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})));
+    const lc=E('div',{class:'card'},E('b',null,'🤝 لعب معهم · 👔 دربهم'),E('div',{class:'mut'},LISTS.length?('أكثر نوع سؤال بيتكرر بالبرنامج («اذكر لاعبين…»). كل زر = قائمة، والرقم = كم اسم فيها. عندك '+LISTS.length+' قائمة مشهورة من أسئلتك، مرتبة الأهم أول. احفظ القائمة مقسّمة حسب المراكز، وبعدين عدّهم بصوت عالي بـ45 ثانية — والاسم الغلط بيخصم زي البرنامج.'):'لسا ما في قوائم — اكبس «🔄 حدّث الأسئلة» بتحدي 30 وبيطلعوا هون.'),
+      E('div',{class:'chips'},LISTS.filter(u=>lnState(L.u[u.id])!=='new').concat(LISTS.filter(u=>lnState(L.u[u.id])==='new').slice(0,12)).map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.ic+' '+u.lab+' — '+u.L.length+' اسم'+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})));
     const fc=E('div',{class:'card'},E('b',null,'📁 ملفات أهم '+FILES.length+' اسم'),E('div',{class:'mut'},FILES.length?'البرنامج بيسأل عن اللاعب من كل الزوايا: مسيرته بالترتيب (التعويض)، مين دربه، مين لعب معه، وشو فاز (قصة لاعب). كل ملف من مسيراتك المحفوظة وأسئلة بنكك — احفظ ملف باليوم.':'لسا ما في ملفات — احفظ مسيرات (☆) واكبس «🔄 حدّث الأسئلة» بتحدي 30.'),
       E('div',{class:'chips'},FILES.map(u=>{const s=lnState(L.u[u.id]);const r=L.u[u.id];return E('span',{class:'chip '+s,onclick:()=>learnUnit(u,null)},LN_IC[s]+' '+u.lab+(r&&r.due&&s!=='new'?' · '+fmtD(r.due):''))})));
     body.replaceChildren(top,map,fc,lc,E('details',null,E('summary',{class:'card',style:'cursor:pointer'},'📚 كل الوحدات بالتفصيل'),list));scroll()}
@@ -2203,6 +2205,7 @@ async function build(prog){const B=Bank();imgReset();const st={tours:0,finals:0,
      X.PX.forEach(p=>{const k=nrm(p.name);if(!k)return;AP.add(k);let f=!!p.star||FID.has(p.id);if(!f)for(const gk of p.G){const o=X.G.get(gk);if(!o)continue;if(isBig(o.team)||[...o.comps].some(c=>INTL.test(c)||TOP5.test(c))){f=true;break}}if(f)FA.add(k)});
      let nob=0;if(AP.size>(window.__TMOBMIN!=null?window.__TMOBMIN:200))B.D.forEach(o=>(o.qs||[]).forEach(q=>{if(q.k!=='b')return;const tk=(String(q.q||'')+' '+String(q.a||'')).match(/⟦[^⟧]+⟧/g)||[];const ps=tk.map(t=>nrm(t.slice(1,-1))).filter(k=>AP.has(k));if(ps.length&&!ps.some(k=>FA.has(k))){q.ob=1;nob++}}));st.obsc=nob;st.obdbg=[AP.size,FA.size,[...AP].filter(k=>!FA.has(k)).slice(0,3).join(',')]}catch(e){st.obdbg=String(e)}}
    SQX=null;NPROF=null;PEOPLE=null;REVAR=null;await sleep(50);
+   /* نفضّي الكاشات الكبيرة قبل الحفظ (المسيرات المجمّعة ومكتبة المسيرات) عشان ذاكرة السفاري */try{if(typeof CARV!=='undefined')CARV.m=null}catch(e){}try{if(typeof CLIB!=='undefined')CLIB=null}catch(e){}
    if(await skipOld('img','حفظ الصور والشعارات'))IMGC=null;else{mark('img');prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}}
    await sleep(50);
    /* الحفظ: دفعات صغيرة، وكل دفعة بنفضّي أسئلتها من الذاكرة. البنك القديم ما بينمسح أول — بس الأقسام اللي ما عادت موجودة بالآخر.
@@ -2615,7 +2618,7 @@ async function squads(prog){if(SQX)return SQX;const D=await loadPeople(prog);con
   const side=(team,y,comp,ids,date)=>{ids=[...new Set(ids)];if(ids.length<2)return;const i=MS.length;MS.push({team:cleanTeam(team),y:+y||0,comp:comp||'',ids,date:date||''});ids.forEach(id=>{let a=PMS.get(id);if(!a){a=[];PMS.set(id,a)}a.push(i)})};
   const grp=(team,y)=>{team=cleanTeam(team);const k=ckey(team)+'|'+(+y||0);let o=G.get(k);if(!o){o={k,team,y:+y||0,P:new Map(),comps:new Set()};G.set(k,o)}return o};
   const put=(o,p,comp)=>{if(!p||!p.name||/^Player \d+$/.test(p.name))return null;const id='p'+(p.id||p.name);o.P.set(id,p.name);o.comps.add(comp||'تشكيلة محفوظة');if(comp)o.comps.add(comp);let x=PX.get(id);if(!x){x={id,name:p.name,G:new Set()};PX.set(id,x)}x.G.add(o.k);if(o.y&&!(LAST.get(id)>=o.y))LAST.set(id,o.y);if(p.nat&&!NAT.has(id))NAT.set(id,T(p.nat));if(isNT(o.team)&&!NAT.has(id))NAT.set(id,T(o.team));return id};
-  const cput=(coach,team,y,id,name)=>{coach=T(coach);if(!coach||!id||YOUTH.test(String(team||'')))return;const ck=nrm(coach)||coach;let c=COX.get(ck);if(!c){c={name:coach,T:new Map()};COX.set(ck,c)}const tk=ckey(team);let t=c.T.get(tk);if(!t){t={team,P:new Map(),ys:new Set()};c.T.set(tk,t)}if(+y)t.ys.add(+y);const q=t.P.get(id)||{name,ys:new Set()};if(+y)q.ys.add(+y);t.P.set(id,q)};
+  const cput=(coach,team,y,id,name)=>{coach=T(coach);if(!coach||!/[A-Za-zÀ-ɏ\u0600-\u06FF]{3}/.test(coach)||!id||YOUTH.test(String(team||'')))return;const ck=nrm(coach)||coach;let c=COX.get(ck);if(!c){c={name:coach,T:new Map()};COX.set(ck,c)}const tk=ckey(team);let t=c.T.get(tk);if(!t){t={team,P:new Map(),ys:new Set()};c.T.set(tk,t)}if(+y)t.ys.add(+y);const q=t.P.get(id)||{name,ys:new Set()};if(+y)q.ys.add(+y);t.P.set(id,q)};
   if(prog)prog('⏳ بربط الزملاء من تشكيلات البطولات…');
   await eachIn('tm-viewer','tours',(k,v)=>{const d=v&&v.data;if(!d||!d.meta)return;const y=+d.meta.season||0;const C=compInfo(d.meta).name;const S=fullS(d.meta.seasonLabel||d.meta.season||'',d.meta.season);const ros=new Map();
     const ms=(d.matches||[]).filter(m=>m&&m.home&&m.away);
@@ -2704,7 +2707,10 @@ async function genLists(B,prog){const X=await squads(prog);const isNT=X.D.isNT||
     B.add(dk,dn,'comp',{k:'l',c:'قوائم البطولة',v:a.res==='3Q'?3:2,y:String(a.y),q,L:[...g.P.values()].map(nm),x:'الفرق: '+[...new Set(g.teams)].map(nm).join('، ')});n++});
   // 3) تدرّبوا تحت قيادة <مدرب> في <نادي>
   const CO=[...X.COX.values()].map(c=>({c,tot:[...c.T.values()].reduce((s,t)=>s+t.P.size,0)})).filter(x=>x.tot>=10).sort((a,b)=>b.tot-a.tot).slice(0,400);
-  CO.forEach(({c})=>{c.T.forEach(t=>{if(t.P.size<10||isNT(t.team))return;const ys=[...t.ys].sort((a,b)=>a-b);B.add('UNDER','👔 لاعبين تحت قيادة مدرب (مزاد)','car',{k:'l',c:'تحت قيادة مدرب',v:2,q:'اذكر لاعبين تدرّبوا تحت قيادة '+nm(c.name)+' في '+nm(t.team)+(ys.length?' ('+(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+'–'+ys[ys.length-1])+')':''),L:[...t.P.values()].map(q=>nm(q.name))});n++})});
+  const TY=new Map();CO.forEach(({c})=>c.T.forEach(t=>{if(isNT(t.team))return;[...t.ys].forEach(y=>{const k=ckey(t.team)+'|'+y;TY.set(k,Math.max(TY.get(k)||0,t.P.size))})}));
+  /* تبديل مدربين غلط: إذا المدرب إله نادي ثاني بنفس السنة وعدده أقل من النص، أو بنفس النادي والسنة في مدرب عدده أكبر بكثير */
+  const badCT=(c,t)=>{const ys=[...t.ys];if(!ys.length)return false;const okY=ys.filter(y=>{const mx=TY.get(ckey(t.team)+'|'+y)||0;if(t.P.size<mx*.4)return false;for(const [k2,t2] of c.T){if(t2===t||isNT(t2.team))continue;if(t2.ys.has?t2.ys.has(y):[...t2.ys].includes(y)){if(t.P.size<t2.P.size*.5)return false}}return true});return !okY.length};
+  CO.forEach(({c})=>{c.T.forEach(t=>{if(t.P.size<10||isNT(t.team)||badCT(c,t))return;const ys=[...t.ys].sort((a,b)=>a-b);B.add('UNDER','👔 لاعبين تحت قيادة مدرب (مزاد)','car',{k:'l',c:'تحت قيادة مدرب',v:2,q:'اذكر لاعبين تدرّبوا تحت قيادة '+nm(c.name)+' في '+nm(t.team)+(ys.length?' ('+(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+'–'+ys[ys.length-1])+')':''),L:[...t.P.values()].map(q=>nm(q.name))});n++})});
   return n}
 
 // ----- 🧭 درّب على موسم ودور: الأسئلة بتنعمل وقتها من المباريات المجموعة (مش من البنك) -----
@@ -12520,7 +12526,7 @@ if (fresh.length >= 8) { fresh.forEach(a => { seenL.add(a); links.push(a); }); r
 }
 const res = { hits: { root: rootEl !== doc, outer: outer.map(o => (o.tagName + '.' + (o.getAttribute('class') || '') + '#' + (o.id || '')).slice(0, 60) + ':' + $$(o, 'a[href*="/spieler/"]').length).slice(0, 6), links: links.length } };
 if (links.length < 8) return Object.assign(res, { lineups: null });
-const coachOf = scope => { const a = $(scope, 'a[href*="/trainer/"]'); return a ? clean(a.textContent) : ''; };
+const coachOf = scope => { const L = $$(scope, 'a[href*="/trainer/"]').map(a => clean(a.textContent) || clean(a.getAttribute('title') || '')).filter(t => /[A-Za-zÀ-ɏ\u0600-\u06FF]{3}/.test(t)); return L[0] || ''; };
 const sideOf = a => {
 for (let e = a; e && e !== rootEl.parentNode; e = e.parentElement) {
 const c = ((e.className && e.className.baseVal === undefined ? e.className : '') + ' ' + (e.id || '')).toLowerCase();
@@ -12586,7 +12592,7 @@ if (!scope || scope === rootEl || other.some(q => scope.contains(q.el))) scope =
 const fm = textSp(scope).match(/\b(\d(?:-\d){2,4})\b/);
 out[sd] = { formation: fm ? fm[1] : '', coach: scope !== rootEl ? coachOf(scope) : '', starters: st.map(strip), subs: sbs.map(strip) };
 });
-if (!out.home.coach || !out.away.coach) { const cs = $$(rootEl, 'a[href*="/trainer/"]').map(a => clean(a.textContent)); if (cs.length >= 2) { out.home.coach = out.home.coach || cs[0]; out.away.coach = out.away.coach || cs[1]; } }
+if (!out.home.coach || !out.away.coach) { const cs = [...new Set($$(rootEl, 'a[href*="/trainer/"]').map(a => clean(a.textContent) || clean(a.getAttribute('title') || '')).filter(t => /[A-Za-zÀ-ɏ\u0600-\u06FF]{3}/.test(t)))]; if (cs.length === 2) { out.home.coach = out.home.coach || cs[0]; out.away.coach = out.away.coach || cs[1]; } }
 res.lineups = out; res.hits.starters = [out.home.starters.length, out.away.starters.length];
 return res;
 }
@@ -12600,7 +12606,7 @@ const v = { h: 0, a: 0 }, vote = (p, side) => { if (p && p.id != null && ids.has
 (m.cards || []).forEach(c => vote(c.p, c.side));
 (m.subs || []).forEach(s => { vote(s.in, s.side); vote(s.out, s.side); });
 const side = v.a > v.h ? 'away' : 'home', other = side === 'home' ? 'away' : 'home';
-const merged = { formation: h.formation || a.formation || '', coach: h.coach || a.coach || '', starters: all.slice(0, 11), subs: all.slice(11).concat(h.subs || [], a.subs || []) };
+const merged = { formation: h.formation || a.formation || '', coach: (side === 'home' ? h.coach : a.coach) || '', starters: all.slice(0, 11), subs: all.slice(11).concat(h.subs || [], a.subs || []) };
 L[side] = merged; L[other] = { formation: '', coach: '', starters: [], subs: [] };
 if (v.a === v.h) L.unsure = true;
 }
@@ -15914,7 +15920,7 @@ const v = { h: 0, a: 0 }, vote = (p, side) => { if (p && p.id != null && ids.has
 (m.cards || []).forEach(c => vote(c.p, c.side));
 (m.subs || []).forEach(s => { vote(s.in, s.side); vote(s.out, s.side); });
 const side = v.a > v.h ? 'away' : 'home', other = side === 'home' ? 'away' : 'home';
-const merged = { formation: h.formation || a.formation || '', coach: h.coach || a.coach || '', starters: all.slice(0, 11), subs: all.slice(11).concat(h.subs || [], a.subs || []) };
+const merged = { formation: h.formation || a.formation || '', coach: (side === 'home' ? h.coach : a.coach) || '', starters: all.slice(0, 11), subs: all.slice(11).concat(h.subs || [], a.subs || []) };
 L[side] = merged; L[other] = { formation: '', coach: '', starters: [], subs: [] };
 if (v.a === v.h) L.unsure = true;
 }

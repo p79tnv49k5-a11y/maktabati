@@ -254,6 +254,7 @@ rep("""   try{prog('⏳ بجهّز المراكز وصور اللاعبين…')
 """   const skipOld=async(key,label)=>{if(!HV[key])return false;prog('⚠️ المرة الماضية الصفحة سكّرت وقت «'+label+'» — فوّتناها هالمرة وضلّ القديم زي ما هو');await sleep(1800);return true};
    if(!(await skipOld('pos','المراكز وصور اللاعبين'))){mark('pos');try{prog('⏳ بجهّز المراكز وصور اللاعبين…');st.pos=await genPosIdx(prog)}catch(e){}}
    SQX=null;NPROF=null;PEOPLE=null;REVAR=null;await sleep(50);
+   /* نفضّي الكاشات الكبيرة قبل الحفظ (المسيرات المجمّعة ومكتبة المسيرات) عشان ذاكرة السفاري */try{if(typeof CARV!=='undefined')CARV.m=null}catch(e){}try{if(typeof CLIB!=='undefined')CLIB=null}catch(e){}
    if(await skipOld('img','حفظ الصور والشعارات'))IMGC=null;else{mark('img');prog('⏳ بحفظ الصور والشعارات…');try{await imgSave()}catch(e){}}
    await sleep(50);
    /* الحفظ: دفعات صغيرة، وكل دفعة بنفضّي أسئلتها من الذاكرة. البنك القديم ما بينمسح أول — بس الأقسام اللي ما عادت موجودة بالآخر.
@@ -283,6 +284,14 @@ rep("async function pool(list,opts){if(list)return list.filter(q=>!isBad(q.i));i
     "async function pool(list,opts){const okq=q=>!isBad(q.i)&&!(q.ob&&!(ST&&ST.obsc));if(list)return list.filter(okq);if(!ALLQ){const ids=META?META.decks.flatMap(d=>d.dids||[d.id]):[];ALLQ=await bankOf(ids)}return ALLQ.filter(okq)}")
 rep("H('button',{onclick:()=>fresh()},'📥 جيب بيانات جديدة'),H('button',{onclick:()=>settings()},'⚙️ إعدادات')));",
     "H('button',{onclick:()=>fresh()},'📥 جيب بيانات جديدة'),H('button',{onclick:()=>settings()},'⚙️ إعدادات'),META&&META.st&&META.st.obsc?H('button',{title:'أسئلة عن لاعبين ما لعبوا بالدوريات الخمس ولا بنادي كبير ولا ببطولة قارية — البرنامج ما بيسأل عنهم',onclick:()=>{ST.obsc=!ST.obsc;persist();ALLQ=null;home()}},ST.obsc?'🔬 أسئلة المجهولين ظاهرة ('+META.st.obsc+') — اكبس لتخفيها':'🎯 خبّيت '+META.st.obsc+' سؤال عن لاعبين مجهولين — اكبس لتشوفهم'):null));")
+
+# ===== 👔 دقة المدربين: اسم المدرب لازم يكون اسم (مش «1» أو «2»)، وما بنخلط مدرب الخصم، وبنشيل المدرب اللي إله نادي ثاني بنفس الموسم بعدد قليل (تبديل غلط)
+rep("const coachOf = scope => { const a = $(scope, 'a[href*=\"/trainer/\"]'); return a ? clean(a.textContent) : ''; };","const coachOf = scope => { const L = $$(scope, 'a[href*=\"/trainer/\"]').map(a => clean(a.textContent) || clean(a.getAttribute('title') || '')).filter(t => /[A-Za-zÀ-ɏ\\u0600-\\u06FF]{3}/.test(t)); return L[0] || ''; };")
+rep("const cs = $$(rootEl, 'a[href*=\"/trainer/\"]').map(a => clean(a.textContent)); if (cs.length >= 2)","const cs = [...new Set($$(rootEl, 'a[href*=\"/trainer/\"]').map(a => clean(a.textContent) || clean(a.getAttribute('title') || '')).filter(t => /[A-Za-zÀ-ɏ\\u0600-\\u06FF]{3}/.test(t)))]; if (cs.length === 2)")
+rep("const merged = { formation: h.formation || a.formation || '', coach: h.coach || a.coach || '',","const merged = { formation: h.formation || a.formation || '', coach: (side === 'home' ? h.coach : a.coach) || '',",2)
+rep("const cput=(coach,team,y,id,name)=>{coach=T(coach);if(!coach||","const cput=(coach,team,y,id,name)=>{coach=T(coach);if(!coach||!/[A-Za-zÀ-ɏ\\u0600-\\u06FF]{3}/.test(coach)||")
+rep("CO.forEach(({c})=>{c.T.forEach(t=>{if(t.P.size<10||isNT(t.team))return;","const TY=new Map();CO.forEach(({c})=>c.T.forEach(t=>{if(isNT(t.team))return;[...t.ys].forEach(y=>{const k=ckey(t.team)+'|'+y;TY.set(k,Math.max(TY.get(k)||0,t.P.size))})}));\n  /* تبديل مدربين غلط: إذا المدرب إله نادي ثاني بنفس السنة وعدده أقل من النص، أو بنفس النادي والسنة في مدرب عدده أكبر بكثير */\n  const badCT=(c,t)=>{const ys=[...t.ys];if(!ys.length)return false;const okY=ys.filter(y=>{const mx=TY.get(ckey(t.team)+'|'+y)||0;if(t.P.size<mx*.4)return false;for(const [k2,t2] of c.T){if(t2===t||isNT(t2.team))continue;if(t2.ys.has?t2.ys.has(y):[...t2.ys].includes(y)){if(t.P.size<t2.P.size*.5)return false}}return true});return !okY.length};\n  CO.forEach(({c})=>{c.T.forEach(t=>{if(t.P.size<10||isNT(t.team)||badCT(c,t))return;")
+
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
