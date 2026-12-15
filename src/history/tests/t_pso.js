@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html',body:'<html><body>x</body></html>'}));await p.goto('https://www.transfermarkt.com/');await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(1500);
+const html=fs.readFileSync('/home/user/work/pso/m.html','utf8');
+console.log(await p.evaluate(h=>{if(!window.__TMW_API)return 'noapi';const d=new DOMParser().parseFromString(h,'text/html');const r=window.__TMW_API.parseMatchPage(d);return JSON.stringify({score:r.score,so:r.shootout,hits:r.hits}).slice(0,1500)},html));await b.close()})();

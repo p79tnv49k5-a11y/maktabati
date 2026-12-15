@@ -292,6 +292,24 @@ rep("const merged = { formation: h.formation || a.formation || '', coach: h.coac
 rep("const cput=(coach,team,y,id,name)=>{coach=T(coach);if(!coach||","const cput=(coach,team,y,id,name)=>{coach=T(coach);if(!coach||!/[A-Za-zÀ-ɏ\\u0600-\\u06FF]{3}/.test(coach)||")
 rep("CO.forEach(({c})=>{c.T.forEach(t=>{if(t.P.size<10||isNT(t.team))return;","const TY=new Map();CO.forEach(({c})=>c.T.forEach(t=>{if(isNT(t.team))return;[...t.ys].forEach(y=>{const k=ckey(t.team)+'|'+y;TY.set(k,Math.max(TY.get(k)||0,t.P.size))})}));\n  /* تبديل مدربين غلط: إذا المدرب إله نادي ثاني بنفس السنة وعدده أقل من النص، أو بنفس النادي والسنة في مدرب عدده أكبر بكثير */\n  const badCT=(c,t)=>{const ys=[...t.ys];if(!ys.length)return false;const okY=ys.filter(y=>{const mx=TY.get(ckey(t.team)+'|'+y)||0;if(t.P.size<mx*.4)return false;for(const [k2,t2] of c.T){if(t2===t||isNT(t2.team))continue;if(t2.ys.has?t2.ys.has(y):[...t2.ys].includes(y)){if(t.P.size<t2.P.size*.5)return false}}return true});return !okY.length};\n  CO.forEach(({c})=>{c.T.forEach(t=>{if(t.P.size<10||isNT(t.team)||badCT(c,t))return;")
 
+
+# ===== 🥅 ركلات الترجيح: رابط الصورة بيجي أول بدون نص، فكانت القائمة تطلع فاضية — صار الاسم من title الصورة ومن غير تكرار
+rep("""function playersIn(root) {
+let a = $$(root, 'a[href*="/profil/spieler/"]');
+if (!a.length) a = $$(root, 'a.spielprofil_tooltip');
+if (!a.length) a = $$(root, 'a[href*="/spieler/"]');
+return a.map(x => ({ id: idFrom(x.getAttribute('href'), /\\/spieler\\/(\\d+)/), name: clean(x.textContent) })).filter(p => p.name);
+}""","""function playersIn(root) {
+const seen = new Set(), out = [];
+const add = x => { const id = idFrom(x.getAttribute('href'), /\\/spieler\\/(\\d+)/); const im = x.querySelector('img'); const nm = clean(x.textContent) || clean(x.getAttribute('title') || '') || (im ? clean(im.getAttribute('title') || im.getAttribute('alt') || '') : ''); if (!nm) return; const k = id || nm; if (seen.has(k)) return; seen.add(k); out.push({ id, name: nm }); };
+$$(root, 'a[href*="/profil/spieler/"]').forEach(add);
+if (!out.length) $$(root, 'a.spielprofil_tooltip').forEach(add);
+if (!out.length) $$(root, 'a[href*="/spieler/"]').forEach(add);
+return out;
+}""")
+
+rep("hits.shootout = shootout.length;","hits.shootout = shootout.length; try { if (score && !score.pen && shootout.length >= 2 && score.ft && /pens?\\b|elfmeter|penalt|n\\.?\\s?E\\b/i.test(score.text || '')) { const ph = shootout.filter(x => x.side === 'h' && x.ok).length, pa = shootout.filter(x => x.side === 'a' && x.ok).length; const f = [score.ft[0] - ph, score.ft[1] - pa]; if (f[0] >= 0 && f[0] === f[1] && ph !== pa) { score.pen = [ph, pa]; score.ft = f; } } } catch (e) {}")
+
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")

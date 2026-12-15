@@ -12427,10 +12427,12 @@ if (/gelb|yellow/i.test(tokens)) return 'Y';
 return '';
 }
 function playersIn(root) {
-let a = $$(root, 'a[href*="/profil/spieler/"]');
-if (!a.length) a = $$(root, 'a.spielprofil_tooltip');
-if (!a.length) a = $$(root, 'a[href*="/spieler/"]');
-return a.map(x => ({ id: idFrom(x.getAttribute('href'), /\/spieler\/(\d+)/), name: clean(x.textContent) })).filter(p => p.name);
+const seen = new Set(), out = [];
+const add = x => { const id = idFrom(x.getAttribute('href'), /\/spieler\/(\d+)/); const im = x.querySelector('img'); const nm = clean(x.textContent) || clean(x.getAttribute('title') || '') || (im ? clean(im.getAttribute('title') || im.getAttribute('alt') || '') : ''); if (!nm) return; const k = id || nm; if (seen.has(k)) return; seen.add(k); out.push({ id, name: nm }); };
+$$(root, 'a[href*="/profil/spieler/"]').forEach(add);
+if (!out.length) $$(root, 'a.spielprofil_tooltip').forEach(add);
+if (!out.length) $$(root, 'a[href*="/spieler/"]').forEach(add);
+return out;
 }
 function parseEvents(doc, sel, kind) {
 const out = [];
@@ -12706,7 +12708,7 @@ const goals = parseEvents(doc, '#sb-tore', 'goal');
 const cards = parseEvents(doc, '#sb-karten', 'card');
 const subs = parseEvents(doc, '#sb-wechsel', 'sub');
 let shootout = []; try { shootout = parseShootout(doc, score && (score.aet || score.ft)); } catch (e) { hits.shootErr = String(e.message); }
-hits.shootout = shootout.length;
+hits.shootout = shootout.length; try { if (score && !score.pen && shootout.length >= 2 && score.ft && /pens?\b|elfmeter|penalt|n\.?\s?E\b/i.test(score.text || '')) { const ph = shootout.filter(x => x.side === 'h' && x.ok).length, pa = shootout.filter(x => x.side === 'a' && x.ok).length; const f = [score.ft[0] - ph, score.ft[1] - pa]; if (f[0] >= 0 && f[0] === f[1] && ph !== pa) { score.pen = [ph, pa]; score.ft = f; } } } catch (e) {}
 hits.tore = goals.length; hits.karten = cards.length; hits.wechsel = subs.length;
 hits.sprites = goals.filter(g => g.sp).length;
 let lu = null;
