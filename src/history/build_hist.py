@@ -177,6 +177,23 @@ rep("const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.se
 # ===== 🧭 أسماء القصة بتنكبس + 🏟 حفظ الملاعب + خط أكبر بالقصة — الكود بـview_plus.js =====
 _vp=open('mod/view_plus.js' if __import__('os').path.exists('mod/view_plus.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'view_plus.js'),encoding='utf8').read()
 rep("function edCard(d) {",_vp+"\nfunction edCard(d) {")
+_cf = r'''async function carvFav(o){const id=String(o&&o.id||'');if(!/^\d+$/.test(id))throw Error('NOID');const k='p:'+id;const M=await favCarAll();if(M[k])return 'skip';let e=await carvGet(o);if(!e.ph||!e.nat){try{await sleep(400+Math.random()*600);e=(await carvProf(id))||e}catch(x){if(/HUMAN|BUSY/.test(String(x&&x.message)))throw x}}const S=e.st||[];if(!S.length)throw Error('EMPTY');
+  const st=S.map((s0,i)=>{const s=Object.assign({},s0);if(!s.end&&!s.id&&s.src==='wiki'){const mp=wikiMap(s.n);if(mp){s.id=mp.id;s.n=mp.n;s.ct=s.ct||mp.ct}}const nx=S[i+1];let y0,y1,now;if(e.src==='wiki'){y0=s.y||'';y1=s.y1===0?'':(s.y1||'');now=s.y1===0}else{y0=s.y||'';y1=nx?(s.end?'':nx.y):'';now=!nx&&!s.end}const ct=s.end?'':ctOfStep(s);const a=s.end?(s.end==='r'?'اعتزل':'بدون نادي'):(cvClub(s.n,ct)||s.n);const yr=y0?(y1&&y1!==y0?y0+' – '+y1:(now?y0+' – هسا':String(y0))):(y1?'– '+y1:'');return{n:s.n||'',a,id:s.id||'',ct:ct||'',yr:T(yr),loan:s.loan?1:0,end:s.end||'',now:now?1:0}}).filter(x=>x.n||x.end);
+  const M2=await favCarAll();if(M2[k])return 'skip';M2[k]={k,kind:'player',id,name:T(o.name||e.name||''),ph:e.ph||o.ph||'',natD:natTx(e.nat||o.nat||''),at:Date.now(),st};await favCarSave(M2);return 'ok'}
+'''
+rep("async function carvBulk(list,log,stp){", _cf+"async function carvBulk(list,log,stp){")
+rep("try{window.__TMCAR={show:carvShow,bulk:carvBulk,get:carvGet,", "try{window.__TMCAR={show:carvShow,bulk:carvBulk,fav:carvFav,get:carvGet,")
+_sb = r'''const favStars = [...wrap.querySelectorAll('[data-pid]')].filter(e => e.querySelector('.pstar')).map(e => e.dataset.pid).filter((v, i, a) => a.indexOf(v) === i);
+const favB = C.fav && favStars.length ? h('button', { class: 'btn', onclick: async () => {
+const list = favStars.map(info).filter(o => o.id && o.name); let ok = 0, sk = 0, bad = 0;
+favB.disabled = true; goB.disabled = true; stopB.style.display = ''; stopB.textContent = '⏸ وقّف'; st.stop = false;
+try { for (let i = 0; i < list.length && !st.stop; i++) { const o = list[i]; msg.textContent = '⭐ ' + (i + 1) + ' من ' + list.length + ': ' + o.name; try { const r = await C.fav(o); if (r === 'skip') { sk++; continue; } ok++; } catch (x) { if (/HUMAN|BUSY|NOTM|B403/.test(String(x && x.message || x))) throw x; bad++; } await new Promise(z => setTimeout(z, 900 + Math.random() * 900)); }
+msg.textContent = (st.stop ? '⏸ وقفت. ' : '✅ خلص. ') + 'انحفظ ' + ok + ' لاعب مميّز بالمسيرات المحفوظة' + (sk ? ' (و' + sk + ' كانوا محفوظين)' : '') + (bad ? ' · ' + bad + ' ما زبطوا' : '') + '. بتلاقيهم بـ«⭐ المحفوظة» بتحدي 30.'; }
+catch (x) { const m = String(x && x.message || x); msg.textContent = /HUMAN/.test(m) ? '⛔ الموقع طلب تأكيد إنك إنسان. أكّد بنفسك وارجع اكبس الزر، بيكمّل من وين وقف.' : /BUSY|B403/.test(m) ? '⛔ ترانسفيرماركت مضغوط هسا. استنّى دقيقة وارجع اكبس الزر، بيكمّل من وين وقف.' : /NOTM/.test(m) ? 'افتح المكتبة من ترانسفيرماركت عشان أقدر أجيب المسيرات.' : '⚠️ ' + m; }
+favB.disabled = false; goB.disabled = false; stopB.style.display = 'none';
+} }, '⭐ احفظ مسيرات المميزين (' + favStars.length + ')') : null;
+wrap.prepend(h('div', { class: 'cvbar' }, msg, h('span', { class: 'spacer' }), favB, goB, stopB));'''
+rep("wrap.prepend(h('div', { class: 'cvbar' }, msg, h('span', { class: 'spacer' }), goB, stopB));", _sb)
 rep("function libNav() {\nconst real = lib.filter(x => !x.data.meta.sample);","function libNav() {\nxFixLbl();\nconst real = lib.filter(x => !x.data.meta.sample);")
 rep("function renderHead() {\nconst d = cur && cur.data;","function renderHead() {\nxFixLbl();\nconst d = cur && cur.data;")
 rep("if(r.status===429||r.status>=500){if(t<2){await sleep((t+1)*25000);continue}throw Error('BUSY')}if(!r.ok)throw Error('HTTP '+r.status);\n    const tx=await r.text();if(!/class=\"items\"","if(r.status===429||r.status>=500){if(t<2){await sleep((t+1)*25000);continue}throw Error('BUSY')}if(r.status===403){tmLast=Date.now()+15000;if(t<1){await sleep(12000);continue}throw Error('B403')}if(!r.ok)throw Error('HTTP '+r.status);\n    const tx=await r.text();if(!/class=\"items\"")
