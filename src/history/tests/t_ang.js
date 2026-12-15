@@ -21,5 +21,6 @@ await p.evaluate(()=>{[...document.querySelectorAll('html > *, body *')].forEach
 await p.evaluate(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('.chip')].find(x=>/2003\/04/.test(x.textContent)).click());await p.waitForTimeout(800);
 const rd=await p.evaluate(()=>{const R=document.getElementById('tm-learn').shadowRoot;const b=[...R.querySelectorAll('.pat')].find(x=>/زوايا/.test(x.textContent));if(b)b.scrollIntoView();return b?b.innerText:'none'});console.log('read',rd.replace(/\n/g,' | '));
 await p.screenshot({path:SP+dev.replace(' ','_')+'_ang.png'});
+const RDQ=await p.evaluate(async()=>{for(const e of document.querySelectorAll('*')){const R=e.shadowRoot;if(!R)continue;const q=[...R.querySelectorAll('details.edq')].find(x=>/اختبر حالك/.test(x.querySelector('summary').textContent));if(!q)continue;q.open=true;const b=[...q.querySelectorAll('button')].find(x=>/اسمعهم/.test(x.textContent));if(!b)return 'nobtn';b.click();await new Promise(z=>setTimeout(z,800));const d=window.__TMREAD.dbg();try{window.__TMREAD.stop()}catch(x){}return d.length+' | '+d.slice(0,2).map(x=>x[0]).join(' || ')}return 'noq'});console.log('rd',RDQ.slice(0,300));if(!/^\d+ \| سؤال 1/.test(RDQ))errs.push('rd');
 console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
 await b.close()})();
