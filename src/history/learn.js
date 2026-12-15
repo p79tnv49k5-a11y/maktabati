@@ -2,7 +2,7 @@
    الوحدة = بطولة + فترة صغيرة (5 نسخ تقريبًا). المعلومات من مكتبة القصص نفسها (EDST)، والموسم الحالي من «📈 هدافين وصنّاع الموسم».
    التقدّم بينحفظ بـtm-30 kv 'learn' = {u:{وحدة:{at,lv,due,hist,miss}},days:{يوم:عدد}} وبيتزامن (الأحدث بيغلب لكل وحدة). */
 (function(){
-const LN_ORDER=['CL','FIWC','GB1','ES1','EURO','IT1','L1','FR1','EL','KLUB','AFCN','AFAC','ARAB','GULF','AFCL','CAFCL','COPA','LIB','USC','FAC','CDR','CIT','DFB','CGB','FRC','SUC','SCI','DFL','GBCS','FRS','IC','ACC','CONC','GOLD','FINA','CWC'];
+const LN_ORDER=['CL','ES1','GB1','FIWC','IT1','L1','FR1','EURO','KLUB','EL','ARAB','COPA','AFCN','LIB','GULF','AFAC','USC','FAC','CDR','CIT','DFB','CGB','FRC','SUC','SCI','DFL','GBCS','FRS','AFCL','CAFCL','IC','ACC','CONC','GOLD','FINA','CWC'];
 const LN_IV=[1,3,7,30,90];const DAY=864e5;
 function lnDb(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-30')}catch(e){res(null);return}r.onupgradeneeded=()=>{const d=r.result;['bank','kv','img'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
 async function lnKv(k,v){const d=await lnDb();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res(undefined)})}finally{d.close()}}
