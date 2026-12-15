@@ -41,6 +41,9 @@ async function startSim(){const all=(await pool(null,{})).filter(q=>q.k==='b'&&!
       H('button',{class:'one go',onclick:()=>{S.P.remove();startSim()}},'🎬 حلقة ثانية'),H('button',{class:'one',onclick:()=>S.exit()},'↩ رجوع'))}
   show()}
 async function simFocus(names){const DM=simDeckMap();const set=new Set(names);const qs=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i)&&DM[q.d]&&set.has(DM[q.d].name));if(!qs.length){alertBox('ما في أسئلة جرس بهالباب');return}return startBell(qs,{n:15})}
+/* 🧠 مدخل التدريب اليومي: نفس «مسار الحفظ» اللي بالمكتبة */
+function learnCard(){return H('div',{class:'card simhome'},H('h3',null,'🧠 ابدأ من هون كل يوم'),H('div',{class:'mut'},'جلسة اليوم (حفظ ومراجعة)، ملفات اللاعبين، مدرّب المزاد، وخريطة التغطية — كلهم جوّا «مسار الحفظ».'),
+    H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'go',onclick:()=>{try{window.__TMLEARN(()=>{})}catch(e){}}},'🧠 مسار الحفظ',H('small',null,'▶️ جلسة اليوم · 🔨 المزاد · 📁 الملفات'))))}
 function simCard(){const L=ST.sims||[];const last=L[L.length-1];const f=(ST.focus||[]).filter(Boolean);
   return H('div',{class:'card simhome'},H('h3',null,'🎬 حلقة تحدي 30'),H('div',{class:'mut'},'30 سؤال مخلوطين من كل الأبواب، كل سؤال '+(ST.simT||SIM_T)+' ثانية، وبالآخر تقرير بيقلك وين ضعيف.'),
     last?H('div',{class:'mut',style:'margin-top:4px'},'آخر حلقة: '+last.g+'/'+last.n+' ('+Math.round(last.g*100/Math.max(1,last.n))+'%)'+(L.length>1?' · عدد الحلقات '+L.length:'')):null,

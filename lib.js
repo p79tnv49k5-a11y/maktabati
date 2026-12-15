@@ -2374,7 +2374,7 @@ function home(){EXITH=null;try{metaView()}catch(e){}try{syncSaved()}catch(e){}if
   w.append(H('div',{class:'hero'},H('div',{class:'stat'},H('b',null,'⭐ '+lv),H('span',null,'المستوى · '+(ST.xp||0)+' نقطة'),H('div',{class:'xpbar'},H('i',{style:'width:'+pct+'%'}))),H('div',{class:'stat'},H('b',null,'🔥 '+stk),H('span',null,'أيام ورا بعض')),H('div',{class:'stat'},H('b',null,'📅 '+due),H('span',null,'مراجعة مستحقة')),H('div',{class:'stat'},H('b',null,'🎯 '+mas+'%'),H('span',null,'الإتقان · اليوم '+todayN))));
   {const th=topHere();if(th)w.append(th)}
   if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea;border-color:#e8a29a'},H('h3',{style:'color:#8a1c12'},'⚠️ الأسئلة اللي عندك قديمة'),H('div',{class:'mut',style:'line-height:1.8;color:#5b1a12'},'فيها أغلاط انصلحت (زي «Ray Wilkins بيلعب هالموسم») وناقصها الأنماط الجديدة. لازم تجهّزها من جديد مرة وحدة.'),H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'red',onclick:()=>rebuild()},'🔄 حدّث الأسئلة هلّق',H('small',null,'بياخد دقيقة أو دقيقتين')))));
-  if(META){try{w.append(simCard())}catch(e){}w.append(pathCard());w.append(patCard())}
+  if(META){try{if(window.__TMLEARN)w.append(learnCard())}catch(e){}try{w.append(simCard())}catch(e){}w.append(pathCard());w.append(patCard())}
   if(!META){w.append(H('div',{class:'card'},H('h3',null,'🧠 أهلا بتحدي 30'),H('div',{class:'mut',style:'line-height:1.9'},'هون بتتدرّب على أسئلة زي البرنامج بالزبط، والأسئلة بتنعمل من كل اللي جمعته: البطولات (أدوار، مجموعات، تشكيلات)، النهائيات، المسيرات، الجوائز.'),H('div',{class:'big',style:'margin-top:10px'},H('button',{class:'go',onclick:()=>rebuild()},'🔄 جهّز الأسئلة أول مرة',H('small',null,'بياخد دقيقة تقريبًا')))));return}
   if(API&&API.liveAll)w.append(H('button',{class:'live',onclick:()=>liveConfirm()},'🔄 حدّث كل الشغّال',H('small',null,'بيجيب الجديد من البطولات اللي موسمها شغّال، وآخر نهائي لكل بطولة محفوظة، وبعدين بيجهّز الأسئلة لحاله')));
   const TOOLS=H('details',{class:'dcat tools'},H('summary',null,H('b',null,'🧰 تدريب حر (لما تخلص تمرين اليوم)'),H('span',{class:'cnt'},'جرس، مزاد، قصة لاعب، المحفوظة…')));w.append(TOOLS);
@@ -9723,6 +9723,9 @@ async function startSim(){const all=(await pool(null,{})).filter(q=>q.k==='b'&&!
       H('button',{class:'one go',onclick:()=>{S.P.remove();startSim()}},'🎬 حلقة ثانية'),H('button',{class:'one',onclick:()=>S.exit()},'↩ رجوع'))}
   show()}
 async function simFocus(names){const DM=simDeckMap();const set=new Set(names);const qs=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i)&&DM[q.d]&&set.has(DM[q.d].name));if(!qs.length){alertBox('ما في أسئلة جرس بهالباب');return}return startBell(qs,{n:15})}
+/* 🧠 مدخل التدريب اليومي: نفس «مسار الحفظ» اللي بالمكتبة */
+function learnCard(){return H('div',{class:'card simhome'},H('h3',null,'🧠 ابدأ من هون كل يوم'),H('div',{class:'mut'},'جلسة اليوم (حفظ ومراجعة)، ملفات اللاعبين، مدرّب المزاد، وخريطة التغطية — كلهم جوّا «مسار الحفظ».'),
+    H('div',{class:'big',style:'margin-top:8px'},H('button',{class:'go',onclick:()=>{try{window.__TMLEARN(()=>{})}catch(e){}}},'🧠 مسار الحفظ',H('small',null,'▶️ جلسة اليوم · 🔨 المزاد · 📁 الملفات'))))}
 function simCard(){const L=ST.sims||[];const last=L[L.length-1];const f=(ST.focus||[]).filter(Boolean);
   return H('div',{class:'card simhome'},H('h3',null,'🎬 حلقة تحدي 30'),H('div',{class:'mut'},'30 سؤال مخلوطين من كل الأبواب، كل سؤال '+(ST.simT||SIM_T)+' ثانية، وبالآخر تقرير بيقلك وين ضعيف.'),
     last?H('div',{class:'mut',style:'margin-top:4px'},'آخر حلقة: '+last.g+'/'+last.n+' ('+Math.round(last.g*100/Math.max(1,last.n))+'%)'+(L.length>1?' · عدد الحلقات '+L.length:'')):null,
