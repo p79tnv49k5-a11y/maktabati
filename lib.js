@@ -14865,7 +14865,7 @@ function xHst(t){const s=xHomeSt(t);if(!s)return null;const A=n=>h('span',null,(
 
 /* 🎯 «اختبر حالك»: أزرار تنقّل + كيبورد (N التالي، B اللي قبل، Enter الجواب، C المسيرة) */
 let XQA=null;
-function xQuiz(det){try{const q=[...det.querySelectorAll('details.edq')].find(x=>x.querySelector(':scope>details.edqa'));if(!q||q.__nav)return;q.__nav=1;const L=()=>[...q.querySelectorAll('details.edqa')];let cur=-1;
+function xQuiz(det){try{xTourLinks(det)}catch(e){}try{const q=[...det.querySelectorAll('details.edq')].find(x=>x.querySelector(':scope>details.edqa'));if(!q||q.__nav)return;q.__nav=1;const L=()=>[...q.querySelectorAll('details.edqa')];let cur=-1;
   const mark=()=>L().forEach((x,i)=>{x.style.outline=i===cur?'3px solid #2e9d5b':'';x.style.borderRadius=i===cur?'12px':''});
   const sel=i=>{const X=L();if(!X.length)return;cur=Math.max(0,Math.min(X.length-1,i));X.forEach(x=>x.open=false);mark();XQA=api;try{X[cur].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}};
   const tog=()=>{if(cur<0){sel(0);}const x=L()[cur];if(x)x.open=!x.open;XQA=api};
@@ -14877,6 +14877,67 @@ function xQuiz(det){try{const q=[...det.querySelectorAll('details.edq')].find(x=
   q.append(bar);q.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('details.edqa');if(x){cur=L().indexOf(x);mark();XQA=api}});q.addEventListener('toggle',()=>{if(q.open)XQA=api})}catch(e){}}
 try{if(!document.__xqKey){document.__xqKey=1;document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=(e.composedPath&&e.composedPath()[0])||e.target;const tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;if(e.code==='KeyR'){/* R: اقرا قصة البطولة المفتوحة */let b=null;try{const V=document.getElementById('tmw-view');const S=V&&V.shadowRoot;b=S&&[...S.querySelectorAll('.edst summary .tmrd, details summary .tmrd')].find(x=>x.getClientRects().length)}catch(x){}if(b){e.preventDefault();e.stopPropagation();b.click()}return}const A=XQA;if(!A||!A.q.isConnected||!A.q.open)return;
   const c=e.code;if(c==='KeyN')A.next();else if(c==='KeyB')A.prev();else if(c==='Enter'||c==='NumpadEnter')A.tog();else if(c==='KeyC')A.car();else return;e.preventDefault();e.stopPropagation()},true)}}catch(e){}
+
+/* ===== 🧭 حرية التنقل: G بحث سريع، Backspace رجوع، 1–6 التبويبات، [ ] الأدوار، F النهائي، Y الخط الزمني ===== */
+const XN={bk:[],fw:[],last:null,busy:0};
+const xNz=t=>String(t||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).toLowerCase().normalize('NFD').replace(/[̀-ًͯ-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9؀-ۿ ]+/g,' ').replace(/ف[اي]{0,2}ن[اي]{0,2}ل[اي]{0,2}س[اي]{0,2}م[اي]?/g,'فيناليسيما').replace(/مونديال/g,'كاس العالم').replace(/\s+/g,' ').trim();
+const xLev=(a,b)=>{if(Math.abs(a.length-b.length)>3)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+const xWin=(w,H,T)=>H.includes(w)||(w.length>3&&w.indexOf('ال')===0&&H.includes(w.slice(2)))||(w.length>=5&&T.some(x=>xLev(w,x)<=(w.length>=8?3:1)));
+function xTours(){const nameOf=m=>(TM_ALIAS()[m.id]?(TM_ENTRY_OF(TM_BASE_META(m))||{}).n:'')||m.ar||((TM_ENTRY_OF(m)||{}).n)||m.name||m.id,tid=m=>TM_ALIAS()[m.id]||(m.id||m.slug||'');const T=new Map();
+  lib.forEach(x=>{const m=x.data.meta;if(m.sample)return;const k=tid(m);if(!T.has(k)){const e=TM_ENTRY_OF(TM_BASE_META(m))||TM_ENTRY_OF(m)||{};const n=nameOf(m),H=xNz([n,k,e.n,e.code,(e.q||[]).join(' '),m.name,m.ar,m.slug].join(' '));T.set(k,{k,name:n,H,T:H.split(' '),recs:[]})}T.get(k).recs.push(x)});
+  T.forEach(t=>t.recs.sort((a,b)=>(parseInt(b.data.meta.season,10)||0)-(parseInt(a.data.meta.season,10)||0)));return [...T.values()]}
+const xYr=q=>{const m=q.match(/(^| )((18|19|20)\d{2})( |$)/);if(m)return m[2];const m2=q.match(/(^| )(\d{2})( |$)/);if(m2){const v=+m2[2];return String(v<=30?2000+v:1900+v)}return ''};
+const xSl=x=>x.data.meta.seasonLabel||(typeof seasonLabel==='function'?seasonLabel(x.data.meta):'')||x.data.meta.season||'';
+function xFind(q0){const q=xNz(q0);if(!q)return[];const yr=xYr(q);const ws=q.split(' ').filter(w=>w&&w!==yr&&w!==yr.slice(2)&&!/^\d{1,2}$/.test(w));if(!ws.length)return[];
+  return xTours().filter(t=>ws.every(w=>xWin(w,t.H,t.T))).map(t=>{let rec=t.recs[0],hit=0;if(yr){const r=t.recs.find(x=>String(xSl(x)).indexOf(yr)>=0)||t.recs.find(x=>String(x.data.meta.season)===yr)||t.recs.find(x=>String((+x.data.meta.season||0)+1)===yr);if(r){rec=r;hit=1}}return{t,rec,hit,ex:ws.every(w=>t.H.includes(w))?1:0}})
+  .sort((a,b)=>b.hit-a.hit||b.ex-a.ex||a.t.name.length-b.t.name.length||b.t.recs.length-a.t.recs.length).slice(0,10)}
+function xCurYear(){if(!cur)return 0;try{const s=window.__TMEDST&&window.__TMEDST(cur.data.meta,cur.data.matches);if(s&&+s.year)return +s.year}catch(e){}const l=String(xSl({data:cur.data}));const m=l.match(/(\d{4})\/(\d{2})/);if(m)return +m[1]+1;const m2=l.match(/\d{4}/);return m2?+m2[0]:0}
+function xTimeline(y){try{if(window.__TMED)window.__TMED.year(y||xCurYear()||null,{fromViewer:true})}catch(e){}}
+function xRL(){const d=cur&&cur.data;if(!d||!Array.isArray(d.rounds))return null;return d.isLeague?[{name:'📊',tbl:1}].concat(d.rounds):d.rounds}
+function xFinalIdx(){const R=xRL();if(!R||!R.length)return -1;for(let i=R.length-1;i>=0;i--){const n=String(R[i]&&R[i].name||'');if(/final|finale|endspiel|نهائي/i.test(n)&&!/semi|quarter|halb|viertel|achtel|نصف|ربع|ثمن|1\/|round of|third|3rd|platz|الثالث/i.test(n))return i}return R.length-1}
+function xGoRound(i){const R=xRL();if(!R||i<0||i>=R.length)return;tab='matches';rIdx=i;render()}
+function xSig(){return cur?cur.key+'|'+tab+'|'+rIdx:''}
+function xVisible(){try{return !!(root.getClientRects().length&&root.isConnected)}catch(e){return false}}
+function xTick(){if(!xVisible()||!cur||XN.busy)return;const s=xSig(),y=(scroller()||{}).scrollTop||0;
+  if(XN.last&&XN.last.sig!==s){XN.bk.push(XN.last);if(XN.bk.length>40)XN.bk.shift();XN.fw=[]}
+  if(!XN.last||XN.last.sig!==s)XN.last={sig:s,key:cur.key,tab,rIdx,y,lab:xLab()};else XN.last.y=y;xBtnPaint()}
+function xLab(){try{const t=xTours().find(t=>t.recs.some(r=>r.key===cur.key));const TN=(TABS.find(x=>x[0]===tab)||[])[1]||'';const R=xRL();const rn=tab==='matches'&&R&&R[rIdx]?(R[rIdx].tbl?'الترتيب':R[rIdx].name):TN;return (t?t.name:'')+' '+xSl({data:cur.data})+(rn?' · '+rn:'')}catch(e){return ''}}
+async function xRestore(st){if(!st)return;XN.busy=1;try{if(!cur||cur.key!==st.key)await openKey(st.key);tab=st.tab;rIdx=st.rIdx;render();const set=()=>{try{scroller().scrollTop=st.y}catch(e){}};set();setTimeout(set,250);setTimeout(set,700)}finally{XN.last=Object.assign({},st,{sig:xSig()});setTimeout(()=>{XN.busy=0;xBtnPaint()},800)}}
+function xBack(){xTick();const st=XN.bk.pop();if(!st){xToast('ما في محل قبل');return}if(XN.last)XN.fw.push(XN.last);xRestore(st)}
+function xFwd(){xTick();const st=XN.fw.pop();if(!st)return;if(XN.last)XN.bk.push(XN.last);xRestore(st)}
+function xToast(t){try{const b=h('div',{style:'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9;background:#123;color:#fff;padding:8px 14px;border-radius:12px;font-size:15px'},t);root.append(b);setTimeout(()=>b.remove(),1400)}catch(e){}}
+let XNB=null;
+function xBtnPaint(){if(!XNB||!XNB.isConnected){const S='font:inherit;font-size:18px;width:40px;height:40px;border:1px solid #c9d6ce;background:rgba(255,255,255,.95);border-radius:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)';
+  const bb=h('button',{type:'button',class:'xnb',title:'رجوع لمحل ما كنت (Backspace)',style:S},'↩️');bb.onclick=e=>{e.preventDefault();xBack()};
+  const pb=h('button',{type:'button',title:'تنقّل سريع (G)',style:S},'🧭');pb.onclick=e=>{e.preventDefault();xPal()};
+  XNB=h('div',{id:'xnav',style:'position:fixed;inset-inline-start:4px;top:45%;z-index:5;display:flex;flex-direction:column;gap:6px'},bb,pb);root.append(XNB)}
+  const bb=XNB.querySelector('.xnb');bb.style.opacity=XN.bk.length?'1':'.35';bb.title=XN.bk.length?'رجوع لـ: '+(XN.bk[XN.bk.length-1].lab||''):'ما في محل قبل'}
+function xPal(pre){try{const old=root.querySelector('#xpal');if(old){old.remove();return}xTick();
+  const inp=h('input',{type:'search',dir:'rtl',placeholder:'وين بدك تروح؟ مثلًا: يورو 84، كأس العالم 98، نهائي، هدافين، الكرة الذهبية 84',style:'width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #1f6b46;border-radius:12px'});
+  const L=h('div',{style:'margin-top:8px;max-height:55vh;overflow:auto'});let items=[],sel=0;
+  const W=h('div',{id:'xpal',style:'position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh'},h('div',{dir:'rtl',style:'font-family:-apple-system,system-ui,sans-serif;background:#fff;width:min(640px,94vw);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.3)'},inp,L,h('div',{style:'margin-top:8px;color:#6b7a72;font-size:12.5px;line-height:1.7'},'⌨️ ↑↓ اختار · Enter افتح · Esc سكّر — وبالعارض: G بحث · Backspace رجوع (Shift للأمام) · 1–6 التبويبات · [ ] الدور قبل/بعد · F النهائي · Y الخط الزمني (الكرة الذهبية والهدافين) · R اسمع القصة')));
+  const close=()=>{W.remove()};W.onclick=e=>{if(e.target===W)close()};
+  const run=it=>{close();try{it.f()}catch(e){}};
+  const paint=()=>{L.innerHTML='';items.forEach((it,i)=>{const b=h('div',{style:'padding:9px 10px;border-radius:10px;cursor:pointer;font-size:16px;'+(i===sel?'background:#e8f6ee;outline:2px solid #2e9d5b':'')},it.t);b.onclick=()=>run(it);L.append(b)});if(!items.length)L.append(h('div',{style:'color:#888;padding:8px'},'ما لقيت إشي — جرّب اسم البطولة مع السنة'))};
+  const TW={groups:/مجموع|group/,scorers:/هداف|scorer/,stats:/احصا|stat/,stadiums:/ملاعب|ملعب|stad/,quiz:/اختبار|quiz/,matches:/مباري|match/};
+  const upd=()=>{const q=xNz(inp.value);items=[];sel=0;const yr=xYr(q);
+    if(!q){XN.bk.slice(-8).reverse().forEach((st,i)=>items.push({t:'↩️ ارجع لـ: '+st.lab,f:()=>{const j=XN.bk.lastIndexOf(st);if(j<0)return;const rest=XN.bk.splice(j);if(XN.last)XN.fw.push(XN.last);rest.slice(1).reverse().forEach(x=>XN.fw.push(x));xRestore(st)}}))}
+    if(cur&&/نهائي|نهايي|final/.test(q)&&!yr){const fi=xFinalIdx();if(fi>=0)items.push({t:'🏁 النهائي — بهالبطولة',f:()=>xGoRound(fi)})}
+    if(cur&&!yr)Object.keys(TW).forEach(k=>{if(TW[k].test(q)&&TABS.some(x=>x[0]===k))items.push({t:'📑 '+(TABS.find(x=>x[0]===k)||[])[1],f:()=>{tab=k;render()}})});
+    if(q){const R=xRL()||[];R.forEach((r,i)=>{if(r&&!r.tbl&&!yr&&q.length>=3&&xNz(r.name).includes(q))items.push({t:'⚽ الدور: '+r.name,f:()=>xGoRound(i)})})}
+    xFind(q).forEach(x=>items.push({t:'🏆 '+x.t.name+' · '+xSl(x.rec)+(yr&&!x.hit?' (ما عندي '+yr+')':''),f:()=>openKey(x.rec.key)}));
+    if(/زمني|ذهبي|جوائز|جايز|هداف اوروبا|الحذاء|بالون|ballon|timeline/.test(q)||(yr&&!items.length)||yr){const y=+yr||xCurYear();if(y)items.push({t:'🕰 الخط الزمني '+y+' (الكرة الذهبية، الحذاء الذهبي، النهائيات)',f:()=>xTimeline(y)})}
+    if(items.length>12)items=items.slice(0,12);paint()};
+  inp.oninput=upd;inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);paint();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);paint();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();if(items[sel])run(items[sel])}else if(e.key==='Escape'){e.preventDefault();close()}e.stopPropagation()});
+  root.append(W);inp.value=pre||'';upd();setTimeout(()=>{try{inp.focus()}catch(e){}},30)}catch(e){}}
+const XTRX=/(كأس العالم للأندية|كأس العالم|مونديال|كأس أمم أوروبا|اليورو|يورو|دوري أبطال أوروبا|دوري الأبطال|الدوري الأوروبي|كأس الاتحاد الأوروبي|كوبا أمريكا|كوبا ليبرتادوريس|ليبرتادوريس|كأس آسيا|كأس أمم أفريقيا|كأس أفريقيا|كأس الكؤوس|كأس الخليج|كأس العرب|فيناليسيما|كأس القارات)\s+(?:سنة\s+)?((?:18|19|20)\d{2}|[١٢][٨٩٠][٠-٩]{2}|\d{2}|[٠-٩]{2})(?![\d٠-٩])/g;
+function xTourLinks(det){if(det.__xtl)return;det.__xtl=1;const tw=document.createTreeWalker(det,NodeFilter.SHOW_TEXT);const ns=[];let n;while((n=tw.nextNode())){const p=n.parentElement;if(!p||p.closest('a,button,summary,select,textarea,[data-nm],[data-full],[data-cvp],[data-coach]'))continue;XTRX.lastIndex=0;if(XTRX.test(n.data))ns.push(n)}
+  ns.forEach(n=>{const s=n.data,fr=document.createDocumentFragment();let i=0;XTRX.lastIndex=0;let m;while((m=XTRX.exec(s))){fr.append(s.slice(i,m.index));const a=h('a',{href:'#',class:'xtl',style:'color:inherit;text-decoration:underline dotted #1f6b46;text-underline-offset:3px;cursor:pointer'},m[0]);const q=m[0];a.onclick=e=>{e.preventDefault();e.stopPropagation();const r=xFind(q);if(r.length&&r[0].hit){xTick();if(r[0].rec.key!==(cur&&cur.key))openKey(r[0].rec.key)}else xPal(q)};fr.append(a);i=m.index+m[0].length}fr.append(s.slice(i));n.replaceWith(fr)})}
+try{setInterval(()=>{try{xTick()}catch(e){}},500);window.__XNAV={back:xBack,fwd:xFwd,pal:xPal,tl:xTimeline,round:d=>{const R=xRL();if(!R)return;if(tab!=='matches'){tab='matches';render();return}xGoRound(Math.max(0,Math.min(R.length-1,rIdx+d)))},fin:()=>{const i=xFinalIdx();if(i>=0)xGoRound(i)},tab:i=>{const t=TABS[i];if(t){tab=t[0];render()}},vis:xVisible,find:xFind};
+if(!document.__xnKey){document.__xnKey=1;document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=(e.composedPath&&e.composedPath()[0])||e.target;const tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;const c=e.code;
+  const TH=document.getElementById('tm-hist');if(TH){if(c==='Escape'||c==='Backspace'){const x=TH.shadowRoot&&TH.shadowRoot.querySelector('.x');if(x){e.preventDefault();e.stopPropagation();x.click()}}return}
+  const N=window.__XNAV;if(!N||!N.vis())return;try{const V=document.getElementById('tmw-view'),S=V&&V.shadowRoot;if(S&&(S.querySelector('dialog[open]')||S.querySelector('#xpal')))return;if(document.querySelector('dialog[open]'))return}catch(x){}
+  let ok=1;if(c==='KeyG'||c==='Slash')N.pal();else if(c==='Backspace')(e.shiftKey?N.fwd:N.back)();else if(/^Digit[1-6]$/.test(c))N.tab(+c.slice(5)-1);else if(c==='BracketRight')N.round(1);else if(c==='BracketLeft')N.round(-1);else if(c==='KeyF')N.fin();else if(c==='KeyY')N.tl();else ok=0;if(ok){e.preventDefault();e.stopPropagation()}},true)}}catch(e){}
 
 function edCard(d) {
 const f = window.__TMEDST; if (typeof f !== 'function' || !d || !d.meta) return null; let s = null; try { s = f(d.meta, d.matches); } catch (e) {} if (!s) return null;
