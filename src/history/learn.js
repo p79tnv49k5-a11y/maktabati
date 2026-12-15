@@ -13,9 +13,10 @@ function lnHash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;r
 function lnItems(k,C,y){const s=C.ed[y];if(!s)return [];const sh=C.short||C.name;const yl=C.yr?C.yr(+y):String(y);const t=sh+' '+yl;const L=[];const lab=C.lab||{};
   if(ok(s.f)){const lg=/^البطل:\s*/.test(s.f);L.push({i:'f',p:t+': '+(lg?'مين البطل؟':'النهائي: مين فاز وكم النتيجة؟'),a:String(s.f).replace(/^البطل:\s*/,''),core:1})}
   if(ok(s.c))L.push({i:'c',p:t+': مين مدرب البطل؟',a:s.c,core:1});
+  if(ok(s.r))L.push({i:'r',p:t+': مين الوصيف؟',a:s.r});
   if(ok(s.s))L.push({i:'s',p:t+': مين '+(lab.s||'الهداف')+'؟',a:s.s,core:1});
   if(ok(s.h)&&!/^\d/.test(s.h))L.push({i:'h',p:t+': '+(lab.h?lab.h+'؟':(EDNTX.has(k)?'وين انلعبت؟':'وين انلعب النهائي؟')),a:s.h});
-  (s.qa||[]).filter(([q])=>!/مين (بطل|مدرب|هداف)|^مين فاز ب/.test(q)).slice(0,2).forEach(([q,a])=>L.push({i:'q'+lnHash(qn(q)),p:q,a}));
+  (s.qa||[]).filter(([q])=>!/مين (بطل|مدرب|هداف|وصيف)|^مين فاز ب/.test(q)).slice(0,2).forEach(([q,a])=>L.push({i:'q'+lnHash(qn(q)),p:q,a}));
   return L.map(x=>Object.assign(x,{y:String(y),k,t}))}
 const EDNTX=new Set(['FIWC','EURO','COPA','AFAC','CONC','AFCN','GOLD','FINA','ARAB','GULF']);
 /* الوحدات: كل بطولة بتنقسم فترات ثابتة (عشان التقدّم ما يضيع لما تنضاف نسخة جديدة) */
@@ -80,7 +81,7 @@ function lnOpen(onBack){let host=document.getElementById('tm-learn');if(host)hos
     if(u.now){u.now.forEach(x=>c.append(E('div',{class:'ed'},E('div',null,x.p.replace(/؟$/,':')+' ',E('b',null,x.a)))))}
     else u.ys.slice().reverse().forEach(y=>{const s=u.C.ed[y];const yl=u.C.yr?u.C.yr(+y):String(y);const lab=u.C.lab||{};const ev=(s.ev||[]).filter(e=>typeof e==='object'&&e.l<=2).slice(0,2).map(e=>e.t);
       c.append(E('div',{class:'ed'},E('h3',null,'🏆 '+u.name+' '+yl),s.hk?E('div',{class:'hk'},s.hk):null,
-        ok(s.f)?E('div',{class:'f'},E('b',null,/^البطل:/.test(s.f)?'':'النهائي: '),s.f):null,ok(s.c)?E('div',{class:'f'},E('b',null,'المدرب: '),s.c):null,ok(s.s)?E('div',{class:'f'},E('b',null,(lab.s||'الهداف')+': '),s.s):null,ok(s.h)&&!/^\d/.test(s.h)?E('div',{class:'f'},E('b',null,(lab.h||'الاستضافة')+': '),s.h):null,
+        ok(s.f)?E('div',{class:'f'},E('b',null,/^البطل:/.test(s.f)?'':'النهائي: '),s.f):null,ok(s.r)?E('div',{class:'f'},E('b',null,'الوصيف: '),s.r):null,ok(s.c)?E('div',{class:'f'},E('b',null,'المدرب: '),s.c):null,ok(s.s)?E('div',{class:'f'},E('b',null,(lab.s||'الهداف')+': '),s.s):null,ok(s.h)&&!/^\d/.test(s.h)?E('div',{class:'f'},E('b',null,(lab.h||'الاستضافة')+': '),s.h):null,
         (s.fx||[]).filter(t=>!/^(البطل|الوصيف|المدرب):/.test(t)).slice(0,2).map(t=>E('div',{class:'ev'},'• '+t)),ev.map(t=>E('div',{class:'ev'},'🎢 '+t))))});
     const go=E('button',{class:'p',onclick:()=>recall(u,S,false)},'🙈 سكّرت، خليني أتذكّر');
     c.append(E('div',{class:'row',style:'margin-top:10px'},go,E('span',{class:'kb'},'(Enter)')));keyH=e=>{if(e.code==='Enter'){recall(u,S,false);return true}};body.replaceChildren(c);scroll()}
