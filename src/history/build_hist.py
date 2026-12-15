@@ -243,6 +243,10 @@ rep("tmc(crest(r.team, 26), h('span', null, tname(r.team)))","tmc(crest(r.team, 
 _tn=open('mod/top_now.js' if __import__('os').path.exists('mod/top_now.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'top_now.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_tn+"\nasync function fullBackup(say,opt){opt=opt||{};")
 rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null,window.__TMPSEARCH?el('button',{onclick:()=>{HOST.style.display='none';window.__TMPSEARCH(()=>{HOST.style.display=''})}},'🔎 دوّر على لاعب'):null")
+# ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
+_ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
+rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
+rep("'📖 مكتبة القصص'):null,","'📖 مكتبة القصص'):null,window.__TMLEARN?el('button',{onclick:()=>{HOST.style.display='none';window.__TMLEARN(()=>{HOST.style.display=''})}},'🧠 مسار الحفظ'):null,")
 # ===== 🧭 المسيرات المحفوظة بثلاث جهات: لاعبين حاليين، معتزلين، مدربين
 rep("rc(box,...(LL.length?LL.map(card):[","rc(box,...(LL.length?fcGroups(LL,card):[")
 rep("async function favCarView(){","const fcGrp=e=>e.kind==='coach'?'c':(e.st||[]).some(x=>x&&x.end==='r')?'r':'a';function fcGroups(LL,card){return [['a','🟢 لاعبين لسا بيلعبوا'],['r','🏁 لاعبين معتزلين'],['c','👔 مدربين']].map(([g,t])=>{const X=LL.filter(e=>fcGrp(e)===g);return X.length?[H('h3',{class:'fgh',style:'margin:14px 4px 4px;font-size:18px'},t+' — '+X.length),X.map(card)]:null}).flat(2).filter(Boolean)}\nasync function favCarView(){")
