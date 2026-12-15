@@ -1,0 +1,25 @@
+const {chromium,devices}=require('playwright');const OUT='/home/user/work/out.js',SP='/home/user/tests/';
+const wav=(()=>{const n=40000,b=Buffer.alloc(44+n);b.write('RIFF',0);b.writeUInt32LE(36+n,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(8000,28);b.writeUInt16LE(1,32);b.writeUInt16LE(8,34);b.write('data',36);b.writeUInt32LE(n,40);b.fill(128,44);return b})();
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev],acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));let hits=[];
+await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body><p>x</p></body></html>'}));
+await p.route('https://*.tts.speech.microsoft.com/**',r=>{const q=r.request();const k=q.headers()['ocp-apim-subscription-key'];hits.push((k==='GOOD'?'ok':'bad')+':'+(q.postData()||'').replace(/<[^>]+>/g,'').slice(0,25));if(k!=='GOOD')return r.fulfill({status:401,body:''});return r.fulfill({status:200,headers:{'content-type':'audio/mpeg','access-control-allow-origin':'*'},body:wav})});
+await p.goto('https://www.transfermarkt.com/');await p.addScriptTag({path:OUT});await p.waitForTimeout(1200);
+await p.evaluate(()=>{[...document.querySelectorAll('html > *, body > *')].forEach(e=>{if(e.shadowRoot)e.style.display='none'});window.__TMREAD.play(['قصة يورو 2004: اليونان فازت 1–0 على البرتغال. المدرب أوتو ريهاغل.','الهداف ميلان باروش بخمس أهداف.'],{title:'يورو 2004'})});await p.waitForTimeout(600);
+const S=s=>p.evaluate(s=>{const r=document.getElementById('tm-read').shadowRoot;return eval(s)},s);
+await S("r.querySelector('.cl').click()");await p.waitForTimeout(300);
+await S("(()=>{r.querySelector('.cs .k').value='WRONG';r.querySelector('.cs .g').value='westeurope';r.querySelector('.cs .sv').click()})()");await p.waitForTimeout(800);
+console.log(dev,'bad',await S("r.querySelector('.cs .ok').textContent"));
+await S("(()=>{r.querySelector('.cs .k').value='GOOD';r.querySelector('.cs .sv').click()})()");await p.waitForTimeout(3000);
+console.log('voices',await S("[...r.querySelectorAll('.vs option')].map(o=>o.textContent).join(',')+' sel='+r.querySelector('.vs').value"));
+console.log('bar',await S("r.querySelector('.b').innerText.replace(/\\n+/g,' | ')"));
+console.log('hits',hits.join(' ; '));const h0=hits.length;
+await S("r.querySelector('.pv').click()");await p.waitForTimeout(1500);
+const ct=()=>p.evaluate(()=>{return window.__TMREAD.__a?0:0});
+const t1=await S("(()=>{const a=[...document.querySelectorAll('audio')];return 1})()");
+await S("r.querySelector('.pp').click()");await p.waitForTimeout(100);
+const before=await p.evaluate(()=>window.__TMREAD.at());await p.waitForTimeout(800);
+await S("r.querySelector('.pp').click()");await p.waitForTimeout(300);
+const after=await p.evaluate(()=>window.__TMREAD.at());console.log('pause at',before,'resume ->',after,'btn',await S("r.querySelector('.pp').textContent"));
+console.log('ERR',errs);await ctx.close()}
+await b.close()})();
