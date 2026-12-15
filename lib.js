@@ -53,7 +53,7 @@ function strip(html){return String(html).replace(/<script\b[\s\S]*?<\/script>/gi
 /* الملف اللي بتنزّله بياخد أحدث أدوات العرض (الفلاتر، البطاقات…) بدل القديمة اللي انحفظت معه */
 function dlHtml(html,tool){try{tool=tool||detect(html);if(tool!=='ply'&&tool!=='car')return html;const nv=navFor(tool);if(typeof nv!=='function')return html;const s=strip(html),sc='<script>('+nv.toString()+')(document)<\/script>';return /<\/body>/i.test(s)?s.replace(/<\/body>(?![\s\S]*<\/body>)/i,()=>sc+'</body>'):s+sc}catch(e){return html}}
 function plyPos(h){const P={};const doc=new DOMParser().parseFromString(String(h).replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,''),'text/html');const lo=t=>{t=String(t||'').trim();const c=t.toUpperCase().replace(/[^A-Z]/g,'');if(/^(GK|G|TW)$/.test(c))return 'gk';if(/^(CB|LB|RB|LWB|RWB|SW|DF|D|IV|LV|RV)$/.test(c))return 'df';if(/^(DM|CM|AM|LM|RM|CDM|CAM|MF|M|DMF|ZM|OM)$/.test(c))return 'mf';if(/^(LW|RW|CF|SS|ST|FW|F|LA|RA|MS|HS)$/.test(c))return 'fw';if(/حارس|goal ?keeper|keeper/i.test(t))return 'gk';if(/وسط|ارتكاز|صانع|midfield|playmaker/i.test(t))return 'mf';if(/دفاع|ظهير|مدافع|back|defen/i.test(t))return 'df';if(/جناح|مهاجم|هجوم|حربة|wing|forward|striker|attack/i.test(t))return 'fw';return ''};let cur='';doc.querySelectorAll('tbody tr').forEach(tr=>{if(tr.classList.contains('tm9-sub')){cur=lo(tr.textContent);return}const a=tr.querySelector('a[href*="/spieler/"]');const m=a&&String(a.getAttribute('href')).match(/spieler\/(\d+)/);if(m&&cur&&!P[m[1]])P[m[1]]=cur});return P}
-function plyInfo(h){const I={};const CSSM={};h.replace(/\.(q\d+)\{background-image:url\((data:[^)]+)\)\}/g,(x,k,u)=>{CSSM[k]=u;return ''});const doc=new DOMParser().parseFromString(h.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,''),'text/html');[...doc.querySelectorAll('.vE tr'),...doc.querySelectorAll('tr')].forEach(tr=>{const pe=tr.querySelector('.tm9-person');const a=pe&&pe.querySelector('a[href*="/spieler/"]');const mm=a&&String(a.getAttribute('href')).match(/spieler\/(\d+)/);if(!mm||I[mm[1]])return;let ph='';const im=pe.querySelector('img:not(.tm9-flag)');if(im)ph=im.getAttribute('src')||'';else{const q=pe.querySelector('.qimg');if(q)ph=[...q.classList].map(c=>CSSM[c]).find(Boolean)||''}let nat=tr.getAttribute('data-nat')||'';if(!nat){const f=tr.querySelector('img.tm9-flag');nat=f?String(f.getAttribute('title')||'').replace(/\s*\((primary|2nd)\)\s*$/,''):''}I[mm[1]]={ph,nat}});return I}
+function plyInfo(h){const I={};const CSSM={};h.replace(/\.(q\d+)\{background-image:url\((data:[^)]+)\)\}/g,(x,k,u)=>{CSSM[k]=u;return ''});const doc=new DOMParser().parseFromString(h.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,''),'text/html');[...doc.querySelectorAll('.vE tr'),...doc.querySelectorAll('tr')].forEach(tr=>{const pe=tr.querySelector('.tm9-person');const a=pe&&pe.querySelector('a[href*="/spieler/"]');const mm=a&&String(a.getAttribute('href')).match(/spieler\/(\d+)/);if(!mm||I[mm[1]])return;let ph='';const im=pe.querySelector('img:not(.tm9-flag)');if(im)ph=im.getAttribute('src')||'';else{const q=pe.querySelector('.qimg');if(q)ph=[...q.classList].map(c=>CSSM[c]).find(Boolean)||''}let nat=tr.getAttribute('data-nat')||'';if(!nat){const f=tr.querySelector('img.tm9-flag');nat=f?String(f.getAttribute('title')||'').replace(/\s*\((primary|2nd)\)\s*$/,''):''}let fl='';{const f=tr.querySelector('img.tm9-flag,.tm9-flag');if(f){fl=f.tagName==='IMG'?(f.getAttribute('src')||''):([...f.classList].map(c=>CSSM[c]).find(Boolean)||'');if(!nat)nat=String(f.getAttribute('title')||'').replace(/\s*\((primary|2nd)\)\s*$/,'')}}I[mm[1]]={ph,nat,fl}});return I}
 function natcProf(){return new Promise(res=>{try{const r=indexedDB.open('tm-natc');r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};r.onerror=()=>res({});r.onsuccess=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv')){d.close();res({});return}try{const q=d.transaction('kv').objectStore('kv').get('prof');q.onsuccess=()=>{d.close();res(q.result||{})};q.onerror=()=>{d.close();res({})}}catch(e){d.close();res({})}}}catch(e){res({})}})}
 function clubKey(n){const f=window.__CLUBAR||(typeof CLUBAR==='function'?CLUBAR:null);n=String(n||'').replace(/\s+/g,' ').trim();return (f&&f(n))||(f&&f.key?f.key(n):n.toLowerCase())}
 /* مدرب كل فريق (من قائمة «المدربين» المحفوظة لنفس الدوري والموسم، وإلا من آخر نادي بمسيرات المدربين) + مسيرات كل المدربين */
@@ -77,7 +77,7 @@ async function coachInfo(m){const all=await list();const out={byClub:{},car:{}};
   const tx=e=>String(e&&e.textContent||'').replace(/\s+/g,' ').trim();const tid=a=>{const mm=a&&String(a.getAttribute('href')).match(/trainer\/(\d+)/);return mm?mm[1]:''};
   const pc=all.filter(x=>x.tool==='ply'&&x.kind==='coach'&&x.group===m.group&&String(x.season||'')===String(m.season||'')).sort((a,b)=>(b.at||0)-(a.at||0))[0];
   if(pc&&pc.id!==m.id){try{const {doc,src}=parse(String(await get(pc.id)));const nmA={};doc.querySelectorAll('.vA tr').forEach(tr=>{const a=tr.querySelector('a[href*="/trainer/"]');const id=tid(a);if(id&&!nmA[id])nmA[id]=tx(a)});
-    doc.querySelectorAll('table').forEach(tb=>{if(tb.closest('.vA'))return;const th=[...tb.querySelectorAll('thead th')].map(x=>tx(x).toLowerCase());const ci=th.findIndex(x=>/club|team|current/.test(x));tb.querySelectorAll('tbody tr').forEach(tr=>{const a=tr.querySelector('.tm9-person a[href*="/trainer/"]')||tr.querySelector('a[href*="/trainer/"]');const id=tid(a);if(!id)return;const tds=[...tr.children];const cl=ci>=0&&tds[ci]?tx(tds[ci]):'';if(!cl||cl==='—')return;const k=clubKey(cl);if(out.byClub[k])return;const pe=tr.querySelector('.tm9-person');const im=pe&&(pe.querySelector('img:not(.tm9-flag)')||pe.querySelector('.qimg'));out.byClub[k]={id,name:tx(a),nameA:nmA[id]||'',ph:src(im)};any=true})})}catch(e){}}
+    doc.querySelectorAll('table').forEach(tb=>{if(tb.closest('.vA'))return;const th=[...tb.querySelectorAll('thead th')].map(x=>tx(x).toLowerCase());const ci=th.findIndex(x=>/club|team|current/.test(x));tb.querySelectorAll('tbody tr').forEach(tr=>{const a=tr.querySelector('.tm9-person a[href*="/trainer/"]')||tr.querySelector('a[href*="/trainer/"]');const id=tid(a);if(!id)return;const tds=[...tr.children];const cl=ci>=0&&tds[ci]?tx(tds[ci]):'';if(!cl||cl==='—')return;const k=clubKey(cl);if(out.byClub[k])return;const pe=tr.querySelector('.tm9-person');const im=pe&&(pe.querySelector('img:not(.tm9-flag)')||pe.querySelector('.qimg'));const cf=tr.querySelector('img.tm9-flag,.tm9-flag');out.byClub[k]={id,name:tx(a),nameA:nmA[id]||'',ph:src(im),fl:src(cf),nat:cf?String(cf.getAttribute('title')||'').replace(/\s*\((primary|2nd)\)\s*$/,''):''};any=true})})}catch(e){}}
   const last={};for(const c of all.filter(x=>x.tool==='car'&&x.kind==='coach')){try{const {doc,src}=parse(String(await get(c.id)));[['A','.vA'],['E','.vE']].forEach(([L,sel])=>{doc.querySelectorAll(sel+' .snapcard').forEach(cd=>{const a=cd.querySelector('details.snapans a[href*="/trainer/"]');const id=tid(a);if(!id)return;const st=[...cd.querySelectorAll('.snapframe .step')].filter(x=>!x.closest('details.snapans')).map(x=>{const lg=x.querySelector('.clublogo');const en=lg?String(lg.getAttribute('aria-label')||lg.getAttribute('alt')||'').replace(/^شعار\s*/,'').trim():'';return{n:tx(x.querySelector('.name')),en,c:tx(x.querySelector('.country')),lg:src(lg),fl:src(x.querySelector('.country .flag,.country img,.country .qimg'))}}).filter(x=>x.n);if(!st.length)return;const o=out.car[id]||(out.car[id]={});if(!o[L]){o[L]=st;any=true}const h2=cd.querySelector('details.snapans h2');if(h2){if(L==='E')o.name=tx(h2);else o.nameA=tx(h2)}
       if(L==='E'){const l=st[st.length-1];const ln=l&&(l.en||l.n);if(ln&&!/without club|unknown|vereinslos|sin equipo|career break/i.test(ln)){const k=clubKey(ln);(last[k]=last[k]||new Set()).add(id)}}})})}catch(e){}}
   Object.keys(last).forEach(k=>{if(out.byClub[k]||last[k].size!==1)return;const id=[...last[k]][0];const o=out.car[id];out.byClub[k]={id,name:o.name||'',nameA:o.nameA||'',ph:''}});
@@ -137,7 +137,7 @@ body.snmini section h3,body.snmini section h2{font-size:16px!important;margin:6p
     // 🔳 كل الفريق بشاشة (قوائم اللاعبين)
     const cb=d.getElementById('snCards');if(cb&&!d.getElementById('tmMini')){const mb=d.createElement('button');mb.type='button';mb.id='tmMini';mb.textContent='🔳 كل الفريق بشاشة';const setM=on=>{d.body.classList.toggle('snmini',on);mb.className=on?'on':'';if(d.body.classList.contains('sncards'))cb.className=on?'':'on';try{localStorage.setItem('tmPlyMini','1'===String(+on)?'1':'0')}catch(e){}};mb.onclick=()=>{if(!d.body.classList.contains('sncards'))cb.click();setM(!d.body.classList.contains('snmini'))};cb.after(mb);const tb=d.getElementById('snTbl');if(tb)tb.addEventListener('click',()=>setM(false));let m0='1';try{m0=localStorage.getItem('tmPlyMini')||'1'}catch(e){}if(m0==='1'&&d.body.classList.contains('sncards'))setM(true)}};tryNav(0)}catch(e){}}
 /* 🗂 لوحة كل اللاعبين ومسيراتهم (زر إضافي بصفحة «مسيرات اللاعبين» المحفوظة، غير الأسئلة) */
-function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))return;d.__tmBoard=1;
+function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))return;d.__tmBoard=1;const YTH=/تحت ?\d|U\s?\d\d|أوليفا|Youth|Jugend|Juvenil|Primavera|Academy|أكاديمية|شباب|ناشئين|\bII\b| ب$| B$/i;
   const tx=e=>String(e&&e.textContent||'').replace(/\s+/g,' ').trim();
   const st=d.createElement('style');st.textContent=`
 #tmBoardBtn{flex:none;font-size:15px!important;padding:7px 12px!important;border-radius:10px;border:1px solid #b07d00;background:#fff3c4;color:#6b4800;font-weight:900;cursor:pointer;font-family:inherit}
@@ -169,6 +169,7 @@ function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))retur
 #tmBoard .ar{color:#9aa7ae;font-size:12px}
 #tmBoard .bl{margin:10px 2px 5px;font-size:16px;font-weight:900;color:#2b5d7a;border-bottom:1px solid #d4e0e8;padding-bottom:3px}
 #tmBoard .tl.co{background:#eef5fb;border:2px solid #9cc0dc}
+#tmBoard .th .nf{width:22px!important;height:15px!important;object-fit:cover;border-radius:2px;vertical-align:-2px;margin-inline-start:7px;box-shadow:0 0 0 1px rgba(0,0,0,.15);display:inline-block}
 #tmBoard .mut{color:#5b6b62;padding:20px;text-align:center}
 `;(d.head||d.body).append(st);
   const AR=()=>{const a=d.getElementById('snlgA');const v=d.querySelector(a&&!a.checked?'.vE':'.vA');return v||d.body};
@@ -193,11 +194,11 @@ function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))retur
     const tile=(p,k)=>{const t=d.createElement('div');t.className='tl'+(p.gold?' gold':'');const th=d.createElement('div');th.className='th';
       const kk=d.createElement('span');kk.className='k';kk.textContent=k;th.append(kk);
       let ph;if(p.ph){ph=d.createElement('img');ph.className='ph';ph.src=p.ph;ph.alt='';ph.loading='lazy';ph.referrerPolicy='no-referrer';ph.onerror=()=>{const s=d.createElement('span');s.className='ph';s.textContent='👤';ph.replaceWith(s)}}else{ph=d.createElement('span');ph.className='ph';ph.textContent=p.kind==='coach'?'👔':'👤'}th.append(ph);
-      const nn=d.createElement('span');nn.className='n';const b=d.createElement('b');b.textContent=(p.gold?'⭐ ':'')+(p.nm||'؟');nn.append(b);if(p.en){const s=d.createElement('small');s.textContent=p.en;nn.append(s)}th.append(nn);t.append(th);
-      const cr=d.createElement('div');cr.className='cr';p.steps.forEach((s,i)=>{if(i){const a=d.createElement('span');a.className='ar';a.textContent='←';cr.append(a)}const cs=d.createElement('span');cs.className='cs';const lg=s.querySelector('.clublogo');if(lg){const L=lg.cloneNode(true);L.removeAttribute('style');cs.append(L)}const nm=d.createElement('span');nm.textContent=tx(s.querySelector('.name'))||tx(s);cs.append(nm);const fl=s.querySelector('.country .flag,.country img,.country .qimg');if(fl){const F=fl.cloneNode(true);F.removeAttribute('style');F.classList.add('fg');F.title=tx(s.querySelector('.country'));cs.append(F)}const y=s.querySelector('.years,.yr,.season');if(y&&tx(y)){const ii=d.createElement('i');ii.textContent=' '+tx(y);cs.append(ii)}cr.append(cs)});t.append(cr);
+      const nn=d.createElement('span');nn.className='n';const b=d.createElement('b');b.textContent=(p.gold?'⭐ ':'')+(p.nm||'؟');nn.append(b);try{const PI=d.__plyInfo,x=PI&&p.id&&PI[p.id];if(x&&x.fl){const f=d.createElement('img');f.className='nf';f.src=x.fl;f.alt='';f.title=x.nat||'';b.append(f)}}catch(e){}if(p.en){const s=d.createElement('small');s.textContent=p.en;nn.append(s)}th.append(nn);t.append(th);
+      const cr=d.createElement('div');cr.className='cr';p.steps.forEach((s,i)=>{if(i){const a=d.createElement('span');a.className='ar';a.textContent='←';cr.append(a)}const cs=d.createElement('span');cs.className='cs';const lg=s.querySelector('.clublogo');if(lg){const L=lg.cloneNode(true);L.removeAttribute('style');cs.append(L)}const nm=d.createElement('span');nm.textContent=tx(s.querySelector('.name'))||tx(s);cs.append(nm);let fl=s.querySelector('.country .flag,.country img,.country .qimg');if(!fl&&YTH.test(tx(s))){for(let j=i+1;j<p.steps.length&&!fl;j++)fl=p.steps[j].querySelector('.country .flag,.country img,.country .qimg')}if(fl){const F=fl.cloneNode(true);F.removeAttribute('style');F.classList.add('fg');F.title=tx(s.querySelector('.country'));cs.append(F)}const y=s.querySelector('.years,.yr,.season');if(y&&tx(y)){const ii=d.createElement('i');ii.textContent=' '+tx(y);cs.append(ii)}cr.append(cs)});t.append(cr);
       t.onclick=()=>{try{const C=(W.parent&&W.parent.__TMCAR)||W.top.__TMCAR||W.__TMCAR;if(C&&p.id){C.show({kind:p.kind,id:p.id,name:p.en||p.nm,ph:p.ph});return}}catch(e){}const a=p.c.querySelector('details.snapans');if(a)a.open=true};return t};
-    const coTile=o=>{const t=d.createElement('div');t.className='tl co';const th=d.createElement('div');th.className='th';let ph;if(o.ph){ph=d.createElement('img');ph.className='ph';ph.src=o.ph;ph.alt='';ph.referrerPolicy='no-referrer';ph.onerror=()=>{const s=d.createElement('span');s.className='ph';s.textContent='👔';ph.replaceWith(s)}}else{ph=d.createElement('span');ph.className='ph';ph.textContent='👔'}th.append(ph);const nn=d.createElement('span');nn.className='n';const sm=d.createElement('small');sm.textContent='👔 المدرب';const b=d.createElement('b');b.textContent=o.nameA||o.name;nn.append(sm,b);if(o.nameA&&o.name&&o.nameA!==o.name){const e=d.createElement('small');e.textContent=o.name;nn.append(e)}th.append(nn);t.append(th);
-      const st=o.car&&(o.car.A||o.car.E);if(st&&st.length){const cr=d.createElement('div');cr.className='cr';st.forEach((x,i)=>{if(i){const a=d.createElement('span');a.className='ar';a.textContent='←';cr.append(a)}const cs=d.createElement('span');cs.className='cs';if(x.lg){const im=d.createElement('img');im.src=x.lg;im.alt='';cs.append(im)}const nm=d.createElement('span');nm.textContent=x.n;cs.append(nm);if(x.fl){const f=d.createElement('img');f.src=x.fl;f.alt='';f.className='fg';cs.append(f)}cr.append(cs)});t.append(cr)}
+    const coTile=o=>{const t=d.createElement('div');t.className='tl co';const th=d.createElement('div');th.className='th';let ph;if(o.ph){ph=d.createElement('img');ph.className='ph';ph.src=o.ph;ph.alt='';ph.referrerPolicy='no-referrer';ph.onerror=()=>{const s=d.createElement('span');s.className='ph';s.textContent='👔';ph.replaceWith(s)}}else{ph=d.createElement('span');ph.className='ph';ph.textContent='👔'}th.append(ph);const nn=d.createElement('span');nn.className='n';const sm=d.createElement('small');sm.textContent='👔 المدرب';const b=d.createElement('b');b.textContent=o.nameA||o.name;nn.append(sm,b);if(o.fl){const f=d.createElement('img');f.className='nf';f.src=o.fl;f.alt='';f.title=o.nat||'';b.append(f)}if(o.nameA&&o.name&&o.nameA!==o.name){const e=d.createElement('small');e.textContent=o.name;nn.append(e)}th.append(nn);t.append(th);
+      const st=o.car&&(o.car.A||o.car.E);if(st&&st.length){const cr=d.createElement('div');cr.className='cr';st.forEach((x,i)=>{if(i){const a=d.createElement('span');a.className='ar';a.textContent='←';cr.append(a)}const cs=d.createElement('span');cs.className='cs';if(x.lg){const im=d.createElement('img');im.src=x.lg;im.alt='';cs.append(im)}const nm=d.createElement('span');nm.textContent=x.n;cs.append(nm);const xf=x.fl||(YTH.test(x.n)?((st.slice(i+1).find(z=>z.fl)||{}).fl||''):'');if(xf){const f=d.createElement('img');f.src=xf;f.alt='';f.className='fg';cs.append(f)}cr.append(cs)});t.append(cr)}
       t.onclick=()=>{try{const C=(W.parent&&W.parent.__TMCAR)||W.top.__TMCAR;if(C&&o.id)C.show({kind:'coach',id:o.id,name:o.name,ph:o.ph})}catch(e){}};return t};
     const sx=p=>p.sx||(p.sx=nz(p.nm+' '+p.en+' '+p.steps.map(s=>s.textContent).join(' ')));let IO=null;
     const fill=(box,G,L,q,only)=>{const f=d.createDocumentFragment();
@@ -9591,6 +9592,186 @@ ARAB:{
 2021:'قطر بملاعب كأس العالم · أول نسخة فيفا · الجزائر 2–0 تونس بالتمديد · بوقرة · براهيمي',
 2025:'قطر · لوسيل قدام 84 ألف · المغرب 3–2 الأردن بالتمديد · السكتيوي · النشامى وصيف'}};
 for(const k in K){const C=EDST[k];if(!C)continue;for(const y in K[k]){const v=K[k][y];if(!v)continue;const s=C.ed[y];if(s&&!s.kw)s.kw=v.split(' · ')}}
+})();
+
+// ===== 🔑 كلمات مفتاحية (3): الدوريات الخمس 1992/93–2025/26 (المفتاح سنة نهاية الموسم) — من الخبرة ومطابقة لأبطال المكتبة =====
+(function(){
+const K={GB1:{
+1993:'أول موسم بريميرليغ · يونايتد أول دوري من 26 سنة · كانتونا من ليدز · شيرينغهام 22',
+1994:'أول ثنائية ليونايتد · آندي كول 34 مع نيوكاسل · كانتونا',
+1995:'بلاكبيرن · شيرر وساتون · فلوس جاك ووكر · يونايتد ضيّعها بآخر يوم بويست هام · كول 5 بمباراة 9–0 إبسويتش',
+1996:'«ما بتربح شي بالأولاد» · نيوكاسل كيغن ضيّع 12 نقطة · كانتونا رجع من الإيقاف · شيرر 31',
+1997:'يونايتد · شيرر لنيوكاسل رقم قياسي · بيكهام من نص الملعب · كانتونا اعتزل',
+1998:'فينغر أول موسم كامل · ثنائية أرسنال · أوفرمارس وبيركامب · أوين 18',
+1999:'الثلاثية · يورك وكول · يونايتد بآخر يوم على توتنهام · أوين ويورك وهاسلبانك 18',
+2000:'يونايتد بفارق 18 نقطة · كيفن فيليبس 30 مع سندرلاند · الحذاء الذهبي الأوروبي',
+2001:'يونايتد الثالث ورا بعض · بارتيز · هاسلبانك 23',
+2002:'ثنائية أرسنال · الحسم بأولد ترافورد · ويلتورد · سجّلوا بكل مباراة · هنري 24',
+2003:'يونايتد رجع على أرسنال · فان نيستلروي 25 · بيكهام آخر موسم',
+2004:'اللي ما بينغلبوا · 38 مباراة بلا خسارة · هنري 30 · أبراموفيتش وصل تشيلسي',
+2005:'مورينيو «السبيشل ون» · 95 نقطة · 15 هدف عليهم بس · تشيك ولامبارد · أول لقب من 50 سنة',
+2006:'تشيلسي بتحافظ · هنري 27 · آخر موسم بهايبري',
+2007:'يونايتد رجع · رونالدو أفضل لاعب · دروغبا 20',
+2008:'يونايتد · رونالدو 31 · سباق مع تشيلسي لآخر يوم',
+2009:'يونايتد الثالث ورا بعض · 18 لقب زي ليفربول · فان دير سار 14 مباراة نظيفة · أنيلكا 19',
+2010:'أنشيلوتي ثنائية · تشيلسي 103 هدف · 8–0 ويغان بآخر يوم · دروغبا 29',
+2011:'يونايتد 19 وتعدّى ليفربول · تشيتشاريتو · برباتوف وتيفيز 20',
+2012:'أغويرو 93:20 · سيتي أول لقب من 44 سنة · فارق الأهداف · 6–1 بأولد ترافورد · مانشيني',
+2013:'فيرغسون آخر موسم · اللقب 20 · فان بيرسي 26',
+2014:'بيليغريني · زلقة جيرارد · ليفربول سواريز 31 · سيتي 102 هدف',
+2015:'مورينيو رجع · تشيلسي · هازارد · كوستا وفابريغاس · أغويرو 26',
+2016:'ليستر 5000 لـ1 · رانييري · فاردي 11 مباراة ورا بعض · محرز وكانتي',
+2017:'كونتي 3 بالخلف · 13 فوز ورا بعض · كانتي · كين 29',
+2018:'سيتي 100 نقطة · غوارديولا · صلاح 32 رقم قياسي · دي بروين',
+2019:'سيتي 98 وليفربول 97 · صاروخ كومباني · الثلاثية المحلية · صلاح وماني وأوباميانغ 22',
+2020:'ليفربول أول دوري من 30 سنة · كورونا وملاعب فاضية · كلوب · فاردي 23',
+2021:'سيتي بلا جمهور · روبن دياز · كين هداف وصانع',
+2022:'آخر يوم 3–2 على فيلا · غوندوغان مرتين · ليفربول بنقطة · صلاح وسون 23',
+2023:'هالاند 36 رقم قياسي · الثلاثية · أرسنال تصدّر أغلب الموسم',
+2024:'4 ورا بعض لأول مرة · فودين أفضل لاعب · كلوب آخر موسم · هالاند 27',
+2025:'سلوت أول موسم · ليفربول العشرين زي يونايتد · صلاح 29 هداف وصانع',
+2026:'أرسنال أول لقب من 2004 · أرتيتا'},
+ES1:{
+1993:'دريم تيم كرويف · الثالث ورا بعض · ريال خسر بتينيريفي آخر يوم · بيبيتو 29',
+1994:'كرويف الرابع ورا بعض · دجوكيتش ضيّع جزاء ديبورتيفو بآخر دقيقة · روماريو 30 · 5–0 على ريال',
+1995:'فالدانو · زامورانو 28 · راؤول الصغير · 5–0 على برشلونة',
+1996:'ثنائية أتلتيكو · أنتيتش · بيتسي 31 · سيميوني لاعب',
+1997:'كابيلو · ريال 92 نقطة · رونالدو 34 مع برشلونة',
+1998:'فان خال · ريفالدو · فييري 24 مع أتلتيكو',
+1999:'فان خال مرتين · برشلونة بالمئوية · راؤول 25',
+2000:'ديبورتيفو أول لقب · إيروريتا · ماكاي · سالفا 27 مع راسينغ',
+2001:'ريال · فيغو انتقل من برشلونة · راؤول 24',
+2002:'فالنسيا أول لقب من 31 سنة · بينيتيز · أيمار · تريستان 21',
+2003:'ريال · رونالدو أول موسم · ديل بوسكي انطرد بعد اللقب · ماكاي 29',
+2004:'فالنسيا · بينيتيز · الدوري والكأس الأوروبية · رونالدو 24',
+2005:'ريكارد · رونالدينيو وإيتو · فورلان 25 مع فياريال',
+2006:'برشلونة بتحافظ · إيتو 26 · البرنابيو صفّق لرونالدينيو',
+2007:'كابيلو · ريال بالمواجهات · فان نيستلروي 25 · بيكهام آخر موسم',
+2008:'شوستر · برشلونة عمل ممر شرفي لريال · غويثا 27 مع مايوركا',
+2009:'غوارديولا أول موسم · 6–2 بالبرنابيو · الثلاثية · فورلان 32',
+2010:'برشلونة 99 نقطة · ريال بيليغريني 96 · ميسي 34',
+2011:'5–0 على مورينيو · غوارديولا الثالث · رونالدو 40 رقم قياسي',
+2012:'ريال 100 نقطة و121 هدف · مورينيو · ميسي 50 رقم قياسي',
+2013:'تيتو فيلانوفا · برشلونة 100 نقطة · ميسي 46 · سجّل بـ21 مباراة ورا بعض',
+2014:'أتلتيكو بآخر يوم بالكامب نو · راس غودين · سيميوني · دييغو كوستا',
+2015:'MSN · الثلاثية · لويس إنريكي · رونالدو 48',
+2016:'برشلونة بتحافظ · سواريز 40 كسر احتكار ميسي ورونالدو',
+2017:'زيدان · ريال · ميسي 37 · رونالدو',
+2018:'فالفيردي · خسارة وحدة بس بليفانتي · إنييستا آخر موسم · ميسي 34',
+2019:'فالفيردي · اللقب 26 · ميسي 36',
+2020:'كورونا · زيدان · ريال · ميسي 25 هداف وصانع',
+2021:'سيميوني · سواريز المطرود من برشلونة سجّل هدف اللقب · ميسي آخر موسم ببرشلونة · ميسي 30',
+2022:'أنشيلوتي · بنزيما 27 والكرة الذهبية · فينيسيوس',
+2023:'تشافي · أول لقب بعد ميسي · ليفاندوفسكي 23',
+2024:'أنشيلوتي · بيلينغهام أول موسم · جيرونا ثالث · دوفبيك 24',
+2025:'فليك · لامين يامال ورافينيا · مبابي 31 الحذاء الذهبي',
+2026:'فليك بتحافظ · برشلونة'},
+IT1:{
+1993:'كابيلو · ميلان 58 مباراة بلا خسارة · فان باستن انصاب · سينيوري 26',
+1994:'ميلان الثالث ورا بعض · سجّل 36 بس وانضرب 15 · سينيوري 23',
+1995:'ليبي أول موسم · يوفي أول لقب من 9 سنين · باتيستوتا سجّل بـ11 مباراة ورا بعض · ديل بييرو',
+1996:'ميلان · ويا وباجيو · بروتي وسينيوري 24',
+1997:'يوفي · زيدان أول موسم · إنزاغي 24 مع أتالانتا',
+1998:'يوفي · حادثة يوليانو ورونالدو · بيرهوف 27 مع أودينيزي',
+1999:'زاكيروني · ميلان رجع بآخر الموسم · لاتسيو ضيّعها · أموروسو 22',
+2000:'لاتسيو بآخر يوم · يوفي غرق بمطر بيروجيا · إريكسون · شيفتشينكو 24',
+2001:'روما الثالثة · باتيستوتا · توتي · كابيلو · كريسبو 26 مع لاتسيو',
+2002:'5 أيار · إنتر خسر بالأولمبيكو ويوفي أخذها · تريزيغيه وهوبنر 24',
+2003:'يوفي · نيدفيد · فييري 24',
+2004:'أنشيلوتي · ميلان · كاكا أول موسم · شيفتشينكو 24',
+2005:'كالتشيوبولي · اللقب انسحب من يوفي · لوكاريلي 24',
+2006:'كالتشيوبولي · إنتر أخذه بالمكتب · يوفي نزل الدرجة الثانية · لوكا توني 31',
+2007:'إنتر 97 نقطة · 17 فوز ورا بعض · يوفي بالدرجة الثانية · توتي 26 الحذاء الذهبي',
+2008:'مانشيني · إبراهيموفيتش بآخر يوم بمطر بارما · ديل بييرو 21',
+2009:'مورينيو أول موسم · إنتر الرابع ورا بعض · زلاتان 25',
+2010:'الثلاثية · ميليتو وسنايدر · مورينيو · دي ناتالي 29',
+2011:'أليغري · زلاتان · ميلان · دي ناتالي 28',
+2012:'كونتي · يوفي بلا خسارة · الملعب الجديد · بيرلو · زلاتان 28',
+2013:'كونتي مرتين · بيرلو وفيدال · كافاني 29 مع نابولي',
+2014:'يوفي 102 نقطة · كونتي التالت · إيموبيلي 22 مع تورينو',
+2015:'أليغري · ثنائية · توني بعمر 38 هداف',
+2016:'يوفي رجع من نص الجدول · الخامس ورا بعض · هيغواين 36 رقم قياسي',
+2017:'السادس ورا بعض · توتي آخر مباراة · دجيكو 29',
+2018:'السابع · يوفي 95 ونابولي 91 · بوفون آخر موسم · إيموبيلي وإيكاردي 29',
+2019:'رونالدو أول موسم · الثامن · كوالياريلا 26 بعمر 36',
+2020:'ساري · التاسع ورا بعض · كورونا · إيموبيلي 36 زي رقم هيغواين',
+2021:'كونتي · إنتر أول لقب من 11 سنة · لوكاكو · رونالدو 29',
+2022:'بيولي · ميلان أول لقب من 11 سنة · لياو وتونالي · إيموبيلي 27',
+2023:'سباليتي · نابولي أول لقب من 33 سنة · أوسيمين وكفاراتسخيليا',
+2024:'سيموني إنزاغي · النجمة الثانية (20 لقب) · حسموها بالديربي · لاوتارو 24',
+2025:'كونتي · نابولي · ماكتوميناي · ريتيغي 25',
+2026:'إنتر · كيفو · لاوتارو'},
+L1:{
+1993:'فيردر بريمن · ريهاغل · كيرستن ويبواه 20',
+1994:'بيكنباور مدرب طوارئ · بايرن · كونتس ويبواه 18',
+1995:'دورتموند أول لقب من 32 سنة · هيتسفيلد · زامر',
+1996:'دورتموند بتحافظ · زامر أفضل لاعب بأوروبا · بوبيتش 17',
+1997:'بايرن · تراباتوني · كلينسمان · كيرستن 22',
+1998:'كايزرسلاوترن بطل وهو صاعد · ريهاغل · مؤتمر تراباتوني الغاضب',
+1999:'هيتسفيلد · بايرن · بريتس 23',
+2000:'بايرن بآخر يوم · ليفركوزن خسر بأونترهاخينغ · هدف بالاك بمرماه',
+2001:'هدف أندرسون بالدقيقة 94 بهامبورغ · شالكه «بطل 4 دقايق» · بايرن',
+2002:'دورتموند · زامر مدرب · ليفركوزن «نيفركوزن» ضيّع كلشي',
+2003:'بايرن ثنائية · بالاك · إلبر',
+2004:'بريمن ثنائية · شاف · ميكو · آيلتون 28',
+2005:'ماغات · بايرن ثنائية · أليانز أرينا انفتح · مينتال 24',
+2006:'ماغات ثنائية ثانية · كلوزه 25',
+2007:'شتوتغارت · أرمين فيه · ماريو غوميز · جيكاس 20 مع بوخوم',
+2008:'هيتسفيلد · ريبيري وتوني · لوكا توني 24',
+2009:'فولفسبورغ أول لقب · ماغات · غرافيتي وجيكو 54 هدف',
+2010:'فان خال · روبن · جيكو 22',
+2011:'كلوب · دورتموند الشاب · غوميز 28',
+2012:'كلوب ثنائية · 5–2 على بايرن بنهائي الكأس · هونتيلار 29',
+2013:'هاينكس الثلاثية · 91 نقطة · كيسلينغ 25',
+2014:'غوارديولا · بطل بآذار · ليفاندوفسكي 20 مع دورتموند',
+2015:'غوارديولا · ماير 19 مع فرانكفورت',
+2016:'غوارديولا آخر موسم · ليفاندوفسكي 5 بـ9 دقايق · 30',
+2017:'أنشيلوتي · أوباميانغ 31',
+2018:'هاينكس رجع · السادس ورا بعض · ليفاندوفسكي 29',
+2019:'كوفاتش · السابع · دورتموند ضيّع فارق 9 نقاط',
+2020:'فليك · الثلاثية · كورونا · ليفاندوفسكي 34',
+2021:'ليفاندوفسكي 41 كسر رقم غيرد مولر · فليك · التاسع',
+2022:'ناغلسمان · العاشر ورا بعض · ليفاندوفسكي آخر موسم 35',
+2023:'توخيل · دورتموند تعادل مع ماينتس بآخر يوم · موسيالا بالدقيقة 89',
+2024:'ليفركوزن بلا خسارة · أول لقب · تشابي ألونسو · كين 36',
+2025:'كومباني · بايرن رجع · أول لقب لكين · مولر آخر موسم',
+2026:'كومباني بتحافظ · كين 36'},
+FR1:{
+1993:'فضيحة فالنسيان · مارسيليا انسحب منها اللقب · أبطال أوروبا · بوكشيتش 23',
+1994:'باريس · أرتور جورجي · جينولا وويا',
+1995:'نانت · الكرة الجماعية · كاريمبو وماكيليلي · لوكو 22',
+1996:'أوكسير ثنائية · غي رو · سوني أندرسون 21',
+1997:'موناكو · تيغانا · هنري الصغير · غيفارتش 22',
+1998:'لانس أول لقب · لوكليرك · غيفارتش 21',
+1999:'بوردو بآخر يوم · ويلتورد 22 · إيلي بو',
+2000:'موناكو · تريزيغيه · كلود بويل · سوني أندرسون 23',
+2001:'نانت · دونويكس · سوني أندرسون 22',
+2002:'ليون أول لقب · بداية 7 ورا بعض · سانتيني',
+2003:'ليون · لوغوين · جونينيو · نوندا 26',
+2004:'ليون الثالث · سيسيه 26 مع أوكسير',
+2005:'ليون الرابع · إيسيان · فراي 20',
+2006:'هولييه · ليون الخامس · باوليتا 21',
+2007:'ليون السادس · باوليتا 15',
+2008:'ليون السابع ورا بعض · بيران · بنزيما 20',
+2009:'بوردو · لوران بلان · غوركوف · جينياك 24',
+2010:'مارسيليا أول لقب من 1992 · ديشان · نيانغ 18',
+2011:'ليل ثنائية · رودي غارسيا · هازارد · موسى سو 25',
+2012:'مونبلييه · رونيه جيرار · جيرو 21 · باريس القطرية بالمركز الثاني',
+2013:'باريس أول لقب قطري · أنشيلوتي · زلاتان 30 · بيكهام آخر موسم',
+2014:'لوران بلان · زلاتان 26',
+2015:'لوران بلان · رباعية محلية · لاكازيت 27',
+2016:'بطل بآذار · 96 نقطة · زلاتان 38',
+2017:'موناكو · جارديم · مبابي الصغير وفالكاو · كافاني 35',
+2018:'إيمري · نيمار بـ222 مليون · كافاني 28',
+2019:'توخيل · مبابي 33',
+2020:'كورونا · الموسم انلغى بآذار · باريس بالمعدل',
+2021:'ليل · غالتييه · مبابي 27',
+2022:'بوتشيتينو · ميسي أول موسم · مبابي هداف وصانع',
+2023:'غالتييه · ميسي آخر موسم · مبابي 29',
+2024:'لويس إنريكي · مبابي آخر موسم 27',
+2025:'لويس إنريكي · الثلاثية مع الأبطال · ديمبيلي والكرة الذهبية · ديمبيلي وغرينوود 21',
+2026:'لويس إنريكي · باريس بتحافظ'}};
+for(const k in K){const C=EDST[k];if(!C)continue;for(const y in K[k]){const s=C.ed[y];if(s&&!s.kw)s.kw=K[k][y].split(' · ')}}
 })();
 
 // ===== هدافين الدوريات قبل 1992 (إسبانيا، إيطاليا، فرنسا، البوندسليغا) =====
