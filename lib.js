@@ -15251,12 +15251,32 @@ if (nt) { if (e.closest('.pp')) return; const c = o && o.c && o.c[sk]; if (!c) r
 const n = (o && o.n) || (M[id] && M[id][0]); if (!n) return; const f = flagFor({ name: n }); if (!f) return; e.dataset.nf = 1; e.prepend(h('span', { class: 'nf', title: n }, f + ' ')); }); };
 if (NATP.P && (nt || NATC.m)) go(); else Promise.all([natProf(), nt ? null : natLoad()]).then(go);
 }
+let LUFN = null, LUFK = null;
+function luFull(p) { if (!p) return ''; const n0 = String(p.name || '').trim(); const ab = x => /^([A-ZÀ-Ý][a-zà-ÿ]?\.\s*)+\S/.test(x) || /^\S+\s[A-ZÀ-Ý]\.$/.test(x);
+  if (!ab(n0)) return n0;
+  try { if (!LUFN || LUFK !== cur.key) { LUFK = cur.key; LUFN = new Map(); const put = q => { if (!q || !q.name) return; const k = String(pkey(q)); const o = LUFN.get(k); const nm = String(q.name).trim(); if (ab(nm)) return; if (!o || nm.length > o.length) LUFN.set(k, nm); };
+    (cur.data.matches || []).forEach(x => { const L = x.lineups; if (L) ['home', 'away'].forEach(sd => { const T = L[sd]; if (T) (T.starters || []).concat(T.subs || []).forEach(put); }); (x.goals || []).forEach(g => { put(g.p); put(g.a); }); (x.cards || []).forEach(c => put(c.p)); (x.subs || []).forEach(z => { put(z.in); put(z.out); }); }); }
+    const f = LUFN.get(String(pkey(p))); if (f) { const sn = n0.replace(/^([A-ZÀ-Ý][a-zà-ÿ]?\.\s*)+/, '').toLowerCase(); if (!sn || f.toLowerCase().includes(sn.split(' ').pop())) return f; } } catch (e) {}
+  return n0.replace(/^([A-ZÀ-Ý][a-zà-ÿ]?\.\s*)+/, '').replace(/\s[A-ZÀ-Ý]\.$/, '') || n0; }
+function luSay(n) { n = String(n || '').trim(); if (!n) return ''; if (!/[A-Za-zÀ-ÿ]/.test(n)) return n; try { return arNameOf(n) || autoAr(n) || n; } catch (e) { return n; } }
+function luLines(T) { const st = (T.starters || []).slice(); const ln = p => { const q = String(p.pos || '').toLowerCase(); if (/goal|torw|keeper/.test(q)) return 0; if (/back|verteid|defen|sweeper|libero/.test(q)) return 1; if (/midf|mittelf/.test(q)) return 2; if (/wing|forw|strik|stürm|außen|aussen|attack/.test(q)) return 3; return -1; };
+  if (st.every(p => ln(p) >= 0)) return [0, 1, 2, 3].map(i => st.filter(p => ln(p) === i));
+  const F = String(T.formation || '').match(/\d/g); const fn = F ? F.map(Number) : null; let ord = st;
+  if (st.filter(p => p.xy).length === st.length && st.length >= 10) ord = st.slice().sort((a, b) => b.xy[1] - a.xy[1]);
+  if (fn && fn.reduce((a, b) => a + b, 0) === ord.length - 1) { const out = [[ord[0]], [], [], []]; let i = 1; fn.forEach((c, j) => { const g = j === 0 ? 1 : j === fn.length - 1 ? 3 : 2; out[g].push(...ord.slice(i, i + c)); i += c; }); return out; }
+  const g0 = st.filter(p => ln(p) === 0); if (g0.length) return [g0, st.filter(p => ln(p) !== 0), [], []]; return st.length ? [[st[0]], st.slice(1), [], []] : [[], [], [], []]; }
+function luSpeak(m, sides) { const M = marks(m); const parts = []; const nm = p => luSay(luFull(p));
+  sides.forEach(([k, team]) => { const T = m.lineups[k]; if (!T) return; parts.push('تشكيلة ' + luSay(tname(team)) + (T.formation ? '، بخطة ' + (String(T.formation).match(/\d/g) || []).join(' ') : '') + '.'); if (T.coach) parts.push('المدرب: ' + luSay(T.coach) + '.');
+    const G = luLines(T); const lab = ['الحارس', 'الدفاع', 'الوسط', 'الهجوم']; G.forEach((g, i) => { if (!g.length) return; parts.push((g.length > 1 && i === 0 ? 'الحراس' : (i === 1 && !G[2].length && !G[3].length ? 'باقي اللاعبين' : lab[i])) + ': ' + g.map(nm).join('، ') + '.'); });
+    const on = (T.subs || []).filter(p => { const x = M.get(pkey(p)); return x && x.on; }); if (on.length) parts.push('ونزلوا بدلاء: ' + on.map(p => nm(p) + ' بالدقيقة ' + String(M.get(pkey(p)).on).replace(/[^\d+]/g, '').replace('+', ' و ')).join('، ') + '.'); });
+  return parts; }
+function luBtn(m, sides, lab) { return h('button', { class: 'btn sm lurd', type: 'button', title: 'اسمع التشكيلة', onclick: e => { e.stopPropagation(); const R = window.__TMREAD; if (!R) return; R.play(luSpeak(m, sides), { title: 'تشكيلة ' + luSay(tname(m.home)) + ' × ' + luSay(tname(m.away)) }); } }, lab || '🎧'); }
 function lineupView(m) {
 const L = m.lineups;
 const sides = L ? [['home', m.home], ['away', m.away]].filter(([k]) => L[k] && ((L[k].starters || []).length || (L[k].subs || []).length)) : [];
 if (!sides.length) return h('div', { class: 'muted small' }, 'التشكيلات غير متوفرة لهذه المباراة (إما غير منشورة على الموقع أو لم يتعرف عليها السكريبت).');
 const M = marks(m);
-const wrap = h('div', { class: 'lu' });
+const wrap = h('div', { class: 'lu' }); if (window.__TMREAD) wrap.append(h('div', { class: 'row' }, luBtn(m, sides, sides.length > 1 ? '🎧 اسمع التشكيلتين' : '🎧 اسمع التشكيلة')));
 if (sides.length === 1) wrap.append(h('div', { class: 'banner' }, h('span', null, 'تشكيلة ' + tname(sides[0][0] === 'home' ? m.away : m.home) + ' غير متوفرة لهذه المباراة على الموقع (شائع بالمباريات القديمة).' + (L.unsure ? ' ملاحظة: نسب الموقع التشكيلة الموجودة لـ' + tname(sides[0][0] === 'home' ? m.home : m.away) + ' بالتخمين.' : ''))));
 const okP = ([k]) => (L[k].starters || []).filter(p => p.xy).length >= 7;
 const both = sides.length === 2 && sides.every(okP);
@@ -15274,7 +15294,7 @@ if (anyPitch) wrap.append(h('label', { class: 'tog' }, h('input', { type: 'check
 sides.forEach(([k, team]) => {
 const T = L[k], st = T.starters || [], sb = T.subs || []; const cp = capIn(T, team); const capE2 = p => cp && cp.k === String(pkey(p)) ? h('em', { class: 'capb' + (cp.sure ? '' : ' q'), title: cp.sure ? 'الكابتن' : 'كابتن الفريق بأغلب مباريات الموسم' }, 'C') : null;
 const blk = h('section', { class: 'card pad lut' });
-blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), h('span', { class: 'spacer' }), T.formation ? h('small', { class: 'num' }, T.formation) : null, T.coach ? h('small', { class: 'cvco', 'data-coach': T.coach, title: 'اكبس تطلع مسيرته' }, '👔 المدرب: ', bdi(T.coach)) : null));
+blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), window.__TMREAD ? luBtn(m, [[k, team]]) : null, h('span', { class: 'spacer' }), T.formation ? h('small', { class: 'num' }, T.formation) : null, T.coach ? h('small', { class: 'cvco', 'data-coach': T.coach, title: 'اكبس تطلع مسيرته' }, '👔 المدرب: ', bdi(T.coach)) : null));
 const pos = st.filter(p => p.xy);
 if (!both && pos.length >= 7) {
 blk.append(h('div', { class: 'pitch' }, pos.map(p => {
@@ -15285,7 +15305,7 @@ return h('div', { class: 'pp', style: `left:${Math.max(7, Math.min(93, p.xy[0] +
 }
 const row = p => {
 const mk = M.get(pkey(p)) || {};
-return h('div', { class: 'pl' }, h('span', { class: 'no' }, p.num || ''), h('span', { 'data-pid': String(pkey(p)) }, bdi(p.name), capE2(p), p.pos ? h('span', { class: 'ps' }, ' · ' + posAr(p.pos)) : null),
+return h('div', { class: 'pl' }, h('span', { class: 'no' }, p.num || ''), h('span', { 'data-pid': String(pkey(p)) }, bdi(luFull(p)), capE2(p), p.pos ? h('span', { class: 'ps' }, ' · ' + posAr(p.pos)) : null),
 h('span', { class: 'mk' }, mk.g ? h('span', { html: ICON_GOAL }) : null, mk.g > 1 ? '×' + mk.g : null, mk.a ? h('span', { class: 'tag' }, 'صنع') : null, mk.y ? h('i', { class: 'ci y' }) : null, mk.r ? h('i', { class: 'ci r' }) : null, mk.off ? h('span', null, '▼' + mk.off) : null, mk.on ? h('span', null, '▲' + mk.on) : null));
 };
 if (st.length) { blk.append(h('div', { class: 'subh' }, 'التشكيلة الأساسية')); st.forEach(p => blk.append(row(p))); }

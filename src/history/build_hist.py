@@ -323,6 +323,31 @@ rep("sc.scrollTop = y;\nstore.set('tmv-state'","sc.scrollTop = y; try { sc.style
 # ===== 🏳️ علم جنسية اللاعب والمدرب جنب اسمه بلوحة المسيرات (طلب المستخدم)
 rep("I[mm[1]]={ph,nat}","let fl='';{const f=tr.querySelector('img.tm9-flag,.tm9-flag');if(f){fl=f.tagName==='IMG'?(f.getAttribute('src')||''):([...f.classList].map(c=>CSSM[c]).find(Boolean)||'');if(!nat)nat=String(f.getAttribute('title')||'').replace(/\\s*\\((primary|2nd)\\)\\s*$/,'')}}I[mm[1]]={ph,nat,fl}")
 rep("out.byClub[k]={id,name:tx(a),nameA:nmA[id]||'',ph:src(im)}","const cf=tr.querySelector('img.tm9-flag,.tm9-flag');out.byClub[k]={id,name:tx(a),nameA:nmA[id]||'',ph:src(im),fl:src(cf),nat:cf?String(cf.getAttribute('title')||'').replace(/\\s*\\((primary|2nd)\\)\\s*$/,''):''}")
+# ===== 🎧 قارئ التشكيلات (طلب المستخدم): بالترتيب حارس ← دفاع ← وسط ← هجوم ← البدلاء اللي نزلوا، والأسماء المختصرة («D. Maradona») بتنكمّل من باقي مباريات الموسم
+rep("function lineupView(m) {",r"""let LUFN = null, LUFK = null;
+function luFull(p) { if (!p) return ''; const n0 = String(p.name || '').trim(); const ab = x => /^([A-ZÀ-Ý][a-zà-ÿ]?\.\s*)+\S/.test(x) || /^\S+\s[A-ZÀ-Ý]\.$/.test(x);
+  if (!ab(n0)) return n0;
+  try { if (!LUFN || LUFK !== cur.key) { LUFK = cur.key; LUFN = new Map(); const put = q => { if (!q || !q.name) return; const k = String(pkey(q)); const o = LUFN.get(k); const nm = String(q.name).trim(); if (ab(nm)) return; if (!o || nm.length > o.length) LUFN.set(k, nm); };
+    (cur.data.matches || []).forEach(x => { const L = x.lineups; if (L) ['home', 'away'].forEach(sd => { const T = L[sd]; if (T) (T.starters || []).concat(T.subs || []).forEach(put); }); (x.goals || []).forEach(g => { put(g.p); put(g.a); }); (x.cards || []).forEach(c => put(c.p)); (x.subs || []).forEach(z => { put(z.in); put(z.out); }); }); }
+    const f = LUFN.get(String(pkey(p))); if (f) { const sn = n0.replace(/^([A-ZÀ-Ý][a-zà-ÿ]?\.\s*)+/, '').toLowerCase(); if (!sn || f.toLowerCase().includes(sn.split(' ').pop())) return f; } } catch (e) {}
+  return n0.replace(/^([A-ZÀ-Ý][a-zà-ÿ]?\.\s*)+/, '').replace(/\s[A-ZÀ-Ý]\.$/, '') || n0; }
+function luSay(n) { n = String(n || '').trim(); if (!n) return ''; if (!/[A-Za-zÀ-ÿ]/.test(n)) return n; try { return arNameOf(n) || autoAr(n) || n; } catch (e) { return n; } }
+function luLines(T) { const st = (T.starters || []).slice(); const ln = p => { const q = String(p.pos || '').toLowerCase(); if (/goal|torw|keeper/.test(q)) return 0; if (/back|verteid|defen|sweeper|libero/.test(q)) return 1; if (/midf|mittelf/.test(q)) return 2; if (/wing|forw|strik|stürm|außen|aussen|attack/.test(q)) return 3; return -1; };
+  if (st.every(p => ln(p) >= 0)) return [0, 1, 2, 3].map(i => st.filter(p => ln(p) === i));
+  const F = String(T.formation || '').match(/\d/g); const fn = F ? F.map(Number) : null; let ord = st;
+  if (st.filter(p => p.xy).length === st.length && st.length >= 10) ord = st.slice().sort((a, b) => b.xy[1] - a.xy[1]);
+  if (fn && fn.reduce((a, b) => a + b, 0) === ord.length - 1) { const out = [[ord[0]], [], [], []]; let i = 1; fn.forEach((c, j) => { const g = j === 0 ? 1 : j === fn.length - 1 ? 3 : 2; out[g].push(...ord.slice(i, i + c)); i += c; }); return out; }
+  const g0 = st.filter(p => ln(p) === 0); if (g0.length) return [g0, st.filter(p => ln(p) !== 0), [], []]; return st.length ? [[st[0]], st.slice(1), [], []] : [[], [], [], []]; }
+function luSpeak(m, sides) { const M = marks(m); const parts = []; const nm = p => luSay(luFull(p));
+  sides.forEach(([k, team]) => { const T = m.lineups[k]; if (!T) return; parts.push('تشكيلة ' + luSay(tname(team)) + (T.formation ? '، بخطة ' + (String(T.formation).match(/\d/g) || []).join(' ') : '') + '.'); if (T.coach) parts.push('المدرب: ' + luSay(T.coach) + '.');
+    const G = luLines(T); const lab = ['الحارس', 'الدفاع', 'الوسط', 'الهجوم']; G.forEach((g, i) => { if (!g.length) return; parts.push((g.length > 1 && i === 0 ? 'الحراس' : (i === 1 && !G[2].length && !G[3].length ? 'باقي اللاعبين' : lab[i])) + ': ' + g.map(nm).join('، ') + '.'); });
+    const on = (T.subs || []).filter(p => { const x = M.get(pkey(p)); return x && x.on; }); if (on.length) parts.push('ونزلوا بدلاء: ' + on.map(p => nm(p) + ' بالدقيقة ' + String(M.get(pkey(p)).on).replace(/[^\d+]/g, '').replace('+', ' و ')).join('، ') + '.'); });
+  return parts; }
+function luBtn(m, sides, lab) { return h('button', { class: 'btn sm lurd', type: 'button', title: 'اسمع التشكيلة', onclick: e => { e.stopPropagation(); const R = window.__TMREAD; if (!R) return; R.play(luSpeak(m, sides), { title: 'تشكيلة ' + luSay(tname(m.home)) + ' × ' + luSay(tname(m.away)) }); } }, lab || '🎧'); }
+function lineupView(m) {""")
+rep("const wrap = h('div', { class: 'lu' });\nif (sides.length === 1)","const wrap = h('div', { class: 'lu' }); if (window.__TMREAD) wrap.append(h('div', { class: 'row' }, luBtn(m, sides, sides.length > 1 ? '🎧 اسمع التشكيلتين' : '🎧 اسمع التشكيلة')));\nif (sides.length === 1)")
+rep("blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), h('span', { class: 'spacer' }),","blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), window.__TMREAD ? luBtn(m, [[k, team]]) : null, h('span', { class: 'spacer' }),")
+rep("h('span', { 'data-pid': String(pkey(p)) }, bdi(p.name), capE2(p)","h('span', { 'data-pid': String(pkey(p)) }, bdi(luFull(p)), capE2(p)")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
