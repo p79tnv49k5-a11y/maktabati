@@ -1787,7 +1787,7 @@ async function loadPeople(prog){if(PEOPLE)return PEOPLE;const P=new Map(),Cc=new
   // شعارات كل أندية المسيرات (إذا بنعرف رقم النادي بترانسفيرماركت)
   try{const wp=id=>'https://tmssl.akamaized.net/images/wappen/small/'+id+'.png';const put1=n=>{const id=n&&CID.get(ckey(n));if(id)imgPut(n,wp(id),'c')};P.forEach(p=>(p.clubs||[]).forEach(c=>put1(c.n)));Cc.forEach(p=>(p.clubs||[]).forEach(c=>put1(c.n)));CN.forEach(d=>put1(d))}catch(e){}
   PEOPLE={P,Cc,cur,R,CN,PM,CID,LC,RY,SQP,isNT};return PEOPLE}
-function genCareers(B,D){const {P,Cc,cur:curL,R,CN}=D;let n=0;const cur={};curL.forEach(x=>{const L=x.lg;((cur[L]=cur[L]||{})[x.team]=cur[L][x.team]||[]).push(x.name)});
+function genCareers(B,D){const {P,Cc,cur:curL,R,CN}=D;let n=0;const cur={};curL.forEach(x=>{if(RETS&&!RETS.ok(x.id,ckey(x.team),0))return;const L=x.lg;((cur[L]=cur[L]||{})[x.team]=cur[L][x.team]||[]).push(x.name)});
   const dkP='CAR:p',dkC='CAR:c',dkN='NOW',NP='🧭 مسيرات اللاعبين';
   const clean=cs=>cs.filter(c=>!YOUTH.test(c.n));
   for(const p of P.values()){const cs=clean(p.clubs);if(cs.length<2)continue;n++;const add=q=>B.add(dkP,NP,'car',Object.assign({g:'P|'+p.id},q));
@@ -1811,9 +1811,14 @@ function genCareers(B,D){const {P,Cc,cur:curL,R,CN}=D;let n=0;const cur={};curL.
   });
   return n}
 // تشكيلة كل نادي لحال (من نسخ أداة اللاعبين) — مقسّمة بالمراكز والجنسيات + «وين بيلعب؟»
-async function genSquads(B,D){let n=0;const sq=(await kv('kv','squadCur').catch(()=>null))||{};const LIVEK=new Map();Object.keys(sq).forEach(c=>{if((sq[c].L||[]).length>=11&&!sq[c].far)LIVEK.set(ckey(c),c)});
+const SQMAX=45*DAY;let RETS=null;async function retSets(){const R=new Set(),N=new Map();const sid=x=>String(x==null?'':x).replace(/^p/,'');
+  try{const M=(await kv('kv','carLive'))||{};Object.keys(M).forEach(id=>{const e=M[id],s=e&&e.st;if(!s||!s.length)return;const L=s[s.length-1];if(L.end==='r')R.add(sid(id));else if(!L.end&&L.n)N.set(sid(id),{k:ckey(L.n),at:e.at||0})})}catch(e){}
+  try{const F=(await kv('kv','favCar'))||{};Object.values(F).forEach(e=>{if(!e||e.kind!=='player'||!e.id||!e.st||!e.st.length)return;const L=e.st[e.st.length-1];if(L.end==='r')R.add(sid(e.id));else if(!L.end&&L.n&&!N.has(sid(e.id)))N.set(sid(e.id),{k:ckey(L.n),at:e.at||0})})}catch(e){}
+  try{carLib().P.forEach((x,id)=>{const c=x.clubs||[],L=c[c.length-1];if(L&&/retired|karriereende/i.test(L.n||''))R.add(sid(id))})}catch(e){}
+  RETS={R,N,ok:(id,ck,at)=>{const i=sid(id);if(!i)return true;if(R.has(i))return false;const m=N.get(i);if(m&&ck&&m.k&&m.at>(at||0)&&m.k!==ck)return false;return true}};return RETS}
+async function genSquads(B,D){let n=0;const RS=RETS||await retSets();const sq0=(await kv('kv','squadCur').catch(()=>null))||{};const sq={};Object.keys(sq0).forEach(c=>{const e=sq0[c];if(!e||Date.now()-(e.at||0)>SQMAX)return;const ck=ckey(c);sq[c]=Object.assign({},e,{L:(e.L||[]).filter(x=>x&&RS.ok(x.id,ck,e.at))})});const LIVEK=new Map();Object.keys(sq).forEach(c=>{if((sq[c].L||[]).length>=11&&!sq[c].far)LIVEK.set(ckey(c),c)});
   const PL={gk:'حراس',df:'مدافعين',mf:'لاعبين وسط',fw:'مهاجمين'},PO={gk:0,df:1,mf:2,fw:3,xx:4};const by=new Map();
-  (D.cur||[]).forEach(x=>{const k=ckey(x.team);if(!k)return;let o=by.get(k);if(!o){o={team:x.team,lg:x.lg,L:[],ids:new Set()};by.set(k,o)}if(o.ids.has(x.id))return;o.ids.add(x.id);const m=(D.PM&&D.PM.get(x.id))||{},p=D.P.get(x.id);const name=(p&&p.name)||x.name;o.L.push({name,pos:m.pos||'',g:posG(m.pos),nat:m.nat||'',star:!!(p&&p.star)||starOf(name)})});
+  (D.cur||[]).forEach(x=>{const k=ckey(x.team);if(!k||!RS.ok(x.id,k,0))return;let o=by.get(k);if(!o){o={team:x.team,lg:x.lg,L:[],ids:new Set()};by.set(k,o)}if(o.ids.has(x.id))return;o.ids.add(x.id);const m=(D.PM&&D.PM.get(x.id))||{},p=D.P.get(x.id);const name=(p&&p.name)||x.name;o.L.push({name,pos:m.pos||'',g:posG(m.pos),nat:m.nat||'',star:!!(p&&p.star)||starOf(name)})});
   // إذا في تشكيلة من الجلب الحي لنفس النادي: هي المصدر الوحيد إله (عشان ما تختلط قائمتين)
   LIVEK.forEach((c,k)=>{const o=by.get(k)||{team:c,lg:''};o.L=(sq[c].L||[]).filter(x=>x&&x.name).map(x=>({name:x.name,pos:x.pos||'',g:posG(x.pos),nat:x.nat||'',star:starOf(x.name)}));by.set(k,o)});
   const tag=(dk,lg)=>{const o=B.D.get(dk);if(o&&lg&&!o.sub)o.sub=lg};
@@ -1893,7 +1898,7 @@ async function build(prog){const B=Bank();imgReset();const st={tours:0,finals:0,
   try{st.ed=genEd(B);genUefa(B)}catch(e){}
   PAGG=new Map();PNAMES=null;try{await natcProf()}catch(e){}prog('⏳ بقرأ مكتبة البطولات…');st.tours=await eachIn('tm-viewer','tours',(k,v)=>{const d=v&&v.data;if(d&&d.matches&&d.matches.length){genTour(B,d,finKeys);if(st.tours%3===0)prog('⏳ البطولات: '+(st.tours+1)+' — '+T(d.meta&&d.meta.name)+' '+T(d.meta&&d.meta.seasonLabel))}});
   try{const urls=[...IMGC.entries()].filter(([k,v])=>/^https?:/.test(v.s));if(urls.length){const d=await openDB('tm-viewer');if(d&&d.objectStoreNames.contains('assets')){await new Promise(res=>{const t=d.transaction('assets'),o=t.objectStore('assets');urls.forEach(([k,v])=>{const q=o.get(v.s);q.onsuccess=()=>{if(q.result&&/^data:/.test(q.result))v.s=q.result}});t.oncomplete=res;t.onerror=res});d.close()}else if(d)d.close()}}catch(e){}
-  try{genAgg(B)}catch(e){}prog('⏳ بقرأ المسيرات وجمع اللاعبين…');try{PEOPLE=null;REVAR=null;const D=await loadPeople(prog);st.players=genCareers(B,D)}catch(e){prog('⚠️ المسيرات: '+(e&&e.message||e));await sleep(1500)}
+  try{genAgg(B)}catch(e){}prog('⏳ بقرأ المسيرات وجمع اللاعبين…');try{RETS=null;await retSets()}catch(e){}try{PEOPLE=null;REVAR=null;const D=await loadPeople(prog);st.players=genCareers(B,D)}catch(e){prog('⚠️ المسيرات: '+(e&&e.message||e));await sleep(1500)}
   prog('⏳ بقرأ الجوائز…');try{st.awards=await genAwards(B)}catch(e){}
   try{st.live=await genLive(B)}catch(e){}
   try{st.top=await genTop(B)}catch(e){}
@@ -2000,7 +2005,7 @@ img.qi:not([src]){display:none}
 .qp .toast{position:fixed;top:30%;left:50%;transform:translateX(-50%);background:#111c;color:#fff;padding:14px 22px;border-radius:16px;font-size:20px;font-weight:900;z-index:9;animation:qpop .3s ease;pointer-events:none}
 `;
 let API=null,ROOT=null,META=null;
-async function bankOf(deckIds){const out=[];for(const id of deckIds){if(id==='SAVED:car'){(SAVEDQ||[]).forEach(q=>out.push(q));continue}const qs=await kv('bank',id).catch(()=>null);if(qs)qs.forEach(q=>out.push(q))}return out}
+async function bankOf(deckIds){const out=[];for(const id of deckIds){if(id==='SAVED:car'){(SAVEDQ||[]).forEach(q=>out.push(q));continue}const qs=await kv('bank',id).catch(()=>null);if(qs)qs.forEach(q=>out.push(q))}return out.filter(q=>!isBad(q.i))}
 function qH(q){return H('div',{class:'qq'},q.big?H('div',{class:'bigstar'},'🌟',H('span',null,'مواجهة مميزة')):null,rich(q.q))}
 function rc(e,...k){e.replaceChildren(...k.flat().filter(x=>x!=null&&x!==false));hyd(e)}
 function toast(host,t){const e=H('div',{class:'toast'},t);host.append(e);setTimeout(()=>e.remove(),1100)}
@@ -9287,10 +9292,13 @@ async function deck(d){const b=ROOT;const qs=await bankOf(d.dids||[d.id]);const 
 function stage(title,onExit){if(API&&API.top)API.top.style.display='none';const prog=H('i',{style:'width:0%'});const pills=H('div',{class:'hr'});const body=H('div',{class:'pb'});const P=H('div',{class:'qp'},H('div',{class:'ph'},H('button',{onclick:()=>exit()},'✕'),H('b',null,title),H('div',{class:'sp'}),pills),H('div',{class:'prog'},prog),body);ROOT.getRootNode().querySelector('.w').append(P);
   let keyH=null;const exit=()=>{if(keyH)document.removeEventListener('keydown',keyH);P.remove();if(API&&API.top)API.top.style.display='';(onExit||EXITH||home)()};
   return{P,body,pills,prog,exit,setKeys(f){if(keyH)document.removeEventListener('keydown',keyH);keyH=e=>{const t=e.composedPath&&e.composedPath()[0];if(t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName))return;f(e)};document.addEventListener('keydown',keyH)}}}
-let ALLQ=null,EXITH=null;async function pool(list,opts){if(list)return list;if(!ALLQ){const ids=META?META.decks.flatMap(d=>d.dids||[d.id]):[];ALLQ=await bankOf(ids)}return ALLQ}
+let ALLQ=null,EXITH=null;async function pool(list,opts){if(list)return list.filter(q=>!isBad(q.i));if(!ALLQ){const ids=META?META.decks.flatMap(d=>d.dids||[d.id]):[];ALLQ=await bankOf(ids)}return ALLQ.filter(q=>!isBad(q.i))}
 function order(qs,o){const t=Date.now();let L=qs;if(o.wrong)L=qs.filter(q=>SRS[q.i]&&SRS[q.i].bad>0&&SRS[q.i].b<3);const due=shuffle(L.filter(q=>SRS[q.i]&&SRS[q.i].due<=t)),nw=L.filter(q=>!SRS[q.i]);const easy=shuffle(nw.filter(q=>q.v===1)),mid=shuffle(nw.filter(q=>q.v===2)),hard=shuffle(nw.filter(q=>q.v>=3));if(o.dueOnly&&due.length)return due;if(o.wrong)return shuffle(L);const mixNew=[];while(easy.length||mid.length||hard.length){if(easy.length)mixNew.push(easy.pop());if(easy.length)mixNew.push(easy.pop());if(mid.length)mixNew.push(mid.pop());if(hard.length&&mixNew.length%4===0)mixNew.push(hard.pop());if(!easy.length&&!mid.length&&hard.length)mixNew.push(hard.pop())}const later=shuffle(L.filter(q=>SRS[q.i]&&SRS[q.i].due>t));return due.concat(mixNew,later)}
 function isFav(id){return !!(ST.fav&&ST.fav[id])}
-function favBtn(q){const b=H('button',{class:'fav'});const upd=()=>{b.textContent=isFav(q.i)?'⭐ محفوظ':'☆ احفظ السؤال';b.classList.toggle('on',isFav(q.i))};b.onclick=e=>{e.stopPropagation();ST.fav=ST.fav||{};if(ST.fav[q.i])delete ST.fav[q.i];else ST.fav[q.i]=Date.now();persist();upd()};upd();return b}
+function isBad(id){return !!(ST.bad&&ST.bad[id])}
+function badBtn(q){const b=H('button',{class:'fav',title:'المعلومة غلط أو قديمة: بيشيل السؤال من كل التدريب'});const upd=()=>{b.textContent=isBad(q.i)?'🚫 انشال (اكبس لترجّعه)':'⚠️ غلط';b.classList.toggle('on',isBad(q.i))};b.onclick=e=>{e.stopPropagation();ST.bad=ST.bad||{};if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};upd();return b}
+function favBtn(q){return H('span',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},favBtn0(q),badBtn(q))}
+function favBtn0(q){const b=H('button',{class:'fav'});const upd=()=>{b.textContent=isFav(q.i)?'⭐ محفوظ':'☆ احفظ السؤال';b.classList.toggle('on',isFav(q.i))};b.onclick=e=>{e.stopPropagation();ST.fav=ST.fav||{};if(ST.fav[q.i])delete ST.fav[q.i];else ST.fav[q.i]=Date.now();persist();upd()};upd();return b}
 async function startBell(list,o){o=o||{};let qs=(await pool(list,o)).filter(q=>q.k==='b'&&!(ST.meh&&ST.meh[q.i]));if(o.fav)qs=qs.filter(q=>isFav(q.i));let OQ=o.seq?qs:o.fav?shuffle(qs):order(qs,o);if(o.mix&&META){const gm={};META.decks.forEach(d=>(d.dids||[d.id]).forEach(x=>gm[x]=d.grp));const bk={};OQ.forEach(q=>{const g=gm[q.d]||'x';(bk[g]=bk[g]||[]).push(q)});const ks=shuffle(Object.keys(bk));const mix=[];for(let r=0;mix.length<(o.n||10)&&r<50;r++)ks.forEach(k=>{if(bk[k][r])mix.push(bk[k][r])});OQ=mix}const Q=OQ.slice(0,o.n||10);
   if(!Q.length&&list&&!o.fav&&!o.wrong&&list.some(q=>q.k==='l'&&q.L&&q.L.length>=3)){alertBox('🔨 هالنوع قوائم (زي التشكيلات) — فتحتلك المزاد');return startAuction(list,o.seq?{seq:1}:{})}
   if(!Q.length){alertBox(o.fav?'⭐ لسا ما حفظت أسئلة جرس — اكبس «☆ احفظ السؤال» على أي سؤال عجبك':o.wrong?'👏 ما عندك أخطاء هون — كمّل جرس عادي':'ما في أسئلة جرس هون');return}

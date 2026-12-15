@@ -177,6 +177,28 @@ rep("const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.se
 # ===== 🧭 أسماء القصة بتنكبس + 🏟 حفظ الملاعب + خط أكبر بالقصة — الكود بـview_plus.js =====
 _vp=open('mod/view_plus.js' if __import__('os').path.exists('mod/view_plus.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'view_plus.js'),encoding='utf8').read()
 rep("function edCard(d) {",_vp+"\nfunction edCard(d) {")
+# --- طبقة صحة الأسئلة: المعتزلين، اللي انتقلوا، التشكيلات القديمة، وزر «غلط» ---
+_ret = r'''const SQMAX=45*DAY;let RETS=null;async function retSets(){const R=new Set(),N=new Map();const sid=x=>String(x==null?'':x).replace(/^p/,'');
+  try{const M=(await kv('kv','carLive'))||{};Object.keys(M).forEach(id=>{const e=M[id],s=e&&e.st;if(!s||!s.length)return;const L=s[s.length-1];if(L.end==='r')R.add(sid(id));else if(!L.end&&L.n)N.set(sid(id),{k:ckey(L.n),at:e.at||0})})}catch(e){}
+  try{const F=(await kv('kv','favCar'))||{};Object.values(F).forEach(e=>{if(!e||e.kind!=='player'||!e.id||!e.st||!e.st.length)return;const L=e.st[e.st.length-1];if(L.end==='r')R.add(sid(e.id));else if(!L.end&&L.n&&!N.has(sid(e.id)))N.set(sid(e.id),{k:ckey(L.n),at:e.at||0})})}catch(e){}
+  try{carLib().P.forEach((x,id)=>{const c=x.clubs||[],L=c[c.length-1];if(L&&/retired|karriereende/i.test(L.n||''))R.add(sid(id))})}catch(e){}
+  RETS={R,N,ok:(id,ck,at)=>{const i=sid(id);if(!i)return true;if(R.has(i))return false;const m=N.get(i);if(m&&ck&&m.k&&m.at>(at||0)&&m.k!==ck)return false;return true}};return RETS}
+'''
+rep("async function genSquads(B,D){let n=0;const sq=(await kv('kv','squadCur').catch(()=>null))||{};",
+    _ret+"async function genSquads(B,D){let n=0;const RS=RETS||await retSets();const sq0=(await kv('kv','squadCur').catch(()=>null))||{};const sq={};Object.keys(sq0).forEach(c=>{const e=sq0[c];if(!e||Date.now()-(e.at||0)>SQMAX)return;const ck=ckey(c);sq[c]=Object.assign({},e,{L:(e.L||[]).filter(x=>x&&RS.ok(x.id,ck,e.at))})});")
+rep("(D.cur||[]).forEach(x=>{const k=ckey(x.team);if(!k)return;let o=by.get(k);",
+    "(D.cur||[]).forEach(x=>{const k=ckey(x.team);if(!k||!RS.ok(x.id,k,0))return;let o=by.get(k);")
+rep("const {P,Cc,cur:curL,R,CN}=D;let n=0;const cur={};curL.forEach(x=>{const L=x.lg;",
+    "const {P,Cc,cur:curL,R,CN}=D;let n=0;const cur={};curL.forEach(x=>{if(RETS&&!RETS.ok(x.id,ckey(x.team),0))return;const L=x.lg;")
+rep("prog('⏳ بقرأ المسيرات وجمع اللاعبين…');try{PEOPLE=null;REVAR=null;",
+    "prog('⏳ بقرأ المسيرات وجمع اللاعبين…');try{RETS=null;await retSets()}catch(e){}try{PEOPLE=null;REVAR=null;")
+# زر «غلط»
+rep("function favBtn(q){",
+    "function isBad(id){return !!(ST.bad&&ST.bad[id])}\nfunction badBtn(q){const b=H('button',{class:'fav',title:'المعلومة غلط أو قديمة: بيشيل السؤال من كل التدريب'});const upd=()=>{b.textContent=isBad(q.i)?'🚫 انشال (اكبس لترجّعه)':'⚠️ غلط';b.classList.toggle('on',isBad(q.i))};b.onclick=e=>{e.stopPropagation();ST.bad=ST.bad||{};if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};upd();return b}\nfunction favBtn(q){return H('span',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},favBtn0(q),badBtn(q))}\nfunction favBtn0(q){")
+rep("async function bankOf(deckIds){const out=[];for(const id of deckIds){if(id==='SAVED:car'){(SAVEDQ||[]).forEach(q=>out.push(q));continue}const qs=await kv('bank',id).catch(()=>null);if(qs)qs.forEach(q=>out.push(q))}return out}",
+    "async function bankOf(deckIds){const out=[];for(const id of deckIds){if(id==='SAVED:car'){(SAVEDQ||[]).forEach(q=>out.push(q));continue}const qs=await kv('bank',id).catch(()=>null);if(qs)qs.forEach(q=>out.push(q))}return out.filter(q=>!isBad(q.i))}")
+rep("let ALLQ=null,EXITH=null;async function pool(list,opts){if(list)return list;if(!ALLQ){const ids=META?META.decks.flatMap(d=>d.dids||[d.id]):[];ALLQ=await bankOf(ids)}return ALLQ}",
+    "let ALLQ=null,EXITH=null;async function pool(list,opts){if(list)return list.filter(q=>!isBad(q.i));if(!ALLQ){const ids=META?META.decks.flatMap(d=>d.dids||[d.id]):[];ALLQ=await bankOf(ids)}return ALLQ.filter(q=>!isBad(q.i))}")
 rep("hk:'👦 «بيليه 17»: طفل عمره 17 وهداف بعمر 13 (فونتين)',","hk:'👦 «بيليه 17»: طفل عمره 17 بطل العالم، وفونتين سجّل 13 هدف (رقم قياسي بنسخة وحدة لهلّق)',")
 _cf = r'''async function carvFav(o){const id=String(o&&o.id||'');if(!/^\d+$/.test(id))throw Error('NOID');const k='p:'+id;const M=await favCarAll();if(M[k])return 'skip';let e=await carvGet(o);if(!e.ph||!e.nat){try{await sleep(400+Math.random()*600);e=(await carvProf(id))||e}catch(x){if(/HUMAN|BUSY/.test(String(x&&x.message)))throw x}}const S=e.st||[];if(!S.length)throw Error('EMPTY');
   const st=S.map((s0,i)=>{const s=Object.assign({},s0);if(!s.end&&!s.id&&s.src==='wiki'){const mp=wikiMap(s.n);if(mp){s.id=mp.id;s.n=mp.n;s.ct=s.ct||mp.ct}}const nx=S[i+1];let y0,y1,now;if(e.src==='wiki'){y0=s.y||'';y1=s.y1===0?'':(s.y1||'');now=s.y1===0}else{y0=s.y||'';y1=nx?(s.end?'':nx.y):'';now=!nx&&!s.end}const ct=s.end?'':ctOfStep(s);const a=s.end?(s.end==='r'?'اعتزل':'بدون نادي'):(cvClub(s.n,ct)||s.n);const yr=y0?(y1&&y1!==y0?y0+' – '+y1:(now?y0+' – هسا':String(y0))):(y1?'– '+y1:'');return{n:s.n||'',a,id:s.id||'',ct:ct||'',yr:T(yr),loan:s.loan?1:0,end:s.end||'',now:now?1:0}}).filter(x=>x.n||x.end);
