@@ -310,6 +310,10 @@ return out;
 
 rep("hits.shootout = shootout.length;","hits.shootout = shootout.length; try { if (score && !score.pen && shootout.length >= 2 && score.ft && /pens?\\b|elfmeter|penalt|n\\.?\\s?E\\b/i.test(score.text || '')) { const ph = shootout.filter(x => x.side === 'h' && x.ok).length, pa = shootout.filter(x => x.side === 'a' && x.ok).length; const f = [score.ft[0] - ph, score.ft[1] - pa]; if (f[0] >= 0 && f[0] === f[1] && ph !== pa) { score.pen = [ph, pa]; score.ft = f; } } } catch (e) {}")
 
+
+# ===== ⭐ النجوم: الاسم المختصر بالتشكيلة («D. Maradona» أو «Maradona») بيطابق النجم من اسم العيلة
+rep("return STARX_Q.has(k)||!!(STARN&&STARN.has(k))}","if(STARX_Q.has(k)||(STARN&&STARN.has(k)))return true;const w=k.split(' ');if(w.length>=3&&STARX_Q.has(w[0]+' '+w[w.length-1]))return true;if(w.length===1||(w.length===2&&w[0].length<=2)){const sn=w[w.length-1];if(sn.length>=5){if(!STSUR){STSUR=new Set();STARX_Q.forEach(x=>{const t=x.split(' ');if(t.length>1)STSUR.add(t[t.length-1])})}return STSUR.has(sn)}}return false}\nlet STSUR=null;")
+
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")

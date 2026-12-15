@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html',body:'<html><body>x</body></html>'}));await p.goto('https://www.transfermarkt.com/');await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(1200);
+console.log(await p.evaluate(()=>['Diego Maradona','D. Maradona','Maradona','Diego Armando Maradona','Juan Pérez','Óscar Ruggeri','J. Simón'].map(n=>n+'='+window.__TMSTAR(n)).join(' | ')));await b.close()})();
