@@ -18,6 +18,7 @@ function lnItems(k,C,y){const s=C.ed[y];if(!s)return [];const sh=C.short||C.name
   if(ok(s.c))L.push({i:'c',p:t+': مين مدرب البطل؟',a:s.c,core:1});
   if(ok(s.r))L.push({i:'r',p:t+': مين الوصيف؟',a:s.r});
   if(ok(s.s))L.push({i:'s',p:t+': مين '+(lab.s||'الهداف')+'؟',a:s.s,core:1});
+  if(ok(s.vn))L.push({i:'v',p:t+': بأي ملعب انلعب النهائي؟',a:s.vn});
   if(ok(s.h)&&!/^\d/.test(s.h))L.push({i:'h',p:t+': '+(lab.h?lab.h+'؟':(EDNTX.has(k)?'وين انلعبت؟':'وين انلعب النهائي؟')),a:s.h});
   (s.qa||[]).filter(([q])=>!/مين (بطل|مدرب|هداف|وصيف)|^مين فاز ب/.test(q)).slice(0,2).forEach(([q,a])=>L.push({i:'q'+lnHash(qn(q)),p:q,a}));
   return L.map(x=>Object.assign(x,{y:String(y),k,t}))}
@@ -43,7 +44,7 @@ async function lnNowUnit(){const T=(await lnKv('topNow'))||{};const arN=n=>{try{
       {i:'tm',p:'↔️ مين بنص جدول '+nm+' هلّق (المراكز '+(Math.floor(n/2)-1)+'–'+(Math.floor(n/2)+1)+')؟',a:ta.slice(Math.floor(n/2)-2,Math.floor(n/2)+1).map(r=>r.r+'. '+arC(r.c)).join('، ')}].map(o=>Object.assign(o,{k:'now',y:k,t:'هلّق'}));
     U.push({id:'now:tab:'+k,k:'now',name:'الموسم الحالي',lab:'📊 ترتيب '+nm,now:tb,o:-1,at,tab:ta.map(r=>r.r+'. '+arC(r.c)+(r.p!=null?' — '+r.p:'')+(r.co?' · 👔 '+arN(r.co):''))})});
   return U.length?U:null}
-const LNPRI={f:0,c:1,'a:fs':2,'a:st':3,s:4,'a:fl':5,r:6,'a:ss':7,'a:sc':8,h:9,'a:fr':10,'a:fp':11,'a:sr':12,'a:xi':13};
+const LNPRI={f:0,c:1,'a:fs':2,'a:st':3,s:4,'a:fl':5,v:5.5,r:6,'a:ss':7,'a:sc':8,h:9,'a:fr':10,'a:fp':11,'a:sr':12,'a:xi':13};
 function unitItems(u){if(u.now)return u.now.slice();return u.ys.flatMap(y=>{const X=lnItems(u.k,u.C,y).concat(lnAngItems(u,y));X.sort((a,b)=>(LNPRI[a.i]!=null?LNPRI[a.i]:20)-(LNPRI[b.i]!=null?LNPRI[b.i]:20));return X.slice(0,8)})}
 function lnPattern(u){if(u.now)return '';const W={};u.ys.forEach(y=>{const s=u.C.ed[y];const f=String(s.f||'');let w=(f.match(/^البطل:\s*(.+)$/)||[])[1];if(!w){const m=f.match(/^([^0-9–()·—]+?)\s+\d/);w=m&&m[1]}if(w){w=w.trim();(W[w]=W[w]||[]).push(u.C.yr?u.C.yr(y):y)}});
   const R=Object.keys(W).filter(w=>W[w].length>1).sort((a,b)=>W[b].length-W[a].length);return R.length?'🔗 الأنماط: '+R.map(w=>w+' '+(W[w].length===2?'مرتين':W[w].length+' مرات')+' ('+W[w].join('، ')+')').join(' · '):''}
