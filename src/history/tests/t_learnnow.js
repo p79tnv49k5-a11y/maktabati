@@ -18,10 +18,10 @@ await p.keyboard.press('Enter');await p.waitForTimeout(200);
 let n=0;for(let i=0;i<30;i++){const t=await txt();if(/من أول مرة/.test(t))break;if(i===0)console.log('q:',t.replace(/\n/g,' | ').slice(0,200));await p.keyboard.press('Space');await p.waitForTimeout(80);if(i===1){await p.screenshot({path:SP+dev.replace(' ','_')+'_learnq.png'})}await p.keyboard.press(i===0?'KeyK':'KeyJ');await p.waitForTimeout(80);n++}
 console.log('res:',(await txt()).replace(/\n/g,' | ').slice(0,300),'steps',n);
 await p.keyboard.press('Enter');await p.waitForTimeout(300);
-await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/وحدة كمان/.test(x.textContent)).click());await p.waitForTimeout(300);
+await R(()=>{const b=[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/وحدة كمان/.test(x.textContent));if(b)b.click()});await p.waitForTimeout(300);
 console.log('read2:',(await txt()).replace(/\n/g,' | ').slice(0,300));
 await p.screenshot({path:SP+dev.replace(' ','_')+'_learnrd.png'});
-await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/سكّرت/.test(x.textContent)).click());await p.waitForTimeout(200);
+await R(()=>{const b=[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/سكّرت/.test(x.textContent));if(b)b.click()});await p.waitForTimeout(200);
 for(let i=0;i<60;i++){const t=await txt();if(/من أول مرة/.test(t))break;await p.keyboard.press('Space');await p.waitForTimeout(40);await p.keyboard.press('KeyJ');await p.waitForTimeout(40)}
 console.log('res2:',(await txt()).replace(/\n/g,' | ').slice(0,160));
 const L=await R(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('tm-30');q.onsuccess=()=>r(q.result)});const v=await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('learn');q.onsuccess=()=>r(q.result)});d.close();return v});
@@ -29,5 +29,7 @@ console.log('learn',JSON.stringify(Object.fromEntries(Object.entries(L.u).map(([
 await p.keyboard.press('Enter');await p.waitForTimeout(300);console.log('end:',(await txt()).replace(/\n/g,' | ').slice(0,160));
 await R(()=>[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>/المسار/.test(x.textContent)).click());await p.waitForTimeout(400);
 console.log('home2:',(await txt()).replace(/\n/g,' | ').slice(0,200));
+const MP=await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;return {cells:s.querySelectorAll('.mc').length,plan:/الأسبوع \d من 4/.test(s.querySelector('.in').innerText)}});console.log('map',JSON.stringify(MP));if(!MP.cells||!MP.plan)errs.push('nomap');
+await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;const d=[...s.querySelectorAll('details')].find(x=>/خريطة/.test(x.textContent));if(d)d.open=true;s.querySelector('.map')&&s.querySelector('.map').scrollIntoView()});await p.waitForTimeout(200);await p.screenshot({path:SP+dev.replace(' ','_')+'_map.png'});
 console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
 await b.close()})();
