@@ -361,6 +361,49 @@ rep("function arNameOf(n) { return arTeam(n) ||","function arNameOf(n) { return 
 rep("const HDR_AR = { ","const HDR_AR = { 'manager': 'المدرب', 'coach': 'المدرب', 'year': 'السنة', 'season': 'الموسم', 'club': 'النادي', 'nat.': 'الجنسية', 'nationality': 'الجنسية', 'ppg': 'معدل النقاط', 'titles': 'ألقاب', 'title': 'لقب', 'wins': 'فوز', 'player': 'اللاعب', 'age': 'العمر', ")
 rep("s.en ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,","s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,")
 rep(r"const text = c.t || flagNames.join(', ');","let text = c.t || flagNames.join(', '); if (arOn) { const ag = String(text).match(/^(\d+)\s*years?\b/i); if (ag) text = ag[1] + ' سنة'; }")
+# ===== 🏟 أنديتهم وقتها بجداول هدافين بطولات المنتخبات (طلب المستخدم 16/12): من سجل الانتقالات بتاريخه، والمشكوك فيه ما بينكتب =====
+rep("return{f:cv(x.from||x.fromClub||x.oldClub),t:cv(x.to||x.toClub||x.newClub),y,fee,up:","const dd=(d.match(/(19|20)\d{2}-\d{2}-\d{2}/)||[])[0]||'';return{f:cv(x.from||x.fromClub||x.oldClub),t:cv(x.to||x.toClub||x.newClub),y,dd,fee,up:")
+rep("st.push({n:r.t.n,id:r.t.id,ct:r.t.ct,y:r.y,loan:","st.push({n:r.t.n,id:r.t.id,ct:r.t.ct,y:r.y,d:r.dd||undefined,loan:")
+rep("st.push({n:r.t.n,y:r.y,end:","st.push({n:r.t.n,y:r.y,d:r.dd||undefined,end:")
+rep("function viewStats(d) {", r"""const SCA = new Map(); let scaBusy = null;
+const SCA_NAT = /^(FIWC|EURO|EM\d*|COPA|CA\d*|AFCN|AFAC|ARAB|ARCP|GOLD|GULF|FINA|AFT|KONF|CONF|OLYM|UNL|WM|EMQ)/;
+const SCA_KEYS = /^(torschuetzenliste|scorerliste|weisseweste)$/i;
+function scaPick(st, t0) {
+  const Y = +t0.slice(0, 4); let best = null, amb = false;
+  (st || []).forEach((x, i) => { let b; if (x.d) b = x.d <= t0; else if (!x.y) b = i === 0; else if (x.y < Y) b = true; else if (x.y > Y) b = false; else { amb = true; b = false; } if (b) best = x; });
+  if (amb || !best || best.end) return { amb, n: '' };
+  return { n: best.n, loan: !!best.loan };
+}
+function scaTxt(r) { if (!r || !r.n) return ''; const a = arOn ? (arNameOf(r.n) || r.n) : r.n; return '🏟 ' + a + (r.loan ? (arOn ? ' (إعارة)' : ' (loan)') : ''); }
+function scaPaint(root) { root.querySelectorAll('a.lk[href*="/spieler/"]').forEach(a => { const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const r = id && SCA.get(id); const old = a.parentNode.querySelector('.sca'); if (old) old.remove(); if (r && r.n) a.after(h('small', { class: 'sca', style: 'display:block;font-size:12px;color:#1e5a8a;font-weight:700' }, scaTxt(r))); }); }
+function scaBtn(d, s) {
+  if (!SCA_NAT.test(String(d.meta.id || '')) || !SCA_KEYS.test(String(s.key || ''))) return null;
+  const ds = (d.matches || []).map(m => m.date).filter(Boolean).sort(); if (!ds.length) return null; const t0 = ds[0];
+  const msg = h('span', { class: 'muted small' });
+  const b = h('button', { class: 'btn sm' }, '🏟 أنديتهم وقتها');
+  b.onclick = async () => {
+    if (scaBusy) { scaBusy.stop = 1; return; }
+    if (!window.__TMCAR || !window.__TMCAR.get) { msg.textContent = '⚠️ افتح المكتبة من ترانسفيرماركت'; return; }
+    const tbl = b.closest('section').querySelector('table'); const L = []; const seen = new Set();
+    tbl.querySelectorAll('a.lk[href*="/spieler/"]').forEach(a => { const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; if (id && !seen.has(id)) { seen.add(id); L.push({ id, name: a.getAttribute('data-full') || a.textContent }); } });
+    const stp = scaBusy = { stop: 0 }; b.textContent = '⏹ وقّف'; let ok = 0, amb = 0;
+    try {
+      for (let i = 0; i < L.length && !stp.stop; i++) {
+        const o = L[i]; msg.textContent = '⏳ ' + (i + 1) + ' / ' + L.length;
+        if (SCA.has(o.id)) { if (SCA.get(o.id).n) ok++; continue; }
+        let c = await window.__TMCAR.get(o); let r = scaPick(c && c.st, t0);
+        if (r.amb && !(c.st || []).some(x => x.d)) { try { c = await window.__TMCAR.get(o, true); r = scaPick(c && c.st, t0); } catch (e) { if (/HUMAN|BUSY/.test(String(e && e.message))) throw e; } }
+        SCA.set(o.id, r); if (r.n) ok++; else amb++; scaPaint(tbl);
+      }
+      msg.textContent = '✅ ' + ok + ' لاعب' + (amb ? ' · ' + amb + ' ما انكتبلهم نادي (انتقال قريب من البطولة أو ما في سجل واضح)' : '');
+    } catch (e) { const m = String(e && e.message || e); msg.textContent = /HUMAN/.test(m) ? '⚠️ ترانسفيرماركت طالب تأكيد، افتح الموقع وأكّد بنفسك وارجع جرّب' : /BUSY/.test(m) ? '⚠️ ترانسفيرماركت مشغول، جرّب بعد شوي' : '⚠️ ' + m; }
+    finally { scaBusy = null; b.textContent = '🏟 أنديتهم وقتها'; scaPaint(tbl); }
+  };
+  setTimeout(() => { const sec = b.closest('section'); if (sec) scaPaint(sec); }, 0);
+  return h('div', { class: 'row', style: 'gap:8px;margin:-2px 0 8px;flex-wrap:wrap' }, b, msg);
+}
+function viewStats(d) {""")
+rep("s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,","s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, scaBtn(d, s),")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")

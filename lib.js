@@ -2465,10 +2465,10 @@ let FLC=null;function flagCt(u){const m=String(u||'').match(/flagge\/[a-z]+\/(\d
 const CV_END=/^(retired|karriereende|without club|vereinslos|career break|karrierepause|unknown|unbekannt|ohne verein)$/i;
 function carvParse(j){const sets=[j,j&&j.transfers,j&&j.data,j&&j.data&&j.data.transfers].filter(Array.isArray).sort((a,b)=>b.length-a.length);
   const cv=c=>{if(!c)return null;const n=typeof c==='string'?c:(c.clubName||c.name||c.vereinName||c.teamName||'');if(!n)return null;const id=typeof c==='object'?String(c.id||c.clubId||c.vereinId||(String(c.href||c.url||'').match(/\/verein\/(\d+)/)||[])[1]||''):'';const ct=typeof c==='object'?(c.countryName||(c.country&&c.country.name)||(typeof c.country==='string'?c.country:'')||''):'';return{n:T(n),id:/^\d+$/.test(id)?id:'',ct:T(ct)||(typeof c==='object'?flagCt(c.countryFlag||c.flag||c.countryImage||''):'')}};
-  let R=(sets[0]||[]).map(x=>{const d=String(x.dateUnformatted||x.date||x.transferDate||'');const y=+((d.match(/(19|20)\d{2}/)||[])[0])||+(('20'+((String(x.season||'').match(/^(\d{2})\//)||[])[1]||'')).replace(/^20$/,''))||0;const fee=T(typeof x.fee==='string'?x.fee:(x.fee&&(x.fee.value||x.fee.text))||'');return{f:cv(x.from||x.fromClub||x.oldClub),t:cv(x.to||x.toClub||x.newClub),y,fee,up:!!(x.upcoming||x.futureTransfer)}}).filter(r=>r.t&&r.y&&!r.up);
+  let R=(sets[0]||[]).map(x=>{const d=String(x.dateUnformatted||x.date||x.transferDate||'');const y=+((d.match(/(19|20)\d{2}/)||[])[0])||+(('20'+((String(x.season||'').match(/^(\d{2})\//)||[])[1]||'')).replace(/^20$/,''))||0;const fee=T(typeof x.fee==='string'?x.fee:(x.fee&&(x.fee.value||x.fee.text))||'');const dd=(d.match(/(19|20)\d{2}-\d{2}-\d{2}/)||[])[0]||'';return{f:cv(x.from||x.fromClub||x.oldClub),t:cv(x.to||x.toClub||x.newClub),y,dd,fee,up:!!(x.upcoming||x.futureTransfer)}}).filter(r=>r.t&&r.y&&!r.up);
   if(R.length>1&&R[0].y>R[R.length-1].y)R.reverse();
   const st=[];if(R.length&&R[0].f&&!CV_END.test(R[0].f.n))st.push({n:R[0].f.n,id:R[0].f.id,ct:R[0].f.ct,y:0});
-  R.forEach(r=>{const last=st[st.length-1];if(CV_END.test(r.t.n)){st.push({n:r.t.n,y:r.y,end:/retired|karriereende/i.test(r.t.n)?'r':'w'});return}if(last&&!last.end&&last.n===r.t.n)return;const ret=/end of loan|leihende|loan return|rückkehr/i.test(r.fee);st.push({n:r.t.n,id:r.t.id,ct:r.t.ct,y:r.y,loan:/loan|leih/i.test(r.fee)&&!ret?1:0,ret:ret?1:0})});
+  R.forEach(r=>{const last=st[st.length-1];if(CV_END.test(r.t.n)){st.push({n:r.t.n,y:r.y,d:r.dd||undefined,end:/retired|karriereende/i.test(r.t.n)?'r':'w'});return}if(last&&!last.end&&last.n===r.t.n)return;const ret=/end of loan|leihende|loan return|rückkehr/i.test(r.fee);st.push({n:r.t.n,id:r.t.id,ct:r.t.ct,y:r.y,d:r.dd||undefined,loan:/loan|leih/i.test(r.fee)&&!ret?1:0,ret:ret?1:0})});
   const out=st.filter((s,i)=>!(s.ret&&st[i+1]&&st[i+1].y===s.y));out.forEach(s=>delete s.ret);return out.filter((s,i)=>!(i&&!s.end&&!out[i-1].end&&out[i-1].n===s.n))}
 function profPh(doc){const bad=u=>!u||/default|placeholder/i.test(u);const im=doc.querySelector('img.data-header__profile-image');let u=im&&(im.getAttribute('src')||im.getAttribute('data-src'))||'';if(bad(u)){const m=doc.querySelector('meta[property="og:image"]');u=m&&m.getAttribute('content')||''}return !bad(u)&&/^https?:/.test(u)&&/portrait|\/header\/|\/big\//.test(u)?u:''}
 function profNat(doc){const lab=[...doc.querySelectorAll('.info-table__content--regular')].find(x=>/citizenship|nationalit/i.test(x.textContent));const v=lab&&lab.nextElementSibling;let im=v&&v.querySelector('img');if(!im){const it=doc.querySelector('[itemprop="nationality"]');im=it&&it.querySelector('img')}return im?T(im.getAttribute('title')||im.getAttribute('alt')||''):''}
@@ -16093,6 +16093,43 @@ try { applyAr(box); } catch (e) {} try { starFill(box); } catch (e) {}
 }).catch(() => box.remove());
 return box;
 }
+const SCA = new Map(); let scaBusy = null;
+const SCA_NAT = /^(FIWC|EURO|EM\d*|COPA|CA\d*|AFCN|AFAC|ARAB|ARCP|GOLD|GULF|FINA|AFT|KONF|CONF|OLYM|UNL|WM|EMQ)/;
+const SCA_KEYS = /^(torschuetzenliste|scorerliste|weisseweste)$/i;
+function scaPick(st, t0) {
+  const Y = +t0.slice(0, 4); let best = null, amb = false;
+  (st || []).forEach((x, i) => { let b; if (x.d) b = x.d <= t0; else if (!x.y) b = i === 0; else if (x.y < Y) b = true; else if (x.y > Y) b = false; else { amb = true; b = false; } if (b) best = x; });
+  if (amb || !best || best.end) return { amb, n: '' };
+  return { n: best.n, loan: !!best.loan };
+}
+function scaTxt(r) { if (!r || !r.n) return ''; const a = arOn ? (arNameOf(r.n) || r.n) : r.n; return '🏟 ' + a + (r.loan ? (arOn ? ' (إعارة)' : ' (loan)') : ''); }
+function scaPaint(root) { root.querySelectorAll('a.lk[href*="/spieler/"]').forEach(a => { const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const r = id && SCA.get(id); const old = a.parentNode.querySelector('.sca'); if (old) old.remove(); if (r && r.n) a.after(h('small', { class: 'sca', style: 'display:block;font-size:12px;color:#1e5a8a;font-weight:700' }, scaTxt(r))); }); }
+function scaBtn(d, s) {
+  if (!SCA_NAT.test(String(d.meta.id || '')) || !SCA_KEYS.test(String(s.key || ''))) return null;
+  const ds = (d.matches || []).map(m => m.date).filter(Boolean).sort(); if (!ds.length) return null; const t0 = ds[0];
+  const msg = h('span', { class: 'muted small' });
+  const b = h('button', { class: 'btn sm' }, '🏟 أنديتهم وقتها');
+  b.onclick = async () => {
+    if (scaBusy) { scaBusy.stop = 1; return; }
+    if (!window.__TMCAR || !window.__TMCAR.get) { msg.textContent = '⚠️ افتح المكتبة من ترانسفيرماركت'; return; }
+    const tbl = b.closest('section').querySelector('table'); const L = []; const seen = new Set();
+    tbl.querySelectorAll('a.lk[href*="/spieler/"]').forEach(a => { const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; if (id && !seen.has(id)) { seen.add(id); L.push({ id, name: a.getAttribute('data-full') || a.textContent }); } });
+    const stp = scaBusy = { stop: 0 }; b.textContent = '⏹ وقّف'; let ok = 0, amb = 0;
+    try {
+      for (let i = 0; i < L.length && !stp.stop; i++) {
+        const o = L[i]; msg.textContent = '⏳ ' + (i + 1) + ' / ' + L.length;
+        if (SCA.has(o.id)) { if (SCA.get(o.id).n) ok++; continue; }
+        let c = await window.__TMCAR.get(o); let r = scaPick(c && c.st, t0);
+        if (r.amb && !(c.st || []).some(x => x.d)) { try { c = await window.__TMCAR.get(o, true); r = scaPick(c && c.st, t0); } catch (e) { if (/HUMAN|BUSY/.test(String(e && e.message))) throw e; } }
+        SCA.set(o.id, r); if (r.n) ok++; else amb++; scaPaint(tbl);
+      }
+      msg.textContent = '✅ ' + ok + ' لاعب' + (amb ? ' · ' + amb + ' ما انكتبلهم نادي (انتقال قريب من البطولة أو ما في سجل واضح)' : '');
+    } catch (e) { const m = String(e && e.message || e); msg.textContent = /HUMAN/.test(m) ? '⚠️ ترانسفيرماركت طالب تأكيد، افتح الموقع وأكّد بنفسك وارجع جرّب' : /BUSY/.test(m) ? '⚠️ ترانسفيرماركت مشغول، جرّب بعد شوي' : '⚠️ ' + m; }
+    finally { scaBusy = null; b.textContent = '🏟 أنديتهم وقتها'; scaPaint(tbl); }
+  };
+  setTimeout(() => { const sec = b.closest('section'); if (sec) scaPaint(sec); }, 0);
+  return h('div', { class: 'row', style: 'gap:8px;margin:-2px 0 8px;flex-wrap:wrap' }, b, msg);
+}
 function viewStats(d) {
 const hn = d.histIn ? h('div', { class: 'muted small', style: 'margin:4px 2px' }, '📜 الإحصائيات التاريخية (الهدافين التاريخيين، كل النهائيات…) محفوظة مع أحدث موسم من هالبطولة.') : null;
 const HB = histBlock(d);
@@ -16105,7 +16142,7 @@ L.forEach(o => { const c = o.x.cat || ''; if (c && c !== lastCat) chips.push(h('
 return [HB, hn,
 h('div', { class: 'statchips' }, chips),
 h('section', { class: 'card pad' }, h('div', { class: 'row' }, h('h2', null, bdi(s.title || s.key)), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, s.rows.length + ' صف'), s.url ? h('a', { class: 'lk small', href: s.url, target: '_blank', rel: 'noopener' }, 'المصدر') : null),
-s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,
+s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, scaBtn(d, s),
 h('div', { class: 'tw' }, h('table', { class: 'sticky-first' }, h('thead', null, h('tr', null, statHeaders(s).map(t => h('th', null, t)))),
 h('tbody', null, s.rows.map(r => h('tr', null, r.map(c => h('td', null, cellNode(c)))))))))
 ];
