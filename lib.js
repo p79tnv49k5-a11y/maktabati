@@ -2553,7 +2553,7 @@ async function carvBulk(list,log,stp){stp=stp||{};const M=await carvAll();let ok
   for(let i=0;i<L.length&&!stp.stop;i++){const o=L[i];if(o.kind==='coach'){const cid=CI[T(o.name)];if(cid&&CS[cid]&&Date.now()-(CS[cid].at||0)<7*DAY){skip++;continue}}else{const c=M[o.id];if((c&&Date.now()-c.at<30*DAY)||carLib().P.has(String(o.id))){skip++;continue}}if(log)log('🧭 '+(i+1)+' من '+L.length+': '+(o.kind==='coach'?'👔 ':'')+(ar(o.name)||o.name));
     try{if(o.kind==='coach'){const id=await coachIdOf(o.name);if(!id)throw Error('NOID');const st=window.__TMCOST?await window.__TMCOST(id):null;if(!st||!st.length)throw Error('EMPTY')}else{const e=await carvGet(o);if(!e.ph||!e.nat){await sleep(500+Math.random()*700);await carvProf(o.id)}}ok++}catch(e){const m=String(e&&e.message||e);if(/HUMAN|BUSY|NOTM/.test(m))throw e;bad++}await sleep(700+Math.random()*900)}
   return{ok,skip,bad,n:L.length}}
-try{window.__TMCAR={show:carvShow,bulk:carvBulk,fav:carvFav,get:carvGet,has:async id=>!!(await carvAll())[String(id)]}}catch(e){}
+try{window.__TMCAR={show:carvShow,bulk:carvBulk,fav:carvFav,get:carvGet,ach:achGet,achC:achCache,has:async id=>!!(await carvAll())[String(id)]}}catch(e){}
 /* 🧭 أي اسم لاعب أو مدرب (رابط لصفحته) بأي أداة من أدواتنا — اكبس عليه تطلع مسيرته وأبرز إنجازاته */
 function carvLinkInfo(a){const hr=a.getAttribute('href')||'';const mp=hr.match(/\/spieler\/(\d+)/),mc=hr.match(/\/trainer\/(\d+)/);if(!mp&&!mc)return null;if(/افتح|صفحة|صفحته|↗|🔗/.test(a.textContent||''))return null;const row=a.closest('tr,li,.pl,.s,.card,p,div');const im=row&&[...row.querySelectorAll('img')].find(i=>/portrait|spieler|trainer|\/header\/|\/small\/|\/medium\/|^data:image/.test(i.getAttribute('src')||'')&&!/wappen|flagge|erfolge|titel/.test(i.getAttribute('src')||''));const nm=T(a.getAttribute('title')||'')||T(a.textContent||'');if(!nm||nm.length<2)return null;return{kind:mc?'coach':'player',id:(mp||mc)[1],name:nm,ph:im?im.getAttribute('src'):''}}
 function carvTap(e,all){if(e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey)return;const path=e.composedPath?e.composedPath():[];let a=null,ours=all;for(const n of path){if(!n||n===document||n===window)break;if(!a&&n.tagName==='A')a=n;if(n instanceof ShadowRoot)ours=true;const id=n.id||'';if((/^(tm9|tmCareer|tmw|tm-mylib|tm-carv|tmq|tm30|tmFin|fn[A-Z]|snap)/.test(id)&&id!=='tm-main')||(n.classList&&(n.classList.contains('aw')||n.classList.contains('tm9-wrap'))))ours=true}if(!a||!ours)return;if(a.closest&&a.closest('#tm-carv'))return;const o=carvLinkInfo(a);if(!o)return;e.preventDefault();e.stopPropagation();try{carvShow(o)}catch(x){}}
@@ -15593,7 +15593,7 @@ const mx = Math.max(1, ...v.bins), tot = v.bins.reduce((a, b) => a + b, 0);
 const hist = h('section', { class: 'card pad' }, h('h2', null, 'الأهداف حسب الدقيقة'), h('div', { class: 'hist' }, v.bins.map((n, i) => h('div', null, h('em', null, n), h('i', { style: 'height:' + Math.round(n / mx * 82) + '%' }), h('small', null, labels[i])))),
 h('div', { class: 'muted small', style: 'margin-top:6px' }, tot + ' هدف من ' + v.detailed + ' مباراة' + (v.og ? ' · ' + v.og + ' هدف عكسي غير محتسب للاعبين' : '')));
 const cards = v.cards.length ? h('section', { class: 'card pad' }, h('h2', null, 'الكروت'), h('div', { class: 'tw' }, h('table', null, h('thead', null, h('tr', null, h('th', { style: 'text-align:left;direction:ltr' }, 'اللاعب'), h('th', { class: 'num' }, 'أصفر'), h('th', { class: 'num' }, 'أحمر'))), h('tbody', null, v.cards.sort((a, b) => b.r - a.r || b.y - a.y).slice(0, 20).map(r => h('tr', null, tmc(crest(r.team, 22), h('span', { 'data-pid': String(pkey(r.p)) }, r.p.name)), h('td', { class: 'num' }, r.y), h('td', { class: 'num' }, r.r))))))) : null;
-return [rank(v.players, 'goals', 'الهدافون'), rank(v.players, 'assists', 'صنّاع الأهداف'), hist, cards];
+const AB = achBtn(cur.data, b => b.closest('.achroot') || b.parentNode.parentNode); const sc = [rank(v.players, 'goals', 'الهدافون'), rank(v.players, 'assists', 'صنّاع الأهداف')]; return [AB ? h('div', { class: 'achroot' }, h('div', { class: 'row', style: 'gap:8px;margin:0 0 8px;flex-wrap:wrap' }, ...AB), ...sc) : null].concat(AB ? [] : sc, [hist, cards]);
 }
 function cellNode(c) {
 const wrap = h('span', { class: 'cellimg' });
@@ -16136,6 +16136,43 @@ function scaBtn(d, s) {
   setTimeout(() => { const sec = b.closest('section'); if (sec) scaPaint(sec, rowT); }, 0);
   return h('div', { class: 'row', style: 'gap:8px;margin:-2px 0 8px;flex-wrap:wrap' }, b, msg);
 }
+function statTools(d, s) { const a = scaBtn(d, s); const c = s.rows.some(r => r.some(x => x.h && /\/(spieler|trainer)\/\d+/.test(x.h))) ? achBtn(d, b => b.closest('section')) : null; if (!a && !c) return null; const row = a || h('div', { class: 'row', style: 'gap:8px;margin:-2px 0 8px;flex-wrap:wrap' }); if (c) row.append(...c); return row; }
+const ACH_ADJ = { english: ['الإنجليزي', 'إنجلترا'], spanish: ['الإسباني', 'الملك'], italian: ['الإيطالي', 'إيطاليا'], german: ['الألماني', 'ألمانيا'], french: ['الفرنسي', 'فرنسا'], portuguese: ['البرتغالي', 'البرتغال'], dutch: ['الهولندي', 'هولندا'], scottish: ['الإسكتلندي', 'إسكتلندا'], turkish: ['التركي', 'تركيا'], saudi: ['السعودي', ''], 'saudi arabian': ['السعودي', ''], brazilian: ['البرازيلي', ''], argentinian: ['الأرجنتيني', ''], argentine: ['الأرجنتيني', ''], belgian: ['البلجيكي', ''], russian: ['الروسي', ''], ukrainian: ['الأوكراني', ''], greek: ['اليوناني', ''], egyptian: ['المصري', ''], qatari: ['القطري', ''], emirati: ['الإماراتي', ''], moroccan: ['المغربي', ''], tunisian: ['التونسي', ''], algerian: ['الجزائري', ''], jordanian: ['الأردني', ''], mexican: ['المكسيكي', ''], american: ['الأمريكي', ''], austrian: ['النمساوي', ''], swiss: ['السويسري', ''], croatian: ['الكرواتي', ''], serbian: ['الصربي', ''], danish: ['الدنماركي', ''], swedish: ['السويدي', ''], norwegian: ['النرويجي', ''], chinese: ['الصيني', ''], japanese: ['الياباني', ''], uruguayan: ['الأوروغواياني', ''], chilean: ['التشيلي', ''], colombian: ['الكولومبي', ''], czech: ['التشيكي', ''], polish: ['البولندي', ''], hungarian: ['المجري', ''], romanian: ['الروماني', ''], kuwaiti: ['الكويتي', ''], iraqi: ['العراقي', ''] };
+const ACH_R = [
+  [/AFC Champions League winner|Asian Champions League winner/i, '⭐', 'أبطال آسيا', 4], [/CAF Champions League winner|African Champions League winner/i, '⭐', 'أبطال أفريقيا', 4],
+  [/Club World Cup winner|FIFA Club World/i, '🌐', 'كأس العالم للأندية', 6], [/Intercontinental Cup winner/i, '🌐', 'الإنتركونتيننتال', 6],
+  [/World Cup winner|^World champion/i, '🌍', 'كأس العالم', 1], [/Champions League winner|European Cup winner|European Champion Clubs/i, '⭐', 'الأبطال', 2],
+  [/Ballon d.Or/i, '🟡', 'الكرة الذهبية', 3], [/World Player of the Year|The Best FIFA|FIFA World Player/i, '🏅', 'أفضل لاعب بالعالم', 3],
+  [/^European champion|EURO winner|European Championship winner/i, '🇪🇺', 'اليورو', 4], [/Copa Am.rica winner|South American champion/i, '🏆', 'كوبا أمريكا', 4],
+  [/Africa(n)? Cup( of Nations)? winner|African champion$/i, '🏆', 'أمم أفريقيا', 4], [/Asian Cup winner|^Asian champion/i, '🏆', 'كأس آسيا', 4], [/Arab Cup winner|Arab champion/i, '🏆', 'كأس العرب', 5],
+  [/Copa Libertadores winner/i, '🏆', 'ليبرتادوريس', 4], [/Olympic (gold|champion)|Olympic Games winner|Olympic winner/i, '🥇', 'ذهبية الأولمبياد', 5],
+  [/Europa League winner|UEFA Cup winner/i, '🟠', 'الأوروبي', 5], [/Conference League winner/i, '🟢', 'الكونفرنس', 7], [/Golden Boot|Golden Shoe/i, '👟', 'الحذاء الذهبي', 6],
+  [/UEFA Super ?Cup winner/i, '🔷', 'السوبر الأوروبي', 8]];
+function achLab(t) { t = String(t || '').trim();
+  for (const [re, ic, lb, pr] of ACH_R) if (re.test(t)) return [ic, lb, pr];
+  let m = t.match(/^([A-Za-z ]+?) champion$/i); if (m && ACH_ADJ[m[1].toLowerCase()]) return ['🏆', 'الدوري ' + ACH_ADJ[m[1].toLowerCase()][0], 5];
+  if (/^FA Cup winner$/i.test(t)) return ['🥤', 'كأس إنجلترا', 7];
+  m = t.match(/^([A-Za-z ]+?) cup winner$/i); if (m && ACH_ADJ[m[1].toLowerCase()] && ACH_ADJ[m[1].toLowerCase()][1]) return ['🥤', 'كأس ' + ACH_ADJ[m[1].toLowerCase()][1], 7];
+  return null; }
+function achSeasons(d) { const ds = (d.matches || []).map(m => m.date).filter(Boolean).sort(); const last = ds[ds.length - 1] || ''; const Y = +last.slice(0, 4); if (!Y) return null; const mo = +last.slice(5, 7) || 6; const pad = y => String(y % 100).padStart(2, '0');
+  return mo >= 9 ? new Set([pad(Y) + '/' + pad(Y + 1), String(Y), Y + '/' + (Y + 1)]) : new Set([pad(Y - 1) + '/' + pad(Y), String(Y), (Y - 1) + '/' + Y]); }
+function achOf(L, S) { const out = new Map(); (L || []).forEach(o => { const lb = achLab(o.t); if (!lb) return; if (!(o.s || []).some(r => S.has(String(r[0]).trim()))) return; if (!out.has(lb[1])) out.set(lb[1], lb); }); return [...out.values()].sort((a, b) => a[2] - b[2]); }
+function achTargets(root) { const T = []; root.querySelectorAll('a.lk[href*="/spieler/"], a.lk[href*="/trainer/"], span[data-pid]').forEach(el => { let id, kind = 'player'; if (el.tagName === 'A') { const h0 = el.getAttribute('href'); const m = h0.match(/\/(spieler|trainer)\/(\d+)/); if (!m) return; id = m[2]; kind = m[1] === 'trainer' ? 'coach' : 'player'; } else { id = el.getAttribute('data-pid'); if (!/^\d+$/.test(id || '')) return; } T.push({ el, id, kind, k: (kind === 'coach' ? 'c' : 'p') + id }); }); return T; }
+function achPaint(root, d) { const S = achSeasons(d); if (!S || !window.__TMCAR || !window.__TMCAR.achC) return 0; const C = window.__TMCAR.achC(); let n = 0;
+  achTargets(root).forEach(t => { const host = t.el.parentNode; const old = host.querySelector(':scope > .achx'); if (old) old.remove(); const c = C[t.k]; if (!c || !c.L) return; const A = achOf(c.L, S); if (!A.length) return; n++;
+    const box = h('span', { class: 'achx', style: 'display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;direction:rtl' }); A.slice(0, 5).forEach(([ic, lb]) => box.append(h('span', { style: 'font-size:11px;line-height:1.5;padding:0 6px;border-radius:9px;background:#fff6d6;border:1px solid #ecd27a;color:#6b4e00;font-weight:700;white-space:nowrap' }, ic + ' ' + lb))); if (A.length > 5) box.append(h('span', { class: 'muted small' }, '+' + (A.length - 5)));
+    const pc = t.el.parentNode; if (pc && pc.style && getComputedStyle(pc).display.includes('flex')) { pc.style.flexWrap = 'wrap'; box.style.flexBasis = '100%'; box.style.justifyContent = 'flex-start'; } t.el.after(box); }); return n; }
+let achBusy = null;
+function achBtn(d, getRoot) { if (!achSeasons(d)) return null; const msg = h('span', { class: 'muted small' }); const b = h('button', { class: 'btn sm' }, '🏆 ألقاب نفس الموسم');
+  b.onclick = async () => { if (achBusy) { achBusy.stop = 1; return; } if (!window.__TMCAR || !window.__TMCAR.ach) { msg.textContent = '⚠️ افتح المكتبة من ترانسفيرماركت'; return; }
+    const root = getRoot(b); const C = window.__TMCAR.achC(); const seen = new Set(); const L = achTargets(root).filter(t => { if (seen.has(t.k)) return false; seen.add(t.k); return !(C[t.k] && C[t.k].L); });
+    const stp = achBusy = { stop: 0 }; b.textContent = '⏹ وقّف';
+    try { for (let i = 0; i < L.length && !stp.stop; i++) { msg.textContent = '⏳ ' + (i + 1) + ' / ' + L.length; try { await window.__TMCAR.ach(L[i].kind, L[i].id); } catch (e) { if (/HUMAN|BUSY|NOTM|B403/.test(String(e && e.message))) throw e; } achPaint(root, d); }
+      const n = achPaint(root, d); msg.textContent = '✅ ' + n + ' عندهم ألقاب بنفس الموسم'; }
+    catch (e) { const m = String(e && e.message || e); msg.textContent = /HUMAN|B403/.test(m) ? '⚠️ ترانسفيرماركت طالب تأكيد، افتح الموقع وأكّد بنفسك وارجع جرّب' : /BUSY/.test(m) ? '⚠️ ترانسفيرماركت مشغول، جرّب بعد شوي' : '⚠️ ' + m; }
+    finally { achBusy = null; b.textContent = '🏆 ألقاب نفس الموسم'; achPaint(root, d); } };
+  setTimeout(() => { const r = getRoot(b); if (r) achPaint(r, d); }, 0);
+  return [b, msg]; }
 function viewStats(d) {
 const hn = d.histIn ? h('div', { class: 'muted small', style: 'margin:4px 2px' }, '📜 الإحصائيات التاريخية (الهدافين التاريخيين، كل النهائيات…) محفوظة مع أحدث موسم من هالبطولة.') : null;
 const HB = histBlock(d);
@@ -16148,7 +16185,7 @@ L.forEach(o => { const c = o.x.cat || ''; if (c && c !== lastCat) chips.push(h('
 return [HB, hn,
 h('div', { class: 'statchips' }, chips),
 h('section', { class: 'card pad' }, h('div', { class: 'row' }, h('h2', null, bdi(s.title || s.key)), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, s.rows.length + ' صف'), s.url ? h('a', { class: 'lk small', href: s.url, target: '_blank', rel: 'noopener' }, 'المصدر') : null),
-s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, scaBtn(d, s),
+s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),
 h('div', { class: 'tw' }, h('table', { class: 'sticky-first' }, h('thead', null, h('tr', null, statHeaders(s).map(t => h('th', null, t)))),
 h('tbody', null, s.rows.map(r => h('tr', null, r.map(c => h('td', null, cellNode(c)))))))))
 ];
