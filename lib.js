@@ -16095,39 +16095,45 @@ return box;
 }
 const SCA = new Map(); let scaBusy = null;
 const SCA_NAT = /^(FIWC|EURO|EM\d*|COPA|CA\d*|AFCN|AFAC|ARAB|ARCP|GOLD|GULF|FINA|AFT|KONF|CONF|OLYM|UNL|WM|EMQ)/;
-const SCA_KEYS = /^(torschuetzenliste|scorerliste|weisseweste)$/i;
-function scaPick(st, t0) {
-  const Y = +t0.slice(0, 4); let best = null, amb = false;
-  (st || []).forEach((x, i) => { let b; if (x.d) b = x.d <= t0; else if (!x.y) b = i === 0; else if (x.y < Y) b = true; else if (x.y > Y) b = false; else { amb = true; b = false; } if (b) best = x; });
+const SCA_NO = /^(ewigetorschuetzenliste|rekordspieler|erfolgreichstespieler|weisseweste_gesamt|erfolge|trainer|erfolgreicheTrainer|meistertrainer|endspielteilnehmer|alleEndspiele|alleeroeffungsspiele|rekordspiele.*|elfmeterschiessen|teilnehmer)$/i;
+const SCA_PERY = /^(torschuetzenkoenige|juengstetorschuetzen|aeltestetorschuetzen|juengsteaelteste)$/i;
+const SCA_T0 = { FIWC: '1930-07-13 1934-05-27 1938-06-04 1950-06-24 1954-06-16 1958-06-08 1962-05-30 1966-07-11 1970-05-31 1974-06-13 1978-06-01 1982-06-13 1986-05-31 1990-06-08 1994-06-17 1998-06-10 2002-05-31 2006-06-09 2010-06-11 2014-06-12 2018-06-14 2022-11-20 2026-06-11', EURO: '1960-07-06 1964-06-17 1968-06-05 1972-06-14 1976-06-16 1980-06-11 1984-06-12 1988-06-10 1992-06-10 1996-06-08 2000-06-10 2004-06-12 2008-06-07 2012-06-08 2016-06-10 2021-06-11 2024-06-14', COPA: '1991-07-06 1993-06-15 1995-07-05 1997-06-11 1999-06-29 2001-07-11 2004-07-06 2007-06-26 2011-07-01 2015-06-11 2016-06-03 2019-06-14 2021-06-13 2024-06-20' };
+function scaT0(comp, y) { const L = (SCA_T0[comp] || '').split(' '); if (comp === 'EURO' && y === 2020) y = 2021; return L.find(x => +x.slice(0, 4) === y) || ''; }
+function scaPick(st, t0, Y) {
+  Y = Y || +t0.slice(0, 4); let best = null, amb = false;
+  (st || []).forEach((x, i) => { let b; if (x.d && t0) b = x.d <= t0; else if (!x.y) b = i === 0; else if (x.y < Y) b = true; else if (x.y > Y) b = false; else { amb = true; b = false; } if (b) best = x; });
   if (amb || !best || best.end) return { amb, n: '' };
   return { n: best.n, loan: !!best.loan };
 }
 function scaTxt(r) { if (!r || !r.n) return ''; const a = arOn ? (arNameOf(r.n) || r.n) : r.n; return '🏟 ' + a + (r.loan ? (arOn ? ' (إعارة)' : ' (loan)') : ''); }
-function scaPaint(root) { root.querySelectorAll('a.lk[href*="/spieler/"]').forEach(a => { const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const r = id && SCA.get(id); const old = a.parentNode.querySelector('.sca'); if (old) old.remove(); if (r && r.n) a.after(h('small', { class: 'sca', style: 'display:block;font-size:12px;color:#1e5a8a;font-weight:700' }, scaTxt(r))); }); }
+function scaPaint(root, rowT) { root.querySelectorAll('tbody tr').forEach(tr => { const a = tr.querySelector('a.lk[href*="/spieler/"]'); if (!a) return; const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const t = rowT(tr); const r = id && t && SCA.get(id + '@' + (t[0] || t[1])); const old = a.parentNode.querySelector('.sca'); if (old) old.remove(); if (r && r.n) a.after(h('small', { class: 'sca', style: 'display:block;font-size:12px;color:#1e5a8a;font-weight:700' }, scaTxt(r))); }); }
 function scaBtn(d, s) {
-  if (!SCA_NAT.test(String(d.meta.id || '')) || !SCA_KEYS.test(String(s.key || ''))) return null;
-  const ds = (d.matches || []).map(m => m.date).filter(Boolean).sort(); if (!ds.length) return null; const t0 = ds[0];
+  const comp = String(d.meta.id || ''); if (!SCA_NAT.test(comp) || SCA_NO.test(String(s.key || ''))) return null;
+  if (!s.rows.some(r => r.some(c => c.h && /\/spieler\/\d+/.test(c.h)))) return null;
+  const perY = SCA_PERY.test(String(s.key || ''));
+  const ds = (d.matches || []).map(m => m.date).filter(Boolean).sort(); const T0 = ds[0] || ''; if (!perY && !T0) return null;
+  const rowT = tr => { if (!perY) return [T0, 0]; const m = (tr.textContent.match(/\b(19|20)\d{2}\b/) || [])[0]; if (!m) return null; const y = +m; return [scaT0(comp.replace(/^EM\d*$/, 'EURO'), y), y]; };
   const msg = h('span', { class: 'muted small' });
   const b = h('button', { class: 'btn sm' }, '🏟 أنديتهم وقتها');
   b.onclick = async () => {
     if (scaBusy) { scaBusy.stop = 1; return; }
     if (!window.__TMCAR || !window.__TMCAR.get) { msg.textContent = '⚠️ افتح المكتبة من ترانسفيرماركت'; return; }
     const tbl = b.closest('section').querySelector('table'); const L = []; const seen = new Set();
-    tbl.querySelectorAll('a.lk[href*="/spieler/"]').forEach(a => { const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; if (id && !seen.has(id)) { seen.add(id); L.push({ id, name: a.getAttribute('data-full') || a.textContent }); } });
+    tbl.querySelectorAll('tbody tr').forEach(tr => { const a = tr.querySelector('a.lk[href*="/spieler/"]'); if (!a) return; const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const t = rowT(tr); if (!id || !t) return; const k = id + '@' + (t[0] || t[1]); if (seen.has(k)) return; seen.add(k); L.push({ id, k, t, name: a.getAttribute('data-full') || a.textContent }); });
     const stp = scaBusy = { stop: 0 }; b.textContent = '⏹ وقّف'; let ok = 0, amb = 0;
     try {
       for (let i = 0; i < L.length && !stp.stop; i++) {
         const o = L[i]; msg.textContent = '⏳ ' + (i + 1) + ' / ' + L.length;
-        if (SCA.has(o.id)) { if (SCA.get(o.id).n) ok++; continue; }
-        let c = await window.__TMCAR.get(o); let r = scaPick(c && c.st, t0);
-        if (r.amb && !(c.st || []).some(x => x.d)) { try { c = await window.__TMCAR.get(o, true); r = scaPick(c && c.st, t0); } catch (e) { if (/HUMAN|BUSY/.test(String(e && e.message))) throw e; } }
-        SCA.set(o.id, r); if (r.n) ok++; else amb++; scaPaint(tbl);
+        if (SCA.has(o.k)) { if (SCA.get(o.k).n) ok++; continue; }
+        let c = null; try { c = await window.__TMCAR.get(o); } catch (e) { if (/HUMAN|BUSY|NOTM/.test(String(e && e.message))) throw e; SCA.set(o.k, { n: '' }); amb++; continue; } let r = scaPick(c && c.st, o.t[0], o.t[1]);
+        if (r.amb && o.t[0] && !(c.st || []).some(x => x.d)) { try { c = await window.__TMCAR.get(o, true); r = scaPick(c && c.st, o.t[0], o.t[1]); } catch (e) { if (/HUMAN|BUSY/.test(String(e && e.message))) throw e; } }
+        SCA.set(o.k, r); if (r.n) ok++; else amb++; scaPaint(tbl, rowT);
       }
       msg.textContent = '✅ ' + ok + ' لاعب' + (amb ? ' · ' + amb + ' ما انكتبلهم نادي (انتقال قريب من البطولة أو ما في سجل واضح)' : '');
     } catch (e) { const m = String(e && e.message || e); msg.textContent = /HUMAN/.test(m) ? '⚠️ ترانسفيرماركت طالب تأكيد، افتح الموقع وأكّد بنفسك وارجع جرّب' : /BUSY/.test(m) ? '⚠️ ترانسفيرماركت مشغول، جرّب بعد شوي' : '⚠️ ' + m; }
-    finally { scaBusy = null; b.textContent = '🏟 أنديتهم وقتها'; scaPaint(tbl); }
+    finally { scaBusy = null; b.textContent = '🏟 أنديتهم وقتها'; scaPaint(tbl, rowT); }
   };
-  setTimeout(() => { const sec = b.closest('section'); if (sec) scaPaint(sec); }, 0);
+  setTimeout(() => { const sec = b.closest('section'); if (sec) scaPaint(sec, rowT); }, 0);
   return h('div', { class: 'row', style: 'gap:8px;margin:-2px 0 8px;flex-wrap:wrap' }, b, msg);
 }
 function viewStats(d) {
