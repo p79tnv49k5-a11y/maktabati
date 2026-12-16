@@ -15666,8 +15666,10 @@ return { name: c.t, href: c.h, kind: /\/trainer\//.test(c.h) ? 'co' : /\/(verein
 }).filter(Boolean);
 if (!R.length) return [];
 const W = Math.max(...R.map(o => o.nums.length)); let col = st.key === 'weisseweste_gesamt' ? (st.headers || []).findIndex(x => /clean ?sheets?|zu ?null|wei(ss|ß)e ?weste/i.test(x || '')) : -1; if (col >= 0 && R.filter(o => o.nums[col] != null).length < R.length * .8) col = -1;
-for (let c = W - 1; c >= 0 && col < 0; c--) { const ok = R.map(o => o.nums[c]).filter(x => x != null); if (ok.length < Math.max(2, R.length * .8)) continue; let mono = true; for (let k = 1; k < ok.length; k++) if (ok[k] > ok[k - 1]) { mono = false; break; } if (mono && ok[0] !== ok[ok.length - 1]) col = c; }
-if (col < 0) for (let c = W - 1; c >= 0 && col < 0; c--) if (R.filter(o => o.nums[c] != null && o.nums[c] < 1900).length >= R.length * .8) col = c;
+const yrC = c => { const ok = R.map(o => o.nums[c]).filter(x => x != null); return ok.length && ok.filter(x => x >= 1850 && x <= 2100).length >= ok.length * .8; };
+if (col < 0 && st.key === 'torschuetzenkoenige') { const hi = (st.headers || []).map((x, i) => [String(x || ''), i]).filter(([x]) => /^\s*(goals?|tore|treffer|أهداف)\s*$/i.test(x)).map(x => x[1]).pop(); if (hi != null && hi < W && !yrC(hi) && R.filter(o => o.nums[hi] != null).length >= R.length * .6) col = hi; }
+for (let c = W - 1; c >= 0 && col < 0; c--) { if (yrC(c)) continue; const ok = R.map(o => o.nums[c]).filter(x => x != null); if (ok.length < Math.max(2, R.length * .8)) continue; let mono = true; for (let k = 1; k < ok.length; k++) if (ok[k] > ok[k - 1]) { mono = false; break; } if (mono && ok[0] !== ok[ok.length - 1]) col = c; }
+if (col < 0) for (let c = W - 1; c >= 0 && col < 0; c--) if (!yrC(c) && R.filter(o => o.nums[c] != null && o.nums[c] < 1850).length >= R.length * .8) col = c;
 R.forEach(o => { o.v = col >= 0 ? o.nums[col] : null; }); return R;
 }
 async function histLoad(d) {
@@ -16070,7 +16072,7 @@ function histPanel(key, R, A, onAll) {
 const [title, unit] = HKEYS[key]; const ed = key === 'torschuetzenkoenige'; const L = ed ? R : R.filter(o => o.v != null);
 if (!L.length) return null; const lst = h('div', { class: 'th-l' });
 const row = (o, i) => { const im = o.img ? h('img', { class: 'th-ph' + (o.kind === 'team' || o.imgC === 'c' ? ' c' : ''), src: A[o.img] || o.img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'th-ph e' }, o.kind === 'co' ? '👔' : o.kind === 'team' ? '🛡' : '👤'); im.addEventListener && im.addEventListener('error', () => im.replaceWith(h('span', { class: 'th-ph e' }, o.kind === 'co' ? '👔' : o.kind === 'team' ? '🛡' : '👤')));
-return h('div', { class: 'th-r' + (i === 0 && !ed ? ' top' : '') }, h('span', { class: 'th-k' }, ed ? '' : (['🥇', '🥈', '🥉'][i] || String(i + 1))), im, h('span', { class: 'th-n' }, ed ? h('small', { class: 'th-ed' }, bdi(o.ed)) : null, o.kind === 'team' ? h('b', null, o.name) : h('b', { 'data-full': o.name }, o.name), o.nat ? h('small', null, (flagFor({ name: o.nat }) || '') + ' ' + o.nat) : null), h('span', { class: 'th-v' }, o.v == null ? '' : String(o.v), h('small', null, o.v == null ? '' : unit))); };
+return h('div', { class: 'th-r' + (i === 0 && !ed ? ' top' : '') }, h('span', { class: 'th-k' }, ed ? '' : (['🥇', '🥈', '🥉'][i] || String(i + 1))), im, h('span', { class: 'th-n' }, ed ? h('small', { class: 'th-ed' }, bdi(o.ed)) : null, (() => { const A1 = n => { let a = ''; try { a = arNameOf(n) || autoAr(n) || ''; } catch (e) {} return /[\u0600-\u06ff]/.test(a) ? a : n; }; return h('b', { title: o.name }, A1(o.name)); })(), o.nat ? h('small', null, (flagFor({ name: o.nat }) || '') + ' ' + ((() => { let a = ''; try { a = arNameOf(o.nat) || ''; } catch (e) {} return /[\u0600-\u06ff]/.test(a) ? a : o.nat; })())) : null), h('span', { class: 'th-v' }, o.v == null ? '' : String(o.v), h('small', null, o.v == null ? '' : unit))); };
 const N = ed ? 6 : 5; const draw = n => lst.replaceChildren(...L.slice(0, n).map(row)); draw(N);
 const more = L.length > N ? h('button', { class: 'btn sm' }, '＋ الكل (' + L.length + ')') : null;
 if (more) more.onclick = () => { const o = more.dataset.o === '1'; draw(o ? N : L.length); more.dataset.o = o ? '' : '1'; more.textContent = o ? '＋ الكل (' + L.length + ')' : '－ أقل'; };
