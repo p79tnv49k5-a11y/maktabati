@@ -9818,15 +9818,18 @@ window.__TMCOVERIMG=imgFor;
 // صور المستخدم: بـtm-30 kv مفتاح 'cov:COMPYEAR' {L:[dataURL…],at} — بتنتقل مع المزامنة. L فاضية = صورة ويكيبيديا
 function x30(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-30')}catch(e){res(null);return}r.onupgradeneeded=()=>{const d=r.result;['bank','kv','img'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
 async function ukv(k,v){const d=await x30();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res(undefined)})}finally{d.close()}}
-const UMEM={};async function userImg(key){if(key in UMEM)return UMEM[key];const v=await ukv('cov:'+key);const L=v?(Array.isArray(v.L)?v.L:(v.u?[v.u]:[])):[];UMEM[key]=L;return L}
+// روابط صور بعتها المستخدم (الرابط بس بالريبو، الصورة بتنجاب من موقعها)
+const LINKS={'FIWC1986':['https://img.youm7.com/large/201711010658575857.jpg']};window.__TMCOVERLINKS=LINKS;
+const UMEM={},HMEM={};async function userImg(key){if(key in UMEM)return UMEM[key];const v=await ukv('cov:'+key);const L=v?(Array.isArray(v.L)?v.L:(v.u?[v.u]:[])):[];UMEM[key]=L;HMEM[key]=(v&&v.H)||[];return L}
+async function allImg(key){const L=await userImg(key);const H=HMEM[key]||[];return L.concat((LINKS[key]||[]).filter(u=>!H.includes(u)))}
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const I=new Image();I.onload=()=>{try{const M=1100,r=Math.min(1,M/Math.max(I.naturalWidth,I.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(I.naturalWidth*r);c.height=Math.round(I.naturalHeight*r);c.getContext('2d').drawImage(I,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.82))}catch(e){rej(e)}};I.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};I.src=url})}
-async function setUser(key,L){UMEM[key]=L;await ukv('cov:'+key,{L,at:Date.now()})}
+async function setUser(key,L,H){UMEM[key]=L;if(H)HMEM[key]=H;await ukv('cov:'+key,{L,H:HMEM[key]||[],at:Date.now()})}
 window.__TMCOVERUSER={get:userImg,set:setUser,shrink};
 window.__TMCOVER=function(s){try{if(!s||!COMPS[s.comp])return null;const d=document;const W=winner(s),tm=teamOf(W)||[ '🏆','#1f5f3f','#0d3524'];
   const host=String(s.h||'').split(/[·—(]/)[0].trim();const hf=s.comp==='FIWC'||s.comp==='EURO'?((teamOf(host)||[])[0]||''):'';
   const el=d.createElement('div');el.className='edcov';const KEY=s.comp+s.year;
   el.style.cssText='position:relative;height:158px;border-radius:14px;overflow:hidden;margin:2px 0 10px;background:linear-gradient(135deg,'+tm[1]+' 0%,'+tm[1]+' 45%,'+tm[2]+' 100%);box-shadow:0 2px 10px rgba(0,0,0,.18)';
-  const im=d.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s';im.onload=()=>{im.style.opacity='1'};im.onerror=()=>im.remove();el.append(im);
+  const im=d.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s';im.onload=()=>{im.style.opacity='1'};im.onerror=()=>{if(UL.length>1&&UL[ix]===im.src){UL.splice(ix,1);show()}else if(UL.length&&UL[ix]===im.src){UL=[];wiki()}};el.append(im);
   const sh=d.createElement('div');sh.style.cssText='position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.72) 100%)';el.append(sh);
   const txt='color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);position:absolute;';
   const yr=d.createElement('div');yr.style.cssText=txt+'top:8px;right:12px;font-size:40px;font-weight:900;line-height:1;font-family:-apple-system,system-ui,sans-serif;letter-spacing:1px';yr.textContent=s.year;el.append(yr);
@@ -9838,7 +9841,7 @@ window.__TMCOVER=function(s){try{if(!s||!COMPS[s.comp])return null;const d=docum
   let UL=[],ix=0;const mine=on=>{el.style.height=on?'250px':'158px';im.style.objectPosition=on?'50% 22%':'50% 50%';rm.style.display=on?'':'none';nx.style.display=on&&UL.length>1?'':'none';nx.textContent=(ix+1)+'/'+UL.length+' ‹'};
   const show=()=>{if(!UL.length){wiki();return}ix=(ix+UL.length)%UL.length;mine(true);im.style.opacity='0';im.src=UL[ix]};
   const wiki=()=>{mine(false);imgFor(title).then(u=>{if(u)im.src=u;else{im.removeAttribute('src');im.style.opacity='0'}})};
-  const go=()=>{userImg(KEY).then(L=>{UL=L.slice();ix=0;show()})};
+  const go=()=>{allImg(KEY).then(L=>{UL=L.slice();ix=0;show()})};
   const stop=e=>{e.preventDefault();e.stopPropagation()};
   const bs='position:absolute;z-index:2;width:34px;height:34px;border-radius:17px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;line-height:34px;text-align:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;';
   const fi=d.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.style.display='none';el.append(fi);
@@ -9847,8 +9850,8 @@ window.__TMCOVER=function(s){try{if(!s||!COMPS[s.comp])return null;const d=docum
   const nx=d.createElement('button');nx.type='button';nx.className='edcov-next';nx.style.cssText=bs+'top:132px;left:10px;width:auto;padding:0 10px;font-size:14px;display:none';nx.addEventListener('click',e=>{stop(e);ix++;show()});
   ['click','touchend','mousedown'].forEach(ev=>{fi.addEventListener(ev,e=>e.stopPropagation())});
   pb.addEventListener('click',e=>{stop(e);fi.value='';fi.click()});
-  fi.addEventListener('change',async()=>{const F=[...(fi.files||[])];if(!F.length)return;pb.textContent='⏳';try{const A=[];for(const f of F)A.push(await shrink(f));UL=((await userImg(KEY))||[]).concat(A);await setUser(KEY,UL);ix=UL.length-1;show()}catch(e){}pb.textContent='📷'});
-  rm.addEventListener('click',async e=>{stop(e);UL=UL.filter((_,i)=>i!==ix);await setUser(KEY,UL);if(ix>=UL.length)ix=0;im.style.opacity='0';show()});
+  fi.addEventListener('change',async()=>{const F=[...(fi.files||[])];if(!F.length)return;pb.textContent='⏳';try{const A=[];for(const f of F)A.push(await shrink(f));const L=((await userImg(KEY))||[]).concat(A);await setUser(KEY,L);UL=await allImg(KEY);ix=L.length-1;show()}catch(e){}pb.textContent='📷'});
+  rm.addEventListener('click',async e=>{stop(e);const cu=UL[ix];const L=((await userImg(KEY))||[]).filter(x=>x!==cu);const H=(HMEM[KEY]||[]).slice();if((LINKS[KEY]||[]).includes(cu)&&!H.includes(cu))H.push(cu);await setUser(KEY,L,H);UL=await allImg(KEY);if(ix>=UL.length)ix=0;im.style.opacity='0';show()});
   el.append(pb,rm,nx);
   try{const IO=new (d.defaultView||window).IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting)){IO.disconnect();go()}},{rootMargin:'300px'});setTimeout(()=>{if(el.isConnected)IO.observe(el);else go()},0)}catch(e){go()}
   return el}catch(e){return null}};
