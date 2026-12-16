@@ -375,10 +375,10 @@ function scaPick(st, t0, Y) {
   Y = Y || +t0.slice(0, 4); let best = null, amb = false;
   (st || []).forEach((x, i) => { let b; if (x.d && t0) b = x.d <= t0; else if (!x.y) b = i === 0; else if (x.y < Y) b = true; else if (x.y > Y) b = false; else { amb = true; b = false; } if (b) best = x; });
   if (amb || !best || best.end) return { amb, n: '' };
-  return { n: best.n, loan: !!best.loan };
+  return { n: best.n, loan: !!best.loan, id: best.id || '' };
 }
 function scaTxt(r) { if (!r || !r.n) return ''; const a = arOn ? (arNameOf(r.n) || r.n) : r.n; return '🏟 ' + a + (r.loan ? (arOn ? ' (إعارة)' : ' (loan)') : ''); }
-function scaPaint(root, rowT) { root.querySelectorAll('tbody tr').forEach(tr => { const a = tr.querySelector('a.lk[href*="/spieler/"]'); if (!a) return; const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const t = rowT(tr); const r = id && t && SCA.get(id + '@' + (t[0] || t[1])); const old = a.parentNode.querySelector('.sca'); if (old) old.remove(); if (r && r.n) a.after(h('small', { class: 'sca', style: 'display:block;font-size:12px;color:#1e5a8a;font-weight:700' }, scaTxt(r))); }); }
+function scaPaint(root, rowT) { root.querySelectorAll('tbody tr').forEach(tr => { const a = tr.querySelector('a.lk[href*="/spieler/"]'); if (!a) return; const id = (a.getAttribute('href').match(/\/spieler\/(\d+)/) || [])[1]; const t = rowT(tr); const r = id && t && SCA.get(id + '@' + (t[0] || t[1])); const old = a.parentNode.querySelector('.sca'); if (old) old.remove(); if (r && r.n) { const lg = r.id ? h('img', { src: 'https://tmssl.akamaized.net/images/wappen/small/' + r.id + '.png', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', style: 'width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-inline-end:4px' }) : null; if (lg) lg.addEventListener('error', () => { lg.replaceWith('🏟 '); }); a.after(h('small', { class: 'sca', style: 'display:block;font-size:12px;color:#1e5a8a;font-weight:700;margin-top:2px' }, lg || '🏟 ', scaTxt(r).replace(/^🏟 /, ''))); } }); }
 function scaBtn(d, s) {
   const comp = String(d.meta.id || ''); if (!SCA_NAT.test(comp) || SCA_NO.test(String(s.key || ''))) return null;
   if (!s.rows.some(r => r.some(c => c.h && /\/spieler\/\d+/.test(c.h)))) return null;
@@ -460,6 +460,17 @@ rep("return [rank(v.players, 'goals', 'الهدافون'), rank(v.players, 'assi
 # 🏆 الشارات بكل مكان بالبطولة (من الكاش) + زر بالتشكيلات
 rep("try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {}", "try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {} try { achPaint(app, d); } catch (e) {}")
 rep("const M = marks(m);\nconst wrap = h('div', { class: 'lu' });", "const M = marks(m);\nconst wrap = h('div', { class: 'lu' });\n{ const AB = achBtn(cur.data, b => b.closest('.lu')); if (AB) wrap.append(h('div', { class: 'row', style: 'gap:8px;margin:0 0 6px;flex-wrap:wrap' }, ...AB)); }")
+# 🏆 كاش الألقاب صار بالذاكرة + tm-30 kv 'achC' (بيتزامن، وما بيتعبّى زي localStorage الآيباد)، وترتيب الجلب: اللي لعبوا أول، والدكة اللي ما لعبت ما بتنجاب
+rep("function achCache(){try{return JSON.parse(localStorage.getItem('tmTitles2')||'{}')||{}}catch(e){return{}}}", "let ACHM=null,ACHT=0;function achCache(){if(!ACHM){try{ACHM=JSON.parse(localStorage.getItem('tmTitles2')||'{}')||{}}catch(e){ACHM={}}kv('kv','achC').then(v=>{if(v&&typeof v==='object'){let n=0;for(const k in v)if(!ACHM[k]||(v[k].at||0)>(ACHM[k].at||0)){ACHM[k]=v[k];n++}if(n&&window.__TMACHREPAINT)try{window.__TMACHREPAINT()}catch(e){}}}).catch(()=>{})}return ACHM}\nfunction achSave(C){ACHM=C;clearTimeout(ACHT);ACHT=setTimeout(()=>{kv('kv','achC',ACHM).catch(()=>{})},1200)}")
+rep("try{localStorage.setItem('tmTitles2',JSON.stringify(C))}catch(e){try{const ks=", "achSave(C);if(0)try{localStorage.setItem('tmTitles2',JSON.stringify(C))}catch(e){try{const ks=")
+rep("""function achAll(d) { const T = [], add = (id, kind) => { id = String(id == null ? '' : id); if (/^\\d+$/.test(id)) T.push({ id, kind, k: (kind === 'coach' ? 'c' : 'p') + id }); };
+  (d.matches || []).forEach(m => { const L = m.lineups; if (L) ['home', 'away'].forEach(k => { if (L[k]) (L[k].starters || []).concat(L[k].subs || []).forEach(p => p && add(p.id, 'player')); }); (m.goals || []).forEach(g => { g.p && add(g.p.id, 'player'); g.a && add(g.a.id, 'player'); }); });
+  (d.stats || []).forEach(st => (st.rows || []).forEach(r => r.forEach(c => { const m = String(c.h || '').match(/\\/(spieler|trainer)\\/(\\d+)/); if (m) add(m[2], m[1] === 'trainer' ? 'coach' : 'player'); })));
+  return T; }""", """function achAll(d) { const W = new Map(), add = (id, kind, w) => { id = String(id == null ? '' : id); if (!/^\\d+$/.test(id)) return; const k = (kind === 'coach' ? 'c' : 'p') + id; const o = W.get(k) || { id, kind, k, w: 0 }; o.w += w; W.set(k, o); };
+  (d.matches || []).forEach(m => { const L = m.lineups; if (L) ['home', 'away'].forEach(k => { if (L[k]) (L[k].starters || []).forEach(p => p && add(p.id, 'player', 2)); }); (m.subs || []).forEach(x => { x && x.in && add(x.in.id, 'player', 1); }); (m.goals || []).forEach(g => { g.p && add(g.p.id, 'player', 3); g.a && add(g.a.id, 'player', 2); }); });
+  (d.stats || []).forEach(st => (st.rows || []).forEach(r => r.forEach(c => { const m = String(c.h || '').match(/\\/(spieler|trainer)\\/(\\d+)/); if (m) add(m[2], m[1] === 'trainer' ? 'coach' : 'player', 1); })));
+  return [...W.values()].sort((a, b) => b.w - a.w); }""")
+rep("try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {} try { achPaint(app, d); } catch (e) {}", "try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {} try { achPaint(app, d); window.__TMACHREPAINT = () => { try { if (cur) achPaint($('#app'), cur.data); } catch (e) {} }; } catch (e) {}")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
