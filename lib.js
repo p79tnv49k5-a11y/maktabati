@@ -9802,6 +9802,13 @@ const COMPS={FIWC:1,EURO:1,CL:1,EL:1};
 function wikiTitle(c,y){y=+y;if(c==='FIWC')return y+' FIFA World Cup';if(c==='EURO')return 'UEFA Euro '+y;
   if(c==='CL')return y>=1993?y+' UEFA Champions League final':y+' European Cup final';
   if(c==='EL')return y>=2010?y+' UEFA Europa League final':y+' UEFA Cup final';return ''}
+// 🎬 صفحات اللحظة الأشهر بكل نسخة (ويكيبيديا الإنجليزي) — قبل صفحة النهائي والبطولة
+const MOM={FIWC1950:['Uruguay v Brazil (1950 FIFA World Cup)'],FIWC1954:['Miracle of Bern'],FIWC1962:['Battle of Santiago (1962 FIFA World Cup)'],
+FIWC1970:['Italy v West Germany (1970 FIFA World Cup)'],FIWC1978:['Argentina v Peru (1978 FIFA World Cup)'],FIWC1982:['Italy v Brazil (1982 FIFA World Cup)','West Germany v France (1982 FIFA World Cup)','Disgrace of Gijón'],
+FIWC1986:['Hand of God goal','Argentina v England (1986 FIFA World Cup)'],FIWC1994:['Andrés Escobar'],FIWC2014:['Brazil v Germany (2014 FIFA World Cup)'],
+EURO1976:['Panenka penalty'],CL1958:['Munich air disaster'],CL1985:['Heysel Stadium disaster'],CL2005:['Miracle of Istanbul']};
+function wikiList(c,y){y=+y;const L=(MOM[c+y]||[]).slice();if(c==='FIWC'&&y!==1950&&y<=2022)L.push(y+' FIFA World Cup final');if(c==='EURO'&&y<=2024)L.push('UEFA Euro '+y+' final');L.push(wikiTitle(c,y));return [...new Set(L)]}
+window.__TMCOVERWIKI=wikiList;
 const WX={'FIWC1950':'الأوروغواي'};function winner(s){if(WX[s.comp+s.year])return WX[s.comp+s.year];const f=String(s.f||'');let m=f.match(/فاز\s+([^\d—–\-،(]+?)\s*(?:\d|بالترجيح|بعد|$|،|\()/);if(m)return m[1].trim();
   m=f.match(/^([^\d—–]+?)\s+\d/);return m?m[1].trim():''}
 function teamOf(n){if(!n)return null;if(T[n])return T[n];const k=Object.keys(T).filter(x=>n.startsWith(x)||n.includes(x)).sort((a,b)=>b.length-a.length)[0];return k?T[k]:null}
@@ -9829,7 +9836,7 @@ window.__TMCOVER=function(s){try{if(!s||!COMPS[s.comp])return null;const d=docum
   const host=String(s.h||'').split(/[·—(]/)[0].trim();const hf=s.comp==='FIWC'||s.comp==='EURO'?((teamOf(host)||[])[0]||''):'';
   const el=d.createElement('div');el.className='edcov';const KEY=s.comp+s.year;
   el.style.cssText='position:relative;height:158px;border-radius:14px;overflow:hidden;margin:2px 0 10px;background:linear-gradient(135deg,'+tm[1]+' 0%,'+tm[1]+' 45%,'+tm[2]+' 100%);box-shadow:0 2px 10px rgba(0,0,0,.18)';
-  const im=d.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s';im.onload=()=>{im.style.opacity='1'};im.onerror=()=>{if(UL.length>1&&UL[ix]===im.src){UL.splice(ix,1);show()}else if(UL.length&&UL[ix]===im.src){UL=[];wiki()}};el.append(im);
+  const im=d.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s';im.onload=()=>{im.style.opacity='1'};im.onerror=()=>{const i=UL.indexOf(im.src);if(i>=0){UL.splice(i,1);if(ix>=UL.length)ix=0;show()}};el.append(im);
   const sh=d.createElement('div');sh.style.cssText='position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.72) 100%)';el.append(sh);
   const txt='color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);position:absolute;';
   const yr=d.createElement('div');yr.style.cssText=txt+'top:8px;right:12px;font-size:40px;font-weight:900;line-height:1;font-family:-apple-system,system-ui,sans-serif;letter-spacing:1px';yr.textContent=s.year;el.append(yr);
@@ -9838,20 +9845,20 @@ window.__TMCOVER=function(s){try{if(!s||!COMPS[s.comp])return null;const d=docum
   const l1=d.createElement('div');l1.style.cssText='font-size:19px;font-weight:900';l1.textContent=(tm[0]&&W?tm[0]+' ':'🏆 ')+(W||s.compName)+(hf&&hf!==tm[0]?'   ·   🏟 '+hf:'');bt.append(l1);
   const l2=d.createElement('div');l2.style.cssText='opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';l2.textContent=[String(s.f||'').split(' — ')[0],s.c?'👔 '+s.c:''].filter(Boolean).join('   ·   ');bt.append(l2);el.append(bt);
   const title=wikiTitle(s.comp,s.year);
-  let UL=[],ix=0;const mine=on=>{el.style.height=on?'250px':'158px';im.style.objectPosition=on?'50% 22%':'50% 50%';rm.style.display=on?'':'none';nx.style.display=on&&UL.length>1?'':'none';nx.textContent=(ix+1)+'/'+UL.length+' ‹'};
-  const show=()=>{if(!UL.length){wiki();return}ix=(ix+UL.length)%UL.length;mine(true);im.style.opacity='0';im.src=UL[ix]};
-  const wiki=()=>{mine(false);imgFor(title).then(u=>{if(u)im.src=u;else{im.removeAttribute('src');im.style.opacity='0'}})};
-  const go=()=>{allImg(KEY).then(L=>{UL=L.slice();ix=0;show()})};
+  let UL=[],ix=0;const mine=on=>{el.style.height=on?'250px':'158px';im.style.objectPosition='50% 22%';rm.style.display=on?'':'none';nx.style.display=on&&UL.length>1?'':'none';nx.textContent=(ix+1)+'/'+UL.length+' ‹'};
+  const show=()=>{if(!UL.length){mine(false);im.removeAttribute('src');im.style.opacity='0';return}ix=(ix+UL.length)%UL.length;mine(true);im.style.opacity='0';im.src=UL[ix]};
+  const load=async()=>{const own=await allImg(KEY);const H=HMEM[KEY]||[];const W=[];for(const t of wikiList(s.comp,s.year)){const u=await imgFor(t);if(u&&!W.includes(u)&&!own.includes(u)&&!H.includes(u))W.push(u)}return own.concat(W)};
+  const go=()=>{load().then(L=>{UL=L;ix=0;show()})};
   const stop=e=>{e.preventDefault();e.stopPropagation()};
   const bs='position:absolute;z-index:2;width:34px;height:34px;border-radius:17px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;line-height:34px;text-align:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;';
   const fi=d.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.style.display='none';el.append(fi);
   const pb=d.createElement('button');pb.type='button';pb.className='edcov-pick';pb.title='غيّر الصورة';pb.textContent='📷';pb.style.cssText=bs+'top:52px;left:10px';
-  const rm=d.createElement('button');rm.type='button';rm.className='edcov-rm';rm.title='رجّع صورة ويكيبيديا';rm.textContent='↺';rm.style.cssText=bs+'top:92px;left:10px;display:none';rm.title='شيل هالصورة';
+  const rm=d.createElement('button');rm.type='button';rm.className='edcov-rm';rm.textContent='↺';rm.style.cssText=bs+'top:92px;left:10px;display:none';rm.title='شيل هالصورة';
   const nx=d.createElement('button');nx.type='button';nx.className='edcov-next';nx.style.cssText=bs+'top:132px;left:10px;width:auto;padding:0 10px;font-size:14px;display:none';nx.addEventListener('click',e=>{stop(e);ix++;show()});
   ['click','touchend','mousedown'].forEach(ev=>{fi.addEventListener(ev,e=>e.stopPropagation())});
   pb.addEventListener('click',e=>{stop(e);fi.value='';fi.click()});
-  fi.addEventListener('change',async()=>{const F=[...(fi.files||[])];if(!F.length)return;pb.textContent='⏳';try{const A=[];for(const f of F)A.push(await shrink(f));const L=((await userImg(KEY))||[]).concat(A);await setUser(KEY,L);UL=await allImg(KEY);ix=L.length-1;show()}catch(e){}pb.textContent='📷'});
-  rm.addEventListener('click',async e=>{stop(e);const cu=UL[ix];const L=((await userImg(KEY))||[]).filter(x=>x!==cu);const H=(HMEM[KEY]||[]).slice();if((LINKS[KEY]||[]).includes(cu)&&!H.includes(cu))H.push(cu);await setUser(KEY,L,H);UL=await allImg(KEY);if(ix>=UL.length)ix=0;im.style.opacity='0';show()});
+  fi.addEventListener('change',async()=>{const F=[...(fi.files||[])];if(!F.length)return;pb.textContent='⏳';try{const A=[];for(const f of F)A.push(await shrink(f));const L=((await userImg(KEY))||[]).concat(A);await setUser(KEY,L);UL=await load();ix=L.length-1;show()}catch(e){}pb.textContent='📷'});
+  rm.addEventListener('click',async e=>{stop(e);const cu=UL[ix];const L=((await userImg(KEY))||[]).filter(x=>x!==cu);const H=(HMEM[KEY]||[]).slice();if(!String(cu).startsWith('data:')&&!H.includes(cu))H.push(cu);await setUser(KEY,L,H);UL=UL.filter(x=>x!==cu);if(ix>=UL.length)ix=0;im.style.opacity='0';show()});
   el.append(pb,rm,nx);
   try{const IO=new (d.defaultView||window).IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting)){IO.disconnect();go()}},{rootMargin:'300px'});setTimeout(()=>{if(el.isConnected)IO.observe(el);else go()},0)}catch(e){go()}
   return el}catch(e){return null}};
