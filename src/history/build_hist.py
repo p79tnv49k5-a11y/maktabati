@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','l_tops_old.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','l_tops_old.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -348,6 +348,19 @@ function lineupView(m) {""")
 rep("const wrap = h('div', { class: 'lu' });\nif (sides.length === 1)","const wrap = h('div', { class: 'lu' }); if (window.__TMREAD) wrap.append(h('div', { class: 'row' }, luBtn(m, sides, sides.length > 1 ? '🎧 اسمع التشكيلتين' : '🎧 اسمع التشكيلة')));\nif (sides.length === 1)")
 rep("blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), h('span', { class: 'spacer' }),","blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), window.__TMREAD ? luBtn(m, [[k, team]]) : null, h('span', { class: 'spacer' }),")
 rep("h('span', { 'data-pid': String(pkey(p)) }, bdi(p.name), capE2(p)","h('span', { 'data-pid': String(pkey(p)) }, bdi(luFull(p)), capE2(p)")
+# ===== 🔤 تعريب جداول الإحصائيات (طلب المستخدم 16/12): أسماء اللاعبين والمدربين بـdata-full، المراكز، والجنسيات المتعددة كل وحدة لحالها =====
+rep("""const inner = c.h && c.t ? h('a', { class: 'lk', href: c.h, target: '_blank', rel: 'noopener' }, text) : text;
+wrap.append(h('span', null, inner, c.s ? h('small', { class: 'muted', style: 'display:block;font-size:11.5px' }, c.s) : null));""",
+r"""const isPer = c.h && /\/(profil\/spieler|spieler|profil\/trainer|trainer)\//.test(c.h) && /[A-Za-zÀ-ž]/.test(c.t || '');
+const parts = !isPer && text && text.indexOf(', ') > 0 && text.split(', ').every(x => flagNames.includes(x)) ? text.split(', ') : null;
+const tx = parts ? parts.flatMap((x, i) => i ? ['، ', h('span', null, x)] : [h('span', null, x)]) : [text];
+const inner = c.h && c.t ? h('a', Object.assign({ class: 'lk', href: c.h, target: '_blank', rel: 'noopener' }, isPer ? { 'data-full': text } : {}), text) : h('span', null, ...tx);
+const sub = c.s && arOn ? posAr(c.s) : c.s;
+wrap.append(h('span', null, inner, sub ? h('small', { class: 'muted', style: 'display:block;font-size:11.5px' }, sub) : null));""")
+rep("function arNameOf(n) { return arTeam(n) ||","function arNameOf(n) { return ((window.__TMARFIX || {})[String(n).trim()]) || arTeam(n) ||")
+rep("const HDR_AR = { ","const HDR_AR = { 'manager': 'المدرب', 'coach': 'المدرب', 'year': 'السنة', 'season': 'الموسم', 'club': 'النادي', 'nat.': 'الجنسية', 'nationality': 'الجنسية', 'ppg': 'معدل النقاط', 'titles': 'ألقاب', 'title': 'لقب', 'wins': 'فوز', 'player': 'اللاعب', 'age': 'العمر', ")
+rep("s.en ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,","s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,")
+rep(r"const text = c.t || flagNames.join(', ');","let text = c.t || flagNames.join(', '); if (arOn) { const ag = String(text).match(/^(\d+)\s*years?\b/i); if (ag) text = ag[1] + ' سنة'; }")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
