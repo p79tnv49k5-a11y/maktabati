@@ -581,13 +581,18 @@ rep("if(k==='CL'||k==='EL'||k==='CWC'){const L=","if(k==='CL'||k==='EL'||k==='CW
 
 # صورة لاعب لازم رقمها يطابق رقم اللاعب (بيبي البرازيلي أخذ صورة بيبي البرتغالي)
 rep("const u=(e&&e.ph)||(x&&x.ph)||'';if(u)out[id]=u;","const u=PHOK((e&&e.ph)||'',id)||PHOK((x&&x.ph)||'',id);if(u)out[id]=u;")
-rep("miss.forEach(o=>{if(P[o.name])out[String(o.id)]=P[o.name]})","miss.forEach(o=>{const u=PHOK(P[o.name]||'',o.id,1);if(u)out[String(o.id)]=u})")
+rep("miss.forEach(o=>{if(P[o.name])out[String(o.id)]=P[o.name]})","miss.forEach(o=>{const u=PHOK(P[o.name]||'',o.id,String(o.name).trim().split(/\\s+/).length<2);if(u)out[String(o.id)]=u})")
 rep("if(!o.ph&&L.ph&&!R.querySelector('img.ph'))","if(!o.ph&&(L.ph=PHOK(L.ph,o.id))&&!R.querySelector('img.ph'))")
 rep("if(!o.ph&&e.ph){const im=H('img',{class:'ph',src:e.ph,alt:''})","if(!o.ph&&PHOK(e.ph,o.id)){const im=H('img',{class:'ph',src:e.ph,alt:''})")
-rep("function imgPut(name,src,type){","function PHOK(u,id,strict){u=String(u||'');id=String(id||'').replace(/^p/,'');const m=u.match(/\\/portrait\\/[a-z]+\\/(\\d+)-/);if(/^\\d+$/.test(id)){if(m&&m[1]!==id)return '';if(strict&&!m)return ''}return u}\ntry{window.__TMPHOK=PHOK}catch(e){}\nfunction imgPut(name,src,type){")
+rep("function imgPut(name,src,type){","function PHOK(u,id,strict){u=String(u||'');id=String(id||'').replace(/^p/,'');const m=u.match(/(?:\\/portrait\\/[a-z]+\\/|^)(\\d+)-\\d/);if(/^\\d+$/.test(id)){if(m&&m[1]!==id)return '';if(strict&&!m)return ''}return u}\ntry{window.__TMPHOK=PHOK}catch(e){}\nfunction imgPut(name,src,type){")
 
 # كل أدوات الترجمة بتسأل قاموس الأسماء الصح أول
 rep("arPlayer=n=>{if(!arOn||!n)return n;let r=","arPlayer=n=>{if(!arOn||!n)return n;{const fx=window.__TMARFX&&window.__TMARFX(n);if(fx)return fx}let r=",3)
+
+rep("m.psoV === 2 ? (m.psoTry || 0) : 0) >= 2","m.psoV === 3 ? (m.psoTry || 0) : 0) >= 2")
+rep("m.psoV === 2 ? (m.psoTry || 0) : 0) + 1","m.psoV === 3 ? (m.psoTry || 0) : 0) + 1")
+rep("m.psoV = 2","m.psoV = 3")
+rep("تفاصيل الركلات لم تُقرأ من الصفحة. أعد الجمع بالبوكمارك الأحدث.","تفاصيل الركلات لسا مش مجموعة: من لوحة الجمع اكبس «🥅 ركلات الترجيح الناقصة» وبيجيبها لكل المباريات.")
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

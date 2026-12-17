@@ -109,7 +109,7 @@ function koOrder(x) {
 }
 function koGoals(t) {
   const L = []; (t.ms || []).forEach((m, li) => (m.gl || []).forEach(g => L.push(Object.assign({ li }, g))));
-  const one = g => h('div', { class: 'kb-g' }, '⚽ ', h('b', { 'data-pid': /^\d+$/.test(g.pid || '') ? g.pid : null, 'data-full': g.n }, bdi(koAr(g.n))), g.m ? h('span', { class: 'muted' }, ' ' + g.m + "'") : null, g.pen ? ' (جزاء)' : g.og ? ' (عكسي)' : '', g.a ? h('span', { class: 'kb-as' }, ' 🅰️ ', h('span', { 'data-pid': /^\d+$/.test(g.aid || '') ? g.aid : null, 'data-full': g.a }, bdi(koAr(g.a)))) : null);
+  const one = g => h('div', { class: 'kb-g' }, '⚽ ', h('b', { 'data-pid': /^\d+$/.test(g.pid || '') ? g.pid : (g.n ? 'nm_' + g.n : null), 'data-full': g.n }, bdi(koAr(g.n))), g.m ? h('span', { class: 'muted' }, ' ' + g.m + "'") : null, g.pen ? ' (جزاء)' : g.og ? ' (عكسي)' : '', g.a ? h('span', { class: 'kb-as' }, ' 🅰️ ', h('span', { 'data-pid': /^\d+$/.test(g.aid || '') ? g.aid : (g.a ? 'nm_' + g.a : null), 'data-full': g.a }, bdi(koAr(g.a)))) : null);
   const ML = t.ms || []; const nm = li => li === 0 ? 'ذهاب' : li === 1 ? 'إياب' : 'إعادة';
   const side = k => { const G = L.filter(g => g.k === k); if (ML.length < 2) return G.map(one); const out = [];
     ML.forEach((m, li) => { const Gi = G.filter(g => g.li === li); if (!Gi.length) return; const home = tkey(m.h) === k; out.push(h('div', { class: 'kb-lg l' + Math.min(li, 2) }, h('span', { class: 'kb-lp' }, nm(li) + (home ? ' 🏠' : ' ✈️')), Gi.map(one))); });

@@ -1849,7 +1849,7 @@ async function eachIn(dbn,store,fn){if(dbn==='tm-viewer'&&store==='tours'){const
 // ---------- الصور: شعارات الأندية وصور اللاعبين ----------
 let IMGC=null,IMGK=null;const IMGCACHE=new Map();
 function imgReset(){IMGC=new Map()}
-function PHOK(u,id,strict){u=String(u||'');id=String(id||'').replace(/^p/,'');const m=u.match(/\/portrait\/[a-z]+\/(\d+)-/);if(/^\d+$/.test(id)){if(m&&m[1]!==id)return '';if(strict&&!m)return ''}return u}
+function PHOK(u,id,strict){u=String(u||'');id=String(id||'').replace(/^p/,'');const m=u.match(/(?:\/portrait\/[a-z]+\/|^)(\d+)-\d/);if(/^\d+$/.test(id)){if(m&&m[1]!==id)return '';if(strict&&!m)return ''}return u}
 try{window.__TMPHOK=PHOK}catch(e){}
 function imgPut(name,src,type){if(!IMGC||!name||!src)return;const k=nrm(name);if(!k)return;const o=IMGC.get(k);const isData=/^data:/.test(src);if(!o||(isData&&!/^data:/.test(o.s)))IMGC.set(k,{s:src,t:type||'c'})}
 async function imgSave(){const d=await db();await new Promise(res=>{const t=d.transaction('img','readwrite');const o=t.objectStore('img');o.clear();IMGC.forEach((v,k)=>o.put(v.t+'|'+v.s,k));t.oncomplete=res;t.onerror=res;t.onabort=res});IMGK=new Set(IMGC.keys());await kv('kv','imgk',[...IMGK]);IMGC=null}
@@ -2607,7 +2607,7 @@ async function wikiCareer(o){o=o||{};const kind=o.kind==='coach'?'coach':'player
   if(!st.length&&o.name&&o.team){for(const cand of [o.name+' (footballer)',o.name]){const s2=parse(await wikiText(cand));if(s2.length&&teamHit(o.team,s2)){st=s2;break}}}
   st.forEach(s=>delete s.wn);WKC[ck]=st;return st}
 try{window.__TMWIKICAR=wikiCareer}catch(e){}
-try{window.__TMPHID=async function(L){const out={};try{const M=await carvAll();const lib=carLib().P;const miss=[];(L||[]).forEach(o=>{const id=String(o&&o.id||'');if(!id)return;const e=M[id],x=lib.get(id);const u=PHOK((e&&e.ph)||'',id)||PHOK((x&&x.ph)||'',id);if(u)out[id]=u;else if(o.name&&!/[؀-ۿ]/.test(o.name))miss.push(o)});if(miss.length&&window.__TMPHS){const P=await window.__TMPHS(miss.map(o=>o.name));miss.forEach(o=>{const u=PHOK(P[o.name]||'',o.id,1);if(u)out[String(o.id)]=u})}}catch(e){}return out}}catch(e){}
+try{window.__TMPHID=async function(L){const out={};try{const M=await carvAll();const lib=carLib().P;const miss=[];(L||[]).forEach(o=>{const id=String(o&&o.id||'');if(!id)return;const e=M[id],x=lib.get(id);const u=PHOK((e&&e.ph)||'',id)||PHOK((x&&x.ph)||'',id);if(u)out[id]=u;else if(o.name&&!/[؀-ۿ]/.test(o.name))miss.push(o)});if(miss.length&&window.__TMPHS){const P=await window.__TMPHS(miss.map(o=>o.name));miss.forEach(o=>{const u=PHOK(P[o.name]||'',o.id,String(o.name).trim().split(/\s+/).length<2);if(u)out[String(o.id)]=u})}}catch(e){}return out}}catch(e){}
 // صورة المدرب: من المحفوظ، وإذا مش موجودة وطلبنا (بالتشكيلة بس) بنجيبها من صفحته — واحد ورا الثاني
 let COQ=Promise.resolve();
 try{window.__TMCOPH=function(name,fetchIt){name=T(name);if(!name)return Promise.resolve('');const fast=()=>{let C={},I={};try{C=JSON.parse(localStorage.getItem('tmCoachPh1')||'{}')||{};I=JSON.parse(localStorage.getItem('tmCoachId1')||'{}')||{}}catch(e){}const L=carLib().Cn.get(nrm(name));const id=I[name]||(L&&L.id)||'';return{u:(id&&C[id])||(L&&L.ph)||'',id}};const f=fast();if(f.u||!fetchIt||!TMH)return Promise.resolve(f.u);
@@ -15313,7 +15313,7 @@ const S = shootRows(m), pen = m.score && m.score.pen;
 if (!S.length && !pen) return null;
 const box = h('div', { class: 'pks' });
 box.append(h('div', { class: 'pkh' }, h('b', null, 'ركلات الترجيح'), pen ? h('span', { class: 'pkt', dir: 'ltr' }, pen[0] + ' : ' + pen[1]) : null));
-if (!S.length) { box.append(h('div', { class: 'muted small' }, 'تفاصيل الركلات لم تُقرأ من الصفحة. أعد الجمع بالبوكمارك الأحدث.')); return box; }
+if (!S.length) { box.append(h('div', { class: 'muted small' }, 'تفاصيل الركلات لسا مش مجموعة: من لوحة الجمع اكبس «🥅 ركلات الترجيح الناقصة» وبيجيبها لكل المباريات.')); return box; }
 const cnt = { h: 0, a: 0 }, tlb = h('div', { class: 'tl' });
 S.forEach(k => {
 if (k.ok) cnt[k.side]++;
@@ -16351,7 +16351,7 @@ function koOrder(x) {
 }
 function koGoals(t) {
   const L = []; (t.ms || []).forEach((m, li) => (m.gl || []).forEach(g => L.push(Object.assign({ li }, g))));
-  const one = g => h('div', { class: 'kb-g' }, '⚽ ', h('b', { 'data-pid': /^\d+$/.test(g.pid || '') ? g.pid : null, 'data-full': g.n }, bdi(koAr(g.n))), g.m ? h('span', { class: 'muted' }, ' ' + g.m + "'") : null, g.pen ? ' (جزاء)' : g.og ? ' (عكسي)' : '', g.a ? h('span', { class: 'kb-as' }, ' 🅰️ ', h('span', { 'data-pid': /^\d+$/.test(g.aid || '') ? g.aid : null, 'data-full': g.a }, bdi(koAr(g.a)))) : null);
+  const one = g => h('div', { class: 'kb-g' }, '⚽ ', h('b', { 'data-pid': /^\d+$/.test(g.pid || '') ? g.pid : (g.n ? 'nm_' + g.n : null), 'data-full': g.n }, bdi(koAr(g.n))), g.m ? h('span', { class: 'muted' }, ' ' + g.m + "'") : null, g.pen ? ' (جزاء)' : g.og ? ' (عكسي)' : '', g.a ? h('span', { class: 'kb-as' }, ' 🅰️ ', h('span', { 'data-pid': /^\d+$/.test(g.aid || '') ? g.aid : (g.a ? 'nm_' + g.a : null), 'data-full': g.a }, bdi(koAr(g.a)))) : null);
   const ML = t.ms || []; const nm = li => li === 0 ? 'ذهاب' : li === 1 ? 'إياب' : 'إعادة';
   const side = k => { const G = L.filter(g => g.k === k); if (ML.length < 2) return G.map(one); const out = [];
     ML.forEach((m, li) => { const Gi = G.filter(g => g.li === li); if (!Gi.length) return; const home = tkey(m.h) === k; out.push(h('div', { class: 'kb-lg l' + Math.min(li, 2) }, h('span', { class: 'kb-lp' }, nm(li) + (home ? ' 🏠' : ' ✈️')), Gi.map(one))); });
@@ -17664,7 +17664,7 @@ G('rs').onclick = () => G('rsf').click();
 G('upd').onclick = () => updateLib(2, doneLine);
 function psoSample(doc, url) { try { const T2 = e => clean(e && e.textContent || ''); const boxes = $$(doc, '.box,section').map(b => (b.id ? '#' + b.id : '') + '.' + String(b.className || '').trim().split(/\s+/).join('.') + ' «' + T2($(b, 'h2,.content-box-headline,h3')).slice(0, 40) + '» li=' + $$(b, 'li').length).filter(x => !/«» li=0$/.test(x)).slice(0, 30); const hits = $$(doc, '*').filter(e => e.children.length <= 3 && /penalt|elfmeter|shoot/i.test(T2(e)) && T2(e).length < 90).slice(0, 6).map(e => e.tagName + (e.id ? '#' + e.id : '') + '.' + String(e.className || '').trim().split(/\s+/).join('.') + ' «' + T2(e).slice(0, 80) + '»'); const h = $$(doc, '*').find(e => e.children.length <= 3 && /penalty shoot|elfmeterschie|shoot-?out/i.test(T2(e)) && T2(e).length < 60); const par = h ? (h.closest('.box,section') || h.parentElement) : $(doc, '#sb-tore'); return 'URL: ' + url + '\nBOXES: ' + boxes.join(' | ') + '\nHITS: ' + hits.join(' | ') + '\nHTML: ' + String(par ? par.outerHTML : '').replace(/\s+/g, ' ').slice(0, 3500); } catch (e) { return 'ERR ' + e.message; } }
 const PSO_RE = /pens?\b|n\.?\s?E\b|penalt|elfmeter|i\.?\s?E\b|ترجيح/i;
-function psoNeed(m) { if (!m || !m.url) return false; if (Array.isArray(m.shootout) && m.shootout.length) return false; if ((m.psoV === 2 ? (m.psoTry || 0) : 0) >= 2) return false; const s = m.score || {}; if (s.pen) return true; if (PSO_RE.test(s.text || '')) return true; return false; }
+function psoNeed(m) { if (!m || !m.url) return false; if (Array.isArray(m.shootout) && m.shootout.length) return false; if ((m.psoV === 3 ? (m.psoTry || 0) : 0) >= 2) return false; const s = m.score || {}; if (s.pen) return true; if (PSO_RE.test(s.text || '')) return true; return false; }
 function psoDB() { return new Promise(res => { let r; try { r = indexedDB.open('tm-viewer'); } catch (e) { res(null); return; } r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} }; }); }
 const psoReq = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
 let PSO_RUN = false, PSO_STOP = false;
@@ -17691,7 +17691,7 @@ if (PSO_STOP || ctl.stop) break; k++;
 status(`🥅 ركلات الترجيح ${k} / ${found} — ${m.home && m.home.name} ${(m.score && m.score.text) || ''} ${m.away && m.away.name}`, 20 + (k / found) * 78);
 try {
 const doc = await getDoc(m.url); const det = parseMatchPage(doc); await pause();
-m.psoTry = (m.psoV === 2 ? (m.psoTry || 0) : 0) + 1; m.psoV = 2; ch++;
+m.psoTry = (m.psoV === 3 ? (m.psoTry || 0) : 0) + 1; m.psoV = 3; ch++;
 if (det.shootout && det.shootout.length) { m.shootout = det.shootout; done++; recentFail = 0; const sh = det.shootout, ok = x => sh.filter(y => y.side === x && y.ok).length; log(`✓ 🥅 ${m.home.name} ${ok('h')}:${ok('a')} ${m.away.name} — ${sh.length} ركلة`); }
 else { none++; log(`… ${m.home.name} × ${m.away.name}: الصفحة ما فيها قائمة الركلات`, 'w'); if (/^20[0-2]\d/.test(m.date || '')) { recentFail++; if (!dbgSaved) { try { localStorage.setItem('tmPsoDbg', psoSample(doc, m.url)); dbgSaved = true; } catch (x) {} } if (recentFail >= 3 && !done) { say('🛑 وقفت بعد 3 مباريات حديثة ما انقرت ركلاتها — شكل الصفحة مختلف عن المتوقع. اكبس «📋 انسخ عيّنة الصفحة» وابعتها لـClaude', 'w'); PSO_STOP = true; psoDbgBtn(); break; } } }
 if (det.score && det.score.pen && m.score && !m.score.pen) m.score.pen = det.score.pen;
