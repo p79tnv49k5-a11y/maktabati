@@ -485,7 +485,10 @@ rep("if (!d.stats.length) return [HB, hn || h('div'","const KB = koBlock(d);\nif
 rep("return [HB, hn,\nh('div', { class: 'statchips' }, chips),","return [HB, KB, hn,\nh('div', { class: 'statchips' }, chips),")
 _fv=open('mod/fin_venue.js' if __import__('os').path.exists('mod/fin_venue.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'fin_venue.js'),encoding='utf8').read()
 rep("function viewStats(d) {\nconst hn = ",_fv+"\nfunction viewStats(d) {\nconst hn = ")
-rep("return [HB, KB, hn,\nh('div', { class: 'statchips' }, chips),","return [fvSearch(), HB, KB, hn,\nh('div', { class: 'statchips' }, chips),")
+_tc=open('mod/tcar.js' if __import__('os').path.exists('mod/tcar.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'tcar.js'),encoding='utf8').read()
+rep("function viewStats(d) {\nconst hn = ",_tc+"\nfunction viewStats(d) {\nconst hn = ")
+rep("return [HB, KB, hn,\nh('div', { class: 'statchips' }, chips),","return [fvSearch(), HB, KB, tcBlock(d), hn,\nh('div', { class: 'statchips' }, chips),")
+rep("if (!d.stats.length) return [HB, KB, hn || h('div'","if (!d.stats.length) return [HB, KB, tcBlock(d), hn || h('div'")
 rep("h('span', { class: 'muted small' }, s.rows.length + ' صف'), s.url ?","h('span', { class: 'muted small' }, s.rows.length + ' صف'), fvReadBtn(d, s), s.url ?")
 rep("s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),\nh('div', { class: 'tw' }","s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),\nfvTable(d, s) || h('div', { class: 'tw' }")
 # ===== 👔 «أنجح المدربين»: ترانسفيرماركت بيرتّبهم حسب معدل النقاط (3.00 كان يطلع 300 لقب). صار: عمود الألقاب، والترتيب ألقاب ثم نقاط
