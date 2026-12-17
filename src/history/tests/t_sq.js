@@ -27,6 +27,9 @@ const R=await p.evaluate(async()=>{let V;for(const e of document.querySelectorAl
  const out={};const card=()=>{const c=V.querySelector('.sq-card');return c?c.innerText.replace(/\s+/g,' ').slice(0,200):'nocard'};out.c1=card();out.sc=V.querySelector('.sq-sc').innerText.replace(/\s+/g,' ');
  const btn=t=>[...V.querySelectorAll('.sq button')].find(x=>x.textContent.includes(t));
  btn('👁 الجواب').click();await W(200);out.c2=card();btn('❌ ما عرفتها').click();await W(200);out.c3=card();out.sc2=V.querySelector('.sq-sc').innerText.replace(/\s+/g,' ');
+ const key=x=>document.dispatchEvent(new KeyboardEvent('keydown',{key:x,bubbles:true}));const nn=()=>V.querySelector('.sq-sc').innerText.replace(/\s+/g,' ');
+ out.nav=[...V.querySelectorAll('.sq-nav button')].map(b=>b.textContent);
+ key(' ');await W(200);out.kShow=!!V.querySelector('.sq-ok');key('1');await W(200);out.kOk=nn();key('ArrowLeft');await W(200);out.kPrev=nn();key('ArrowRight');await W(200);out.kNext=nn();
  const sels=V.querySelectorAll('.sq-bar select');sels[1].value='nb';sels[1].dispatchEvent(new Event('change'));await W(300);out.nb=V.querySelector('.sq-sc').innerText.replace(/\s+/g,' ');out.nbc=card();
  sels[1].value='all';sels[1].dispatchEvent(new Event('change'));await W(300);
  btn('أغلاطي').click();await W(300);out.wr=V.querySelector('.sq-sc')?V.querySelector('.sq-sc').innerText.replace(/\s+/g,' '):'';btn('أغلاطي').click();await W(300);
