@@ -227,3 +227,24 @@ function koBlock(d) {
   return box;
 }
 try { window.__TMKO = { season: koSeason, rank: koRank }; } catch (e) {}
+// 🖼 لوحات الإحصائيات (المدربين، الأندية، اللاعبين): بدل 👔/🛡/👤 بنحط الصورة أو الشعار من المحفوظ عندك
+const THT = { m: null, id: '' };
+async function thTeams(d) {
+  const id = d && d.meta && d.meta.id; if (THT.m && THT.id === id) return THT.m; const M = new Map(); const put = t => { if (!t || !t.name || !t.crest) return; [t.name, tname(t)].forEach(n => { const k = String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); if (k && !M.has(k)) M.set(k, t); }); };
+  try { (d.matches || []).forEach(m => { put(m.home); put(m.away); }); } catch (e) {}
+  try { let c = KO.cache.get(id); if (!c) c = await koBuild(d); (c && c.rows || []).forEach(r => Object.values(r.R || {}).forEach(x => (x && x.ties || []).forEach(t => { put(t.W.t); put(t.L.t); }))); } catch (e) {}
+  THT.m = M; THT.id = id; return M;
+}
+function thFill(root, d) {
+  const es = [...root.querySelectorAll('.th-r .th-ph.e')].filter(e => !e.dataset.thf); if (!es.length) return; es.forEach(e => e.dataset.thf = '1');
+  const nameOf = e => { const b = e.parentNode && e.parentNode.querySelector('.th-n b'); return b ? String(b.getAttribute('data-full') || b.getAttribute('title') || b.textContent || '').trim() : ''; };
+  const img = (e, u, c) => { if (u && e.isConnected) { const im = h('img', { class: 'th-ph' + (c ? ' c' : ''), src: u, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }); im.addEventListener('error', () => im.replaceWith(e)); e.replaceWith(im); } };
+  const co = es.filter(e => /👔/.test(e.textContent)), tm = es.filter(e => /🛡/.test(e.textContent)), pl = es.filter(e => /👤/.test(e.textContent));
+  if (window.__TMCOPH) co.forEach(e => { const n = nameOf(e); if (n) window.__TMCOPH(n, false).then(u => img(e, u)).catch(() => {}); });
+  if (pl.length && window.__TMPHID) window.__TMPHID(pl.map((e, i) => ({ id: 'thp' + i, name: nameOf(e) }))).then(P => pl.forEach((e, i) => img(e, P && P['thp' + i]))).catch(() => {});
+  if (tm.length) thTeams(d).then(M => tm.forEach(e => { const k = nameOf(e).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); const t = M.get(k); if (t && e.isConnected) { const c = crest(t, 34); c.classList.add('th-ph', 'c'); c.style.background = 'none'; e.replaceWith(c); } })).catch(() => {});
+}
+function thWatch(anchor, d) {
+  let tries = 0; const go = () => { const p = anchor.parentNode; if (!p) { if (++tries < 40) setTimeout(go, 150); return; } thFill(p, d); let tm = 0; try { const mo = new MutationObserver(() => { if (!anchor.isConnected) { mo.disconnect(); return; } clearTimeout(tm); tm = setTimeout(() => thFill(p, d), 250); }); mo.observe(p, { childList: true, subtree: true }); } catch (e) {} };
+  setTimeout(go, 0);
+}
