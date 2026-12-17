@@ -16694,6 +16694,29 @@ function sqPeople(q) {
   const Q = String(q.q || ''); const P = /هداف|مدرب|درّب|درب|سجّل|سجل|لاعب|حارس|قائد|طرد|صنع/.test(Q); if (!P && !/^مين/.test(Q) || !P && /البطل|بطل|الوصيف|الفرق|فريق|منتخب|نادي|ملعب|نتيجة|وين|أي سنة|كم /.test(Q) || /الفرق|نتيجة|ملعب|وين|أي سنة|كم /.test(Q)) return [];
   return String(q.a || '').split(/[،,·\/]| و(?=[^\s]{2,} )/).map(x => x.replace(/\(.*?\)/g, '').split(/—|-|:/)[0].replace(/[0-9٠-٩'’]+/g, '').trim()).filter(x => /^[\u0600-\u06FFa-zA-Z .]+$/.test(x) && x.split(/\s+/).length <= 4 && x.length >= 4).slice(0, 3);
 }
+
+// 📸 أول إشي من صور المكتبة نفسها: لاعبين البطولة (مسجلين ونهائيات وهدافين، tcCollect) ← صورهم المحفوظة (__TMPHID)، ومدربين الأدوار الإقصائية والأرقام ← __TMCOPH
+const SQIX = {};
+function sqIndex(d) {
+  const id = d && d.meta && d.meta.id; if (!id) return Promise.resolve(null); if (SQIX[id]) return SQIX[id];
+  return SQIX[id] = (async () => {
+    const F = new Map(), Ln = new Map(); const put = (en, o) => { const a = sqNorm(typeof koAr === 'function' ? koAr(en) : en); const e = sqNorm(en); [a, e].forEach(k => { if (k && !F.has(k)) F.set(k, o); }); const l = a.split(' ').pop(); if (l && l.length >= 3) Ln.set(l, Ln.has(l) && Ln.get(l) !== o && Ln.get(l).n !== o.n ? null : o); };
+    try { if (typeof tcCollect === 'function') (await tcCollect(d)).forEach(p => put(p.name, { n: p.name, id: p.id })); } catch (e) {}
+    try { const c = KO.cache.get(id); (c && c.rows || []).forEach(r => Object.values(r.R || {}).forEach(x => (x && x.ties || []).forEach(t => [t.W, t.L].forEach(z => { if (z && z.co) put(z.co, { n: z.co, c: 1 }); })))); } catch (e) {}
+    try { const H0 = await histLoad(d); const st = H0.st.erfolgreicheTrainer; if (st) histRows(st).forEach(o => o.name && put(o.name, { n: o.name, c: 1 })); } catch (e) {}
+    return { F, Ln };
+  })();
+}
+async function sqLocal(d, nms) {
+  if (!nms.length) return []; const X = await sqIndex(d); if (!X) return []; const out = [];
+  for (const n of nms) {
+    const k = sqNorm(n); const o = X.F.get(k) || X.Ln.get(k.split(' ').pop()); if (!o) continue;
+    let u = '';
+    try { if (o.c) u = window.__TMCOPH ? await window.__TMCOPH(o.n, false) : ''; else if (window.__TMPHID) { const r = await window.__TMPHID([{ id: o.id, name: o.n }]); u = r[o.id] || ''; } } catch (e) {}
+    if (u) out.push(u);
+  }
+  return out;
+}
 function sqComp(d) { try { const H = window.__TMED; return H && H.comp ? H.comp(d.meta) : ''; } catch (e) { return ''; } }
 function sqDeck(d) {
   const H = window.__TMED, K = sqComp(d); const E = H && H.edst ? H.edst() : {}; const C = K && E[K]; if (!C) return { K, Q: [], C: null };
@@ -16765,9 +16788,9 @@ function sqView(d) {
   if (SQ.timer) { clearInterval(SQ.timer); SQ.timer = null; }
   const tmEl = h('span', { class: 'sq-tm' }); 
   const ans = h('div', { class: 'sq-a' }, bdi(q.a));
-  { const pv = h('span', { class: 'sq-ph' }); ans.prepend(pv); const addI = u => { if (u && pv.isConnected !== false && pv.children.length < 3 && ![...pv.children].some(i => i.src === u)) pv.append(h('img', { src: u, alt: '', referrerpolicy: 'no-referrer', onerror: function () { this.remove(); } })); };
+  if (SQ.show === 1) { const pv = h('span', { class: 'sq-ph' }); ans.prepend(pv); const addI = u => { if (u && pv.isConnected !== false && pv.children.length < 3 && ![...pv.children].some(i => i.src === u)) pv.append(h('img', { src: u, alt: '', referrerpolicy: 'no-referrer', onerror: function () { this.remove(); } })); };
     const nms = sqPeople(q); const co = q.co && window.__TMCOPH ? window.__TMCOPH(q.co, false).catch(() => '') : Promise.resolve('');
-    co.then(u => { if (u) { addI(u); return; } (q.co && /[a-z]/i.test(q.co) ? sqWiki(q.co, 'en') : Promise.resolve('')).then(u2 => { if (u2) { addI(u2); return; } nms.reduce((p, n) => p.then(() => sqWiki(n, 'ar').then(addI)), Promise.resolve()); }); }); }
+    co.then(u => { if (u) { addI(u); return; } return sqLocal(d, nms).then(us => { us.forEach(addI); if (us.length) return; return (q.co && /[a-z]/i.test(q.co) ? sqWiki(q.co, 'en') : Promise.resolve('')).then(u2 => { if (u2) { addI(u2); return; } return nms.reduce((p, n) => p.then(() => sqWiki(n, 'ar').then(addI)), Promise.resolve()); }); }); }).catch(() => {}); }
   const go = di => { SQ.i = Math.min(L.length - 1, Math.max(0, SQ.i + di)); SQ.show = 0; SQ.hint = 0; render(); };
   const grade = ok => { sqMark(K, q.id, ok); if (ok) { SQ.ok++; SQ.streak++; SQ.best = Math.max(SQ.best, SQ.streak); } else { SQ.bad++; SQ.streak = 0; } if (SQ.i < L.length - 1) go(1); else { SQ.show = 2; render(); } };
   let cov = null; if (q.y) { try { const s0 = B.C.ed[q.y]; cov = s0 && window.__TMCOVER ? window.__TMCOVER(Object.assign({}, s0, { comp: B.K, year: q.y })) : null; } catch (e) {} }
