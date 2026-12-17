@@ -483,6 +483,9 @@ _ko=open('mod/koc.js' if __import__('os').path.exists('mod/koc.js') else __impor
 rep("function viewStats(d) {\nconst hn = ",_ko+"\nfunction viewStats(d) {\nconst hn = ")
 rep("if (!d.stats.length) return [HB, hn || h('div'","const KB = koBlock(d);\nif (!d.stats.length) return [HB, KB, hn || h('div'")
 rep("return [HB, hn,\nh('div', { class: 'statchips' }, chips),","return [HB, KB, hn,\nh('div', { class: 'statchips' }, chips),")
+_fv=open('mod/fin_venue.js' if __import__('os').path.exists('mod/fin_venue.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'fin_venue.js'),encoding='utf8').read()
+rep("function viewStats(d) {\nconst hn = ",_fv+"\nfunction viewStats(d) {\nconst hn = ")
+rep("s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),\nh('div', { class: 'tw' }","s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),\nfvTable(d, s) || h('div', { class: 'tw' }")
 # ===== 📖 مسار الحفظ (learn.js) + زر بتبويب البطولات =====
 _ln=open('mod/learn.js' if __import__('os').path.exists('mod/learn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'learn.js'),encoding='utf8').read()
 rep("async function fullBackup(say,opt){opt=opt||{};",_ln+"\nasync function fullBackup(say,opt){opt=opt||{};")
