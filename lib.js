@@ -16658,7 +16658,7 @@ function tcBlock(d) {
     } finally { TC.busy = null; btns.forEach(b => b.disabled = false); sb.remove(); }
   };
   const mk = (t, N) => { const b = h('button', { class: 'btn sm' }, t); b.onclick = () => run(N, B); return b; };
-  const B = [mk('⭐ اجمع كل النجوم', 'star'), mk('📥 أهم 30', 30), mk('📥 أهم 80', 80)];
+  const B = [mk('⭐ اجمع مسيرة كل لاعب عليه نجمة', 'star')];
   q.addEventListener('input', draw);
   box.append(css, h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '🧭 مسيرات نجوم ', bdi(compTitle(d)))),
     h('div', { class: 'muted small', style: 'margin:4px 0' }, 'لاعبين البطولة اللي عليهم ⭐، والهدافين التاريخيين، ولاعبين ومسجلين النهائيات، وهداف كل موسم. مرتبين من أول موسم للأخير (كل لاعب تحت أول موسم لعب فيه).'),
