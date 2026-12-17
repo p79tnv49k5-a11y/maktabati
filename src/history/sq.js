@@ -26,7 +26,7 @@ const SQIX = {};
 function sqIndex(d) {
   const id = d && d.meta && d.meta.id; if (!id) return Promise.resolve(null); if (SQIX[id]) return SQIX[id];
   return SQIX[id] = (async () => {
-    const F = new Map(), Ln = new Map(); const put = (en, o) => { const a = sqNorm(typeof koAr === 'function' ? koAr(en) : en); const e = sqNorm(en); [a, e].forEach(k => { if (k && !F.has(k)) F.set(k, o); }); const l = a.split(' ').pop(); if (l && l.length >= 3) Ln.set(l, Ln.has(l) && Ln.get(l) !== o && Ln.get(l).n !== o.n ? null : o); };
+    const F = new Map(), Ln = new Map(); const put = (en, o) => { const a = sqNorm(typeof koAr === 'function' ? koAr(en) : en); const e = sqNorm(en); [a, e].forEach(k => { if (k && !F.has(k)) F.set(k, o); }); const l = a.split(' ').pop(); if (l && l.length >= 3) { const pr = Ln.get(l); Ln.set(l, Ln.has(l) && (!pr || pr.n !== o.n) ? null : o); } };
     try { if (typeof tcCollect === 'function') (await tcCollect(d)).forEach(p => put(p.name, { n: p.name, id: p.id })); } catch (e) {}
     try { const c = KO.cache.get(id); (c && c.rows || []).forEach(r => Object.values(r.R || {}).forEach(x => (x && x.ties || []).forEach(t => [t.W, t.L].forEach(z => { if (z && z.co) put(z.co, { n: z.co, c: 1 }); })))); } catch (e) {}
     try { const H0 = await histLoad(d); const st = H0.st.erfolgreicheTrainer; if (st) histRows(st).forEach(o => o.name && put(o.name, { n: o.name, c: 1 })); } catch (e) {}
