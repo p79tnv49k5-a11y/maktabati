@@ -579,5 +579,12 @@ _lc=''.join("if(id==='%s'||/%s/.test(sl))return '%s';"%(t,r,k) for k,t,r in LIGH
 rep("if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';","if(id==='ACL'||/^caf-champions-league/.test(sl))return 'CAFCL';"+_lc+_lc2)
 rep("if(k==='CL'||k==='EL'||k==='CWC'){const L=","if(k==='CL'||k==='EL'||k==='CWC'||"+'||'.join("k==='%s'"%k for k,t,r in LIGHT)+"){const L=")
 
+# صورة لاعب لازم رقمها يطابق رقم اللاعب (بيبي البرازيلي أخذ صورة بيبي البرتغالي)
+rep("const u=(e&&e.ph)||(x&&x.ph)||'';if(u)out[id]=u;","const u=PHOK((e&&e.ph)||'',id)||PHOK((x&&x.ph)||'',id);if(u)out[id]=u;")
+rep("miss.forEach(o=>{if(P[o.name])out[String(o.id)]=P[o.name]})","miss.forEach(o=>{const u=PHOK(P[o.name]||'',o.id,1);if(u)out[String(o.id)]=u})")
+rep("if(!o.ph&&L.ph&&!R.querySelector('img.ph'))","if(!o.ph&&(L.ph=PHOK(L.ph,o.id))&&!R.querySelector('img.ph'))")
+rep("if(!o.ph&&e.ph){const im=H('img',{class:'ph',src:e.ph,alt:''})","if(!o.ph&&PHOK(e.ph,o.id)){const im=H('img',{class:'ph',src:e.ph,alt:''})")
+rep("function imgPut(name,src,type){","function PHOK(u,id,strict){u=String(u||'');id=String(id||'').replace(/^p/,'');const m=u.match(/\\/portrait\\/[a-z]+\\/(\\d+)-/);if(/^\\d+$/.test(id)){if(m&&m[1]!==id)return '';if(strict&&!m)return ''}return u}\ntry{window.__TMPHOK=PHOK}catch(e){}\nfunction imgPut(name,src,type){")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
