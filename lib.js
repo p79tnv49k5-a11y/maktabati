@@ -16409,6 +16409,41 @@ function fvTable(d, s) {
     h('div', { class: 'muted small', style: 'margin:0 0 6px' }, '🏟 الملعب والدولة معروفين لـ' + known + ' من ' + rows.length + ' نهائي (من خبرتي = مرجحة). البطل على اليمين 🏆 والوصيف على الشمال.'),
     ...rows.map(item).flat());
 }
+// 🎧 قارئ جداول الأشخاص بالسنين (زي «المدربون الفائزون باللقب»): من تحت لفوق، الاسم والسنة بس
+function fvReadBtn(d, s) {
+  const RD = window.__TMREAD; if (!RD || !RD.play) return null;
+  const pick = r => { let p = null, y = null; r.forEach((c, i) => { if (!c) return; const h0 = String(c.h || ''); if (!p && c.t && /\/(trainer|spieler)\//.test(h0)) p = c; if (!y && /^\s*(\d{2}\/\d{2}|\d{4}(\/\d{2,4})?)\s*$/.test(c.t || '')) y = c; }); return p && y ? { p, y } : null; };
+  const ok = s.rows.map(pick).filter(Boolean); if (ok.length < 3 || ok.length < s.rows.length * .6) return null;
+  const nm = n => { try { return koAr(n) || n; } catch (e) { return n; } };
+  return h('button', { class: 'btn sm', title: 'بيقرا من الأقدم (تحت) للأحدث (فوق): السنة والاسم بس', onclick: ev => {
+    const sec = ev.target.closest('section'); const trs = sec ? [...sec.querySelectorAll('tbody tr')] : [];
+    const P = []; s.rows.forEach((r, i) => { const o = pick(r); if (!o) return; const y = fvYear(o.y.t) || o.y.t; P.push({ t: y + '، ' + nm(o.p.t), el: trs[i] || null }); });
+    P.reverse(); if (P.length) RD.play(P, { title: '🎧 ' + (s.title || s.key) });
+  } }, '🎧 اسمع (من الأقدم)');
+}
+// 🔎 بحث سريع بالإحصائيات: بيفلتر الجداول وبيلاقي لوحات الأرقام التاريخية (أنجح المدربين، الهداف التاريخي…)
+const fvNorm = t => String(t || '').toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/(^|\s)ال/g, '$1').replace(/[^\u0600-\u06ffa-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').map(w => w.length > 4 ? w.replace(/(ون|ين|ات)$/, '') : w).join(' ');
+let FV_Q = '';
+function fvSearch() {
+  const inp = h('input', { type: 'search', class: 'fv-q', placeholder: '🔎 دوّر بالإحصائيات (مثلًا: أنجح المدربين، هداف، نهائيات)', value: FV_Q });
+  const res = h('div', { class: 'fv-qr' });
+  const run = () => {
+    FV_Q = inp.value; const q = fvNorm(FV_Q).split(' ').filter(Boolean); const root = inp.getRootNode(); const app = root.querySelector ? root : document;
+    const hit = t => { const n = fvNorm(t); return q.every(w => n.includes(w)); };
+    const chips = [...app.querySelectorAll('.statchips .chip')].filter(c => !c.closest('.ko')); chips.forEach(c => { c.style.display = !q.length || hit(c.textContent) ? '' : 'none'; });
+    [...app.querySelectorAll('.statchips .catlbl')].filter(c => !c.closest('.ko')).forEach(l => { let n = l.nextElementSibling, any = false; while (n && !n.classList.contains('catlbl')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } l.style.display = any ? '' : 'none'; });
+    const P = q.length ? [...app.querySelectorAll('.th-p')].filter(p => { const t = p.querySelector('.th-t'); return t && hit(t.textContent); }) : [];
+    const K = q.length && hit('مدربين النهائي نص ربع دور 16 اقصائيه وصيف') ? app.querySelector('.ko') : null;
+    const n = chips.filter(c => c.style.display !== 'none').length;
+    res.replaceChildren(...(q.length ? [h('span', { class: 'muted small' }, n + ' جدول' + (P.length ? ' · ' + P.length + ' لوحة' : '')),
+      ...P.map(p => h('button', { class: 'chip', onclick: () => { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.classList.add('fv-fl'); setTimeout(() => p.classList.remove('fv-fl'), 1600); } }, '📜 ' + p.querySelector('.th-t').textContent)),
+      K ? h('button', { class: 'chip', onclick: () => K.scrollIntoView({ behavior: 'smooth' }) }, '👔 مدربين الأدوار الإقصائية') : null,
+      n === 1 && !P.length ? h('button', { class: 'chip', onclick: () => chips.find(c => c.style.display !== 'none').click() }, 'افتح ⬅️') : null].filter(Boolean) : []));
+  };
+  inp.addEventListener('input', run); setTimeout(run, 60);
+  const css = h('style', null, '.fv-q{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin:6px 0 4px}.fv-qr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 4px}.fv-fl{outline:3px solid var(--accent);outline-offset:2px;transition:outline .3s}');
+  return h('div', null, css, inp, res);
+}
 
 function viewStats(d) {
 const hn = d.histIn ? h('div', { class: 'muted small', style: 'margin:4px 2px' }, '📜 الإحصائيات التاريخية (الهدافين التاريخيين، كل النهائيات…) محفوظة مع أحدث موسم من هالبطولة.') : null;
@@ -16420,9 +16455,9 @@ if (!L.some(o => o.i === statIdx)) statIdx = L[0].i;
 const s = d.stats[statIdx];
 const chips = []; let lastCat = null;
 L.forEach(o => { const c = o.x.cat || ''; if (c && c !== lastCat) chips.push(h('div', { class: 'catlbl' }, c)); lastCat = c; chips.push(h('button', { class: 'chip', 'aria-pressed': o.i === statIdx ? 'true' : 'false', onclick: () => { statIdx = o.i; render(); } }, o.x.title || o.x.key)); });
-return [HB, KB, hn,
+return [fvSearch(), HB, KB, hn,
 h('div', { class: 'statchips' }, chips),
-h('section', { class: 'card pad' }, h('div', { class: 'row' }, h('h2', null, bdi(s.title || s.key)), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, s.rows.length + ' صف'), s.url ? h('a', { class: 'lk small', href: s.url, target: '_blank', rel: 'noopener' }, 'المصدر') : null),
+h('section', { class: 'card pad' }, h('div', { class: 'row' }, h('h2', null, bdi(s.title || s.key)), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, s.rows.length + ' صف'), fvReadBtn(d, s), s.url ? h('a', { class: 'lk small', href: s.url, target: '_blank', rel: 'noopener' }, 'المصدر') : null),
 s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),
 fvTable(d, s) || h('div', { class: 'tw' }, h('table', { class: 'sticky-first' }, h('thead', null, h('tr', null, statHeaders(s).map(t => h('th', null, t)))),
 h('tbody', null, s.rows.map(r => h('tr', null, r.map(c => h('td', null, cellNode(c)))))))))
