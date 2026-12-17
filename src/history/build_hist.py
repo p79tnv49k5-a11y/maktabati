@@ -586,5 +586,8 @@ rep("if(!o.ph&&L.ph&&!R.querySelector('img.ph'))","if(!o.ph&&(L.ph=PHOK(L.ph,o.i
 rep("if(!o.ph&&e.ph){const im=H('img',{class:'ph',src:e.ph,alt:''})","if(!o.ph&&PHOK(e.ph,o.id)){const im=H('img',{class:'ph',src:e.ph,alt:''})")
 rep("function imgPut(name,src,type){","function PHOK(u,id,strict){u=String(u||'');id=String(id||'').replace(/^p/,'');const m=u.match(/\\/portrait\\/[a-z]+\\/(\\d+)-/);if(/^\\d+$/.test(id)){if(m&&m[1]!==id)return '';if(strict&&!m)return ''}return u}\ntry{window.__TMPHOK=PHOK}catch(e){}\nfunction imgPut(name,src,type){")
 
+# كل أدوات الترجمة بتسأل قاموس الأسماء الصح أول
+rep("arPlayer=n=>{if(!arOn||!n)return n;let r=","arPlayer=n=>{if(!arOn||!n)return n;{const fx=window.__TMARFX&&window.__TMARFX(n);if(fx)return fx}let r=",3)
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
