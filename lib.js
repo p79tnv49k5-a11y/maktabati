@@ -16717,6 +16717,7 @@ async function sqLocal(d, nms) {
   }
   return out;
 }
+try { window.__SQDBG = async n => { const X = await sqIndex(cur.data); return { F: X ? X.F.size : -1, hit: X ? (X.F.get(sqNorm(n)) || X.Ln.get(sqNorm(n).split(' ').pop()) || null) : null, sample: X ? [...X.F.keys()].slice(0, 6) : [] }; }; } catch (e) {}
 function sqComp(d) { try { const H = window.__TMED; return H && H.comp ? H.comp(d.meta) : ''; } catch (e) { return ''; } }
 function sqDeck(d) {
   const H = window.__TMED, K = sqComp(d); const E = H && H.edst ? H.edst() : {}; const C = K && E[K]; if (!C) return { K, Q: [], C: null };
