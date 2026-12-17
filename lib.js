@@ -15708,6 +15708,7 @@ const yrC = c => { const ok = R.map(o => o.nums[c]).filter(x => x != null); retu
 if (col < 0 && st.key === 'torschuetzenkoenige') { const hi = (st.headers || []).map((x, i) => [String(x || ''), i]).filter(([x]) => /^\s*(goals?|tore|treffer|أهداف)\s*$/i.test(x)).map(x => x[1]).pop(); if (hi != null && hi < W && !yrC(hi) && R.filter(o => o.nums[hi] != null).length >= R.length * .6) col = hi; }
 for (let c = W - 1; c >= 0 && col < 0; c--) { if (yrC(c)) continue; const ok = R.map(o => o.nums[c]).filter(x => x != null); if (ok.length < Math.max(2, R.length * .8)) continue; let mono = true; for (let k = 1; k < ok.length; k++) if (ok[k] > ok[k - 1]) { mono = false; break; } if (mono && ok[0] !== ok[ok.length - 1]) col = c; }
 if (col < 0) for (let c = W - 1; c >= 0 && col < 0; c--) if (!yrC(c) && R.filter(o => o.nums[c] != null && o.nums[c] < 1850).length >= R.length * .8) col = c;
+if (st.key === 'erfolgreicheTrainer') { const NC = []; for (let c = 0; c < W; c++) { if (R.filter(o => o.nums[c] != null).length >= R.length * .8) NC.push(c); } if (NC.length >= 4) { const tc = NC[NC.length - 3], pc2 = NC[NC.length - 2], mc = NC[NC.length - 5]; if (R.every(o => o.nums[tc] == null || o.nums[tc] <= 40)) { R.forEach(o => { o.v = o.nums[tc]; o.pts = o.nums[pc2]; o.mt = mc != null ? o.nums[mc] : null; }); const Z = R.filter(o => o.v > 0).sort((a, b) => b.v - a.v || (b.pts || 0) - (a.pts || 0)); return Z.length ? Z : R.filter(() => false); } } }
 R.forEach(o => { o.v = col >= 0 ? o.nums[col] : null; }); return R;
 }
 async function histLoad(d) {
