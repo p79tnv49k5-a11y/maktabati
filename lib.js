@@ -745,7 +745,7 @@ function tnAll(){const L=[];TN_CONT.forEach(([ck,cf,cn,G])=>G.forEach(([f,n,C])=
 function tnDb(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-30')}catch(e){res(null);return}r.onupgradeneeded=()=>{const d=r.result;['bank','kv','img'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
 async function tnKv(k,v){const d=await tnDb();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res(undefined)})}finally{d.close()}}
 let tnLast=0;const tnSleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function tnDoc(path){const w=tnLast+2200+Math.random()*1300-Date.now();if(w>0)await tnSleep(w);tnLast=Date.now();
+async function tnDoc(path){const w=tnLast+1400+Math.random()*600-Date.now();if(w>0)await tnSleep(w);tnLast=Date.now();
   for(let t=0;t<3;t++){let r;try{r=await fetch(path,{credentials:'include'})}catch(e){if(t<2){await tnSleep(4000);continue}throw e}
     if(r.status===429||r.status>=500){if(t<2){await tnSleep((t+1)*25000);continue}throw Error('BUSY')}if(r.status===404)return null;if(!r.ok)throw Error('HTTP '+r.status);
     const tx=await r.text();if(!/class="items"/.test(tx)&&/captcha|human verification|challenge-platform|Just a moment/i.test(tx))throw Error('HUMAN');return new DOMParser().parseFromString(tx,'text/html')}throw Error('BUSY')}
@@ -776,7 +776,7 @@ function tnTable(doc,all){if(!doc)return null;const t=[...doc.querySelectorAll('
     out.push({r:rk||out.length+1,c:a.getAttribute('title').trim(),id:(String(a.getAttribute('href')).match(/verein\/(\d+)/)||[])[1]||'',m:mi>=0?num(C[mi]):null,p:pi>=0?num(C[pi]):num(C[C.length-1])});if(!all&&out.length>=3)break}
   return out.length?out:null}
 /* مدرب وملعب النادي (صفحة النادي، ولو ما بان المدرب: صفحة مدربين النادي). بنخزّنهم 3 أيام */
-let TNCL=null;async function tnClub(id){if(!id)return null;if(!TNCL)TNCL=(await tnKv('topNowClub'))||{};const c=TNCL[id];if(c&&Date.now()-c.at<3*864e5)return c;
+let TNCL=null;async function tnClub(id){if(!id)return null;if(!TNCL)TNCL=(await tnKv('topNowClub'))||{};const c=TNCL[id];if(c&&Date.now()-c.at<7*864e5)return c;
   const d=await tnDoc('/x/startseite/verein/'+id);if(!d)return null;const sa=d.querySelector('.data-header__items a[href*="/stadion/verein/"]')||d.querySelector('a[href*="/stadion/verein/"]');const st=sa?sa.textContent.trim():'';
   let co=null;const lab=[...d.querySelectorAll('td,div,span,dt')].find(e=>/^\s*(Manager|Head Coach|Coach|Trainer|Cheftrainer)\s*:?\s*$/i.test(e.textContent));if(lab){const row=lab.closest('tr,li,dl,div.row')||lab.parentElement;const a=row&&row.querySelector('a[href*="/profil/trainer/"]');if(a)co={n:(a.getAttribute('title')||a.textContent).trim(),id:(a.getAttribute('href').match(/trainer\/(\d+)/)||[])[1]||''}}
   if(!co){try{const d2=await tnDoc('/x/mitarbeiterhistorie/verein/'+id+'/personalie_id/1');const a=d2&&d2.querySelector('table.items a[href*="/profil/trainer/"]');if(a)co={n:(a.getAttribute('title')||a.textContent).trim(),id:(a.getAttribute('href').match(/trainer\/(\d+)/)||[])[1]||''}}catch(e){if(/HUMAN|BUSY/.test(String(e&&e.message)))throw e}}
@@ -791,7 +791,9 @@ async function tnOne(c){const tries=c.cup?['pokalwettbewerb','wettbewerb']:['wet
       if(ta&&TN_ALLCO.has(c.k)){for(const x of ta){if(TNST&&TNST.stop)break;const top=(r.t||[]).find(y=>y.id===x.id);if(top){Object.assign(x,{st:top.st,co:top.co,coid:top.coid});continue}const cl=await tnClub(x.id);if(cl){x.st=cl.st;x.co=cl.co&&cl.co.n||'';x.coid=cl.co&&cl.co.id||''}}r.ta=ta}}catch(e){if(/HUMAN|BUSY/.test(String(e&&e.message)))throw e}}
     return r}return null}
 let TNST=null;const TN_ALLCO=new Set(['GB1','ES1','IT1','L1','FR1']);
-async function tnCollect(list,say,st){const S=(await tnKv('topNow'))||{};let ok=0,no=[];
+async function tnCollect(list,say,st){const S=(await tnKv('topNow'))||{};let ok=0,no=[];const fresh=c=>S[c.k]&&Date.now()-(S[c.k].at||0)<3*36e5;const skip=list.filter(fresh).length;
+  /* الناقص والأقدم أول، واللي انجمع بآخر 3 ساعات بيتفوّت — لو وقف بالنص بتكمّل من وين وقفت */
+  list=list.filter(c=>!fresh(c)).sort((a,b)=>((S[a.k]&&S[a.k].at)||0)-((S[b.k]&&S[b.k].at)||0));if(skip)say('⏩ '+skip+' بطولة انجمعت بآخر 3 ساعات، بتفوّتهم');
   for(let i=0;i<list.length;i++){if(st.stop)break;const c=list[i];say('⏳ '+(i+1)+'/'+list.length+' — '+c.fl+' '+c.nm);
     try{const r=await tnOne(c);if(r){S[c.k]=Object.assign({at:Date.now(),nm:c.nm},r);ok++;await tnKv('topNow',S)}else no.push(c.nm)}
     catch(e){const m=String(e&&e.message||e);if(/HUMAN/.test(m)){say('⚠️ ترانسفيرماركت طلب «أكّد إنك إنسان» — وقفت. افتح أي صفحة بترانسفيرماركت وأكّد بنفسك، وبعدين كمّل.','e');break}if(/BUSY/.test(m)){say('⚠️ ترانسفيرماركت مشغول — وقفت، جرّب بعد شوي','e');break}no.push(c.nm)}}
