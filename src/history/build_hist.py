@@ -312,7 +312,7 @@ rep("hits.shootout = shootout.length;","hits.shootout = shootout.length; try { i
 
 
 # ===== ⭐ النجوم: الاسم المختصر بالتشكيلة («D. Maradona» أو «Maradona») بيطابق النجم من اسم العيلة
-rep("return STARX_Q.has(k)||!!(STARN&&STARN.has(k))}","if(STARX_Q.has(k)||(STARN&&STARN.has(k)))return true;const w=k.split(' ');if(w.length>=3&&STARX_Q.has(w[0]+' '+w[w.length-1]))return true;if(w.length===1||(w.length===2&&w[0].length<=2)){const sn=w[w.length-1];if(sn.length>=5){if(!STSUR){STSUR=new Set();STARX_Q.forEach(x=>{const t=x.split(' ');if(t.length>1)STSUR.add(t[t.length-1])})}return STSUR.has(sn)}}return false}\nlet STSUR=null;")
+rep("return STARX_Q.has(k)||!!(STARN&&STARN.has(k))}","if(STARX_Q.has(k)||(STARN&&STARN.has(k)))return true;const w=k.split(' ');if(w.length>=3&&STARX_Q.has(w[0]+' '+w[w.length-1]))return true;if(w.length===1||(w.length===2&&w[0].length<=2)){const sn=w[w.length-1];if(sn.length>=5){if(!STSUR){STSUR=new Map();STARX_Q.forEach(x=>{const t=x.split(' ');if(t.length>1){const l=t[t.length-1];STSUR.set(l,STSUR.has(l)?null:t[0][0])}})}const i0=STSUR.get(sn);return !!i0&&(w.length===1||w[0][0]===i0)}}return false}\nlet STSUR=null;")
 
 # ===== 🔑 الكلمات المفتاحية فوق القصة (بتبيّن والقصة مسكّرة)
 rep("h('summary', null, h('b', null, '📖 قصة ' + s.compName + ' ' + (s.yl || s.year)), h('div', { class: 'muted small edhk' }, s.hk)),","h('summary', null, window.__TMCOVER ? window.__TMCOVER(s) : null, h('b', null, '📖 قصة ' + s.compName + ' ' + (s.yl || s.year)), h('div', { class: 'muted small edhk' }, s.hk), s.kw && s.kw.length ? h('div', { class: 'edkw', style: 'margin-top:6px;display:flex;flex-wrap:wrap;gap:6px' }, h('span', { style: 'font-weight:800' }, '🔑'), s.kw.map(w => h('span', { style: 'background:#fff4d6;border:1px solid #f0d58a;border-radius:999px;padding:2px 10px;font-size:15px' }, w))) : null),")
@@ -357,7 +357,9 @@ const tx = parts ? parts.flatMap((x, i) => i ? ['، ', h('span', null, x)] : [h(
 const inner = c.h && c.t ? h('a', Object.assign({ class: 'lk', href: c.h, target: '_blank', rel: 'noopener' }, isPer ? { 'data-full': text } : {}), text) : h('span', null, ...tx);
 const sub = c.s && arOn ? posAr(c.s) : c.s;
 wrap.append(h('span', null, inner, sub ? h('small', { class: 'muted', style: 'display:block;font-size:11.5px' }, sub) : null));""")
-rep("function arNameOf(n) { return arTeam(n) ||","function arNameOf(n) { return ((window.__TMARFIX || {})[String(n).trim()]) || arTeam(n) ||")
+rep("function arNameOf(n) { return arTeam(n) ||","function arNameOf(n) { return (window.__TMARFX ? window.__TMARFX(n) : ((window.__TMARFIX || {})[String(n).trim()])) || arTeam(n) ||")
+rep("function autoAr(n) {\n","function autoAr(n) {\n{ const fx = window.__TMARFX && window.__TMARFX(n); if (fx) return fx; }\n")
+rep("function ar(n){n=T(n);if(!n||/[؀-ۿ]/.test(n))return n;","function ar(n){n=T(n);if(!n||/[؀-ۿ]/.test(n))return n;{const fx=window.__TMARFX&&window.__TMARFX(n);if(fx)return fx}")
 rep("const HDR_AR = { ","const HDR_AR = { 'manager': 'المدرب', 'coach': 'المدرب', 'year': 'السنة', 'season': 'الموسم', 'club': 'النادي', 'nat.': 'الجنسية', 'nationality': 'الجنسية', 'ppg': 'معدل النقاط', 'titles': 'ألقاب', 'title': 'لقب', 'wins': 'فوز', 'player': 'اللاعب', 'age': 'العمر', ")
 rep("s.en ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,","s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null,")
 rep(r"const text = c.t || flagNames.join(', ');","let text = c.t || flagNames.join(', '); if (arOn) { const ag = String(text).match(/^(\d+)\s*years?\b/i); if (ag) text = ag[1] + ' سنة'; }")

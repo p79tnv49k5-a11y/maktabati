@@ -37,7 +37,7 @@ async function tcCollect(d, prog) {
     const tops = Object.entries(G).sort((a, b) => b[1].n - a[1].n); if (tops.length) { const mx = tops[0][1].n; tops.filter(t => t[1].n === mx && mx >= 3).forEach(t => add(t[0], t[1].name, 3, 'top', y)); }
     if (i % 4 === 0) await new Promise(z => setTimeout(z, 0));
   }
-  return [...S.values()].sort((a, b) => b.s - a.s).map(o => ({ id: o.id, name: o.name, s: Math.round(o.s), why: o.why, y: [...o.y].sort(), st: !!(o.why.star || (window.__TMSTAR && window.__TMSTAR(o.name))), t: TMP[o.id] || '' }));
+  return [...S.values()].sort((a, b) => b.s - a.s).map(o => ({ id: o.id, name: o.name, s: Math.round(o.s), why: o.why, y: [...o.y].sort(), st: !!(window.__TMSTAR && window.__TMSTAR(o.name)), t: TMP[o.id] || '' }));
 }
 function tcBlock(d) {
   const id = tcId(d); const box = h('section', { class: 'card pad tc' });
@@ -53,7 +53,7 @@ function tcBlock(d) {
     return ''; };
   const draw = () => {
     if (!CARS && window.__TMCAR && window.__TMCAR.all && !draw.ld) { draw.ld = 1; window.__TMCAR.all().then(M => { CARS = M || {}; draw.ld = 0; draw(); }).catch(() => { CARS = {}; draw.ld = 0; }); }
-    const ids = Object.keys(S.P); const nzz = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); const qq = nzz(String(q.value || '').trim());
+    const ids = Object.keys(S.P); try { const ST = window.__TMSTAR; if (ST) ids.forEach(k => { const o = S.P[k]; if (o) o.st = !!ST(o.name); }); } catch (e) {} const nzz = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); const qq = nzz(String(q.value || '').trim());
     const clubsOf = o => { const c = CARS && CARS[o.id]; return ((c && c.st) || []).filter(x => !x.end).map(x => x.n + ' ' + (() => { try { return arTeam(x.n) || arNameOf(x.n) || ''; } catch (e) { return ''; } })()).join(' '); };
     const L = ids.map(k => S.P[k]).filter(o => (!F.star || o.st) && (!F.y || (o.y || [])[0] === F.y) && (!qq || nzz(o.name + ' ' + nm(o.name) + ' ' + clubsOf(o)).includes(qq))).sort((a, b) => String((a.y || [])[0] || '9999').localeCompare(String((b.y || [])[0] || '9999')) || b.s - a.s);
     const clubAr = n => { try { const a = arTeam(n) || arNameOf(n) || ''; return /[\u0600-\u06ff]/.test(a) ? a : n; } catch (e) { return n; } };
