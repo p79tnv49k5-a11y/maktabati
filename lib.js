@@ -16267,7 +16267,7 @@ function koSeason(d) {
       const A = side(T0, k0), B = side(T1, k1); const W = w === k1 ? B : A, Lz = w === k1 ? A : B;
       const sc = legs.length === 1 ? (() => { const f = koFt(last); const hk = tkey(last.home); return (hk === W.k ? f[0] + '–' + f[1] : f[1] + '–' + f[0]); })() : W.g + '–' + Lz.g;
       const ag = legs.length === 2 && g[k0] === g[k1] && !(pen && pen[0] !== pen[1]) && aw[k0] !== aw[k1];
-      ties.push({ W, L: Lz, w: !!w, how, ag, legs: legs.length, sc, pen: pen ? (tkey(last.home) === W.k ? pen[0] + '–' + pen[1] : pen[1] + '–' + pen[0]) : '', aet: legs.length === 1 && koAet(last), st: (last.stadium && last.stadium.name) || '', date: last.date || '', replay: legs.length > 2 });
+      ties.push({ W, L: Lz, w: !!w, how, ag, legs: legs.length, sc, pen: pen ? (tkey(last.home) === W.k ? pen[0] + '–' + pen[1] : pen[1] + '–' + pen[0]) : '', aet: legs.length === 1 && koAet(last), st: (last.stadium && last.stadium.name) || '', date: last.date || '', replay: legs.length > 2, ms: legs.map(m => ({ d: m.date || '', h: m.home, a: m.away, f: koFt(m), p: koPen(m), x: koAet(m), st: (m.stadium && m.stadium.name) || '' })) });
     });
     if (ties.length) out[r] = { ties };
   });
@@ -16306,20 +16306,29 @@ function koSide(x, win) {
     h('div', { class: 'ko-t' }, crest(x.t, 22), h('b', { title: tname(x.t) }, koTm(x.t)), win ? h('span', { class: 'ko-ok' }, '✓') : null),
     co ? h('div', { class: 'ko-c' }, h('span', { class: 'ko-phw', 'data-kco': co }, '👔'), h('span', { title: co }, koAr(co))) : h('div', { class: 'ko-c muted' }, '👔 —'));
 }
+function koTie(t, onlyW) {
+  const sc = h('div', { class: 'ko-sc' }, t.sc, t.pen ? h('small', null, 'ترجيح ' + t.pen) : t.aet ? h('small', null, 'بعد التمديد') : t.legs > 1 ? h('small', null, t.replay ? 'بإعادة' : t.ag ? 'مجموع · خارج الأرض' : 'مجموع المباراتين') : null, !t.w ? h('small', null, '⚠️ الفايز مش واضح') : null);
+  return h('div', { class: 'ko-row' }, koSide(t.W, t.w), sc, onlyW ? h('span') : koSide(t.L, false));
+}
+function koLegs(t) {
+  const L = (t.ms || []).filter(m => m.f); if (!L.length) return null;
+  const dd = s => { const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + '/' + +m[2] + '/' + m[1] : String(s || ''); };
+  return h('div', { class: 'ko-legs' }, L.map((m, i) => h('div', null, h('span', { class: 'ko-ln' }, L.length > 1 ? (i === 0 ? 'ذهاب' : i === 1 ? 'إياب' : 'إعادة') : '⚽'), ' ', bdi(koTm(m.h)), ' ', h('b', null, m.f[0] + '–' + m.f[1]), ' ', bdi(koTm(m.a)), m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.x ? ' (تمديد)' : '', h('span', { class: 'muted' }, ' · ' + dd(m.d) + (m.st ? ' · 🏟 ' + m.st : '')))));
+}
 function koBlock(d) {
   const id = d.meta.id; if (!d.meta || !id) return null;
-  const S = KO.st.get(id) || { r: 9, y: '', q: '', onlyW: false, asc: false }; KO.st.set(id, S);
+  const S = KO.st.get(id) || { r: 0, y: '', q: '', onlyW: false, asc: false }; KO.st.set(id, S);
   const box = h('section', { class: 'card pad ko' }); const body = h('div');
   const nSeas = lib.filter(x => x && x.data && x.data.meta && x.data.meta.id === id).length;
-  const css = h('style', null, '.ko .ko-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.ko .ko-y{font-weight:800;font-variant-numeric:tabular-nums}.ko .ko-s{display:flex;flex-direction:column;gap:3px;min-width:0;opacity:.78}.ko .ko-s.w{opacity:1}.ko .ko-t{display:flex;align-items:center;gap:5px;min-width:0}.ko .ko-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ko .ko-ok{color:#1e7a3a;font-weight:900}.ko .ko-c{display:flex;align-items:center;gap:6px;font-size:14px;min-width:0}.ko .ko-c span:last-child{line-height:1.25}.ko .ko-phw{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden;font-size:16px}.ko .kph{width:34px;height:34px;object-fit:cover;border-radius:50%}.ko .ko-sc{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.ko .ko-sc small{display:block;font-weight:600;font-size:11px;opacity:.7}.ko .ko-sh{padding:8px 2px 2px;font-weight:800;color:var(--accent);border-top:1px solid var(--line)}.ko .ko-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.ko .ko-bar input,.ko .ko-bar select{font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}.ko .ko-bar input{flex:1 1 160px}.ko .ko-top{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.ko .ko-top span{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px}@media (max-width:560px){.ko .ko-row{gap:4px}.ko .ko-c{font-size:13px}.ko .ko-phw,.ko .kph{width:28px;height:28px}}');
-  const head = h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '👔 مدربين الأدوار الإقصائية'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, nSeas + ' موسم محفوظ'));
+  const css = h('style', null, '.ko .ko-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.ko .ko-y{font-weight:800;font-variant-numeric:tabular-nums}.ko .ko-s{display:flex;flex-direction:column;gap:3px;min-width:0;opacity:.78}.ko .ko-s.w{opacity:1}.ko .ko-t{display:flex;align-items:center;gap:5px;min-width:0}.ko .ko-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ko .ko-ok{color:#1e7a3a;font-weight:900}.ko .ko-c{display:flex;align-items:center;gap:6px;font-size:14px;min-width:0}.ko .ko-c span:last-child{line-height:1.25}.ko .ko-phw{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden;font-size:16px}.ko .kph{width:34px;height:34px;object-fit:cover;border-radius:50%}.ko .ko-sc{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.ko .ko-sc small{display:block;font-weight:600;font-size:11px;opacity:.7}.ko .ko-legs{font-size:12.5px;line-height:1.7;margin:-6px 2px 10px;padding:4px 8px;border-radius:10px;background:var(--surface-2)}.ko .ko-ln{font-weight:800;opacity:.75}.ko .ko-rl{font-weight:800;font-size:13px;padding:6px 2px 0;opacity:.85}.ko .ko-sh{padding:8px 2px 2px;font-weight:800;color:var(--accent);border-top:1px solid var(--line)}.ko .ko-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.ko .ko-bar input,.ko .ko-bar select{font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}.ko .ko-bar input{flex:1 1 160px}.ko .ko-top{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.ko .ko-top span{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px}@media (max-width:560px){.ko .ko-row{gap:4px}.ko .ko-c{font-size:13px}.ko .ko-phw,.ko .kph{width:28px;height:28px}}');
+  const head = h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '⚽ الأدوار الإقصائية: المباريات والمدربين'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, nSeas + ' موسم محفوظ'));
   box.append(css, head, body);
   const draw = data => {
-    const chips = h('div', { class: 'statchips' }, KOC_R.map(([r, lab]) => h('button', { class: 'chip', 'aria-pressed': S.r === r ? 'true' : 'false', onclick: () => { S.r = r; S.y = ''; draw(data); } }, lab)));
-    const ys = data.rows.filter(x => x.R[S.r]);
+    const chips = h('div', { class: 'statchips' }, [[0, '⚽ كل الأدوار (16 ← النهائي)']].concat(KOC_R).map(([r, lab]) => h('button', { class: 'chip', 'aria-pressed': S.r === r ? 'true' : 'false', onclick: () => { S.r = r; S.y = ''; draw(data); } }, lab)));
+    const ys = data.rows.filter(x => S.r ? x.R[S.r] : [6, 7, 8, 9].some(r => x.R[r]));
     const sel = h('select', { 'aria-label': 'الموسم', onchange: e => { S.y = e.target.value; drawList(); } }, h('option', { value: '' }, 'كل المواسم (' + ys.length + ')'), ys.map(x => { const o = h('option', { value: x.key }, x.y); if (x.key === S.y) o.selected = true; return o; }));
     const q = h('input', { type: 'search', placeholder: 'دوّر: مدرب أو فريق (عربي أو English)', value: S.q, oninput: e => { S.q = e.target.value; drawList(); } });
-    const ow = h('button', { class: 'chip', 'aria-pressed': S.onlyW ? 'true' : 'false', onclick: e => { S.onlyW = !S.onlyW; e.currentTarget.setAttribute('aria-pressed', S.onlyW ? 'true' : 'false'); drawList(); } }, S.r === 9 ? '🏆 الأبطال بس' : '✓ المتأهلين بس');
+    const ow = h('button', { class: 'chip', 'aria-pressed': S.onlyW ? 'true' : 'false', onclick: e => { S.onlyW = !S.onlyW; e.currentTarget.setAttribute('aria-pressed', S.onlyW ? 'true' : 'false'); drawList(); } }, S.r === 9 ? '🏆 الأبطال بس' : '✓ المتأهلين بس'); if (!S.r) S.onlyW = false;
     const so = h('button', { class: 'chip', onclick: () => { S.asc = !S.asc; drawList(); } }, '↕ الترتيب');
     const phb = h('button', { class: 'btn sm' }, '📷 جيب صور المدربين الناقصة');
     const list = h('div'), top = h('div', { class: 'ko-top' }), msg = h('div', { class: 'muted small' });
@@ -16330,26 +16339,27 @@ function koBlock(d) {
       let R = ys.filter(x => !S.y || x.key === S.y); if (S.asc) R = R.slice().reverse();
       const out = []; const cnt = new Map(); let nT = 0;
       R.forEach(x => {
+        if (!S.r) { const any = []; [6, 7, 8, 9].forEach(r => { const g2 = x.R[r]; if (!g2 || g2.grp) return; const T2 = g2.ties.filter(t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq))); if (!T2.length) return; any.push(h('div', { class: 'ko-rl' }, (KOC_R.find(z => z[0] === r) || [0, ''])[1], r === 9 && T2[0].st ? h('span', { class: 'muted small', style: 'font-weight:600' }, ' · 🏟 ' + T2[0].st) : null)); T2.forEach(t => { nT++; any.push(koTie(t, false), koLegs(t)); }); }); if (any.length) out.push(h('div', { class: 'ko-sh' }, x.y), ...any); return; }
         const g = x.R[S.r]; if (g.grp) { if (!qq && !S.onlyW) out.push(h('div', { class: 'ko-sh' }, x.y), h('div', { class: 'muted small', style: 'padding:2px 2px 8px' }, 'ما في مباراة نهائي بهالنسخة (الدور الأخير كان مجموعة)')); return; }
         const T = g.ties.filter(t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq)));
         if (!T.length) return; out.push(h('div', { class: 'ko-sh' }, x.y, S.r === 9 && T[0].st ? h('span', { class: 'muted small', style: 'font-weight:600' }, ' · 🏟 ' + T[0].st) : null));
         T.forEach(t => {
           nT++; [[t.W, 1], [t.L, 0]].forEach(([s, w]) => { if (!s.co) return; const c = cnt.get(s.co) || { n: 0, w: 0 }; c.n++; if (w && t.w) c.w++; cnt.set(s.co, c); });
           const sc = h('div', { class: 'ko-sc' }, t.sc, t.pen ? h('small', null, 'ترجيح ' + t.pen) : t.aet ? h('small', null, 'بعد التمديد') : t.legs > 1 ? h('small', null, t.replay ? 'بإعادة' : t.ag ? 'مجموع المباراتين · بالأهداف خارج الأرض' : 'مجموع المباراتين') : null, !t.w ? h('small', null, '⚠️ الفايز مش واضح') : null);
-          out.push(h('div', { class: 'ko-row' }, koSide(t.W, t.w), sc, S.onlyW ? h('span') : koSide(t.L, false)));
+          out.push(h('div', { class: 'ko-row' }, koSide(t.W, t.w), sc, S.onlyW ? h('span') : koSide(t.L, false)), t.legs > 1 && !S.onlyW ? koLegs(t) : null);
         });
       });
-      list.replaceChildren(...(out.length ? out : [h('div', { class: 'muted small', style: 'padding:8px 2px' }, qq ? 'ما في نتيجة لـ«' + S.q + '»' : 'ما لقيت مباريات لهالدور بالمواسم المحفوظة.')]));
+      list.replaceChildren(...(out.filter(Boolean).length ? out.filter(Boolean) : [h('div', { class: 'muted small', style: 'padding:8px 2px' }, qq ? 'ما في نتيجة لـ«' + S.q + '»' : 'ما لقيت مباريات لهالدور بالمواسم المحفوظة.')]));
       const TT = [...cnt.entries()].sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w).filter(e => e[1].n > 1).slice(0, 8);
       top.replaceChildren(...(TT.length ? [h('b', { class: 'small' }, 'الأكثر وصولًا:')].concat(TT.map(([c, v]) => h('span', { title: c }, koAr(c) + ' ' + v.n + (S.r === 9 ? ' (🏆' + v.w + ')' : '')))) : []));
-      msg.textContent = nT + (S.r === 9 ? ' نهائي' : ' مواجهة') + ' من ' + ys.length + ' موسم. الفايز محسوب من الدور اللي بعده أو من النتيجة. الصورة من ترانسفيرماركت.';
+      msg.textContent = nT + (S.r === 9 ? ' نهائي' : ' مواجهة') + (S.r ? '' : ' (دور 16 وربع ونص ونهائي)') + ' من ' + ys.length + ' موسم. الفايز محسوب من الدور اللي بعده أو من النتيجة. الصورة من ترانسفيرماركت.';
       koPh(list, false);
     }
     body.replaceChildren(chips, h('div', { class: 'ko-bar' }, q, sel, ow, so), top, list, h('div', { class: 'row', style: 'margin-top:8px;gap:8px;flex-wrap:wrap' }, phb, msg));
     drawList();
   };
   const load = () => { body.replaceChildren(h('div', { class: 'muted small' }, '⏳ بقرأ المواسم المحفوظة…')); koSeedPh(d); koBuild(d, (a, b) => { const m = body.querySelector('.muted'); if (m) m.textContent = '⏳ بقرأ المواسم المحفوظة… ' + a + ' / ' + b; }).then(draw).catch(e => body.replaceChildren(h('div', { class: 'muted small' }, '⚠️ ما قدرت أقرأ المواسم: ' + (e && e.message || e)))); };
-  if (KO.open.has(id)) load(); else body.append(h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn pri', onclick: () => { KO.open.add(id); load(); } }, '👔 اعرض مدربين النهائي ونص وربع النهائي ودور 16'), h('span', { class: 'muted small' }, 'من كل المواسم المحفوظة لهالبطولة')));
+  if (KO.open.has(id)) load(); else body.append(h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn pri', onclick: () => { KO.open.add(id); load(); } }, '⚽ اعرض كل مباريات دور 16 وربع ونص والنهائي'), h('span', { class: 'muted small' }, 'من كل المواسم المحفوظة لهالبطولة')));
   return box;
 }
 try { window.__TMKO = { season: koSeason, rank: koRank }; } catch (e) {}
@@ -16437,7 +16447,7 @@ function fvSearch() {
     const n = chips.filter(c => c.style.display !== 'none').length;
     res.replaceChildren(...(q.length ? [h('span', { class: 'muted small' }, n + ' جدول' + (P.length ? ' · ' + P.length + ' لوحة' : '')),
       ...P.map(p => h('button', { class: 'chip', onclick: () => { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.classList.add('fv-fl'); setTimeout(() => p.classList.remove('fv-fl'), 1600); } }, '📜 ' + p.querySelector('.th-t').textContent)),
-      K ? h('button', { class: 'chip', onclick: () => K.scrollIntoView({ behavior: 'smooth' }) }, '👔 مدربين الأدوار الإقصائية') : null,
+      K ? h('button', { class: 'chip', onclick: () => K.scrollIntoView({ behavior: 'smooth' }) }, '👔 الأدوار الإقصائية') : null,
       n === 1 && !P.length ? h('button', { class: 'chip', onclick: () => chips.find(c => c.style.display !== 'none').click() }, 'افتح ⬅️') : null].filter(Boolean) : []));
   };
   inp.addEventListener('input', run); setTimeout(run, 60);
@@ -16593,7 +16603,7 @@ return out;
 }
 // ===== 🧠 تبويب «اختبار» الجديد: أسئلة القصص لكل نسخ البطولة + أسئلة ذكية من الإحصائيات، بطريقة تحدي 30 =====
 // بالترتيب (من الأقدم) أو عشوائي، تلميح بالكلمات المفتاحية، 👁 الجواب ← ✅/❌، ⏱ مؤقت اختياري، 🔁 أغلاطي بس، 📋 كل الأسئلة، 🎧 اسمع.
-const SQ = { deck: null, key: '', i: 0, show: 0, ok: 0, bad: 0, streak: 0, best: 0, mode: 'ord', kind: 'all', y: '', list: 0, tmr: 0, hint: 0, wrongOnly: 0, timer: null, ext: null, extKey: '' };
+const SQ = { y0: 0, y1: 0, deck: null, key: '', i: 0, show: 0, ok: 0, bad: 0, streak: 0, best: 0, mode: 'ord', kind: 'all', y: '', list: 0, tmr: 0, hint: 0, wrongOnly: 0, timer: null, ext: null, extKey: '' };
 const sqNorm = t => String(t || '').replace(/[\u064b-\u0652\u0640؟?!.،,«»"]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
 const sqHash = t => { let x = 0; const s = sqNorm(t); for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 const sqStore = () => { try { return JSON.parse(localStorage.getItem('tmSQ1') || '{}') || {}; } catch (e) { return {}; } };
@@ -16638,7 +16648,10 @@ function sqView(d) {
   if (!SQ.ext && SQ.extKey !== SQ.key) { SQ.extKey = SQ.key; sqExtra(d).then(x => { SQ.ext = x; SQ.ord = null; if (tab === 'quiz') render(); }).catch(() => { SQ.ext = []; }); }
   const all = B.Q.concat(SQ.ext || []);
   const W = new Set(((sqStore()[K0] || {}).w) || []);
-  let L = all.filter(q => (SQ.kind === 'all' || (SQ.kind === 'st' ? q.kind === 'st' : q.kind === 'nb')) && (!SQ.wrongOnly || W.has(q.id)));
+  const rng = (() => { try { return (JSON.parse(localStorage.getItem('tmSQr1') || '{}') || {})[K0] || [0, 0]; } catch (e) { return [0, 0]; } })(); SQ.y0 = rng[0] || 0; SQ.y1 = rng[1] || 0;
+  const setR = (a, b) => { try { const o = JSON.parse(localStorage.getItem('tmSQr1') || '{}') || {}; o[K0] = [a, b]; localStorage.setItem('tmSQr1', JSON.stringify(o)); } catch (e) {} SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); };
+  const allY = [...new Set(all.filter(q => q.y).map(q => q.y))].sort((a, b) => a - b); const ylab = y => (all.find(q => q.y === y) || {}).yl || String(y);
+  let L = all.filter(q => (SQ.kind === 'all' || (SQ.kind === 'st' ? q.kind === 'st' : q.kind === 'nb')) && (!SQ.wrongOnly || W.has(q.id)) && (!q.y || ((!SQ.y0 || q.y >= SQ.y0) && (!SQ.y1 || q.y <= SQ.y1))));
   if (SQ.mode === 'rnd') { if (!SQ.ord || SQ.ord.n !== L.length || SQ.ord.k !== SQ.kind + SQ.wrongOnly) { const ix = L.map((_, i) => i); for (let i = ix.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ix[i], ix[j]] = [ix[j], ix[i]]; } SQ.ord = { n: L.length, k: SQ.kind + SQ.wrongOnly, ix }; } L = SQ.ord.ix.map(i => L[i]); }
   else L = L.slice().sort((a, b) => (a.y || 9999) - (b.y || 9999));
   if (SQ.i >= L.length) SQ.i = Math.max(0, L.length - 1);
@@ -16649,6 +16662,8 @@ function sqView(d) {
     sel(SQ.mode, [['ord', '📅 بالترتيب'], ['rnd', '🔀 عشوائي']], v => { SQ.mode = v; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); }),
     sel(SQ.kind, [['all', 'كل الأسئلة'], ['st', '📖 القصص'], ['nb', '📊 أرقام وإحصائيات']], v => { SQ.kind = v; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); }),
     SQ.mode === 'ord' && years.length > 1 ? sel('', [['', '⏩ روح لسنة…']].concat(years.map(y => [String(y), (L.find(q => q.y === y) || {}).yl || String(y)])), v => { const j = L.findIndex(q => String(q.y) === v); if (j >= 0) { SQ.i = j; SQ.show = 0; render(); } }) : null,
+    allY.length > 2 ? sel(String(SQ.y0 || ''), [['', '📅 من أول نسخة']].concat(allY.map(y => [String(y), 'من ' + ylab(y)])), v => setR(+v || 0, SQ.y1 && +v > SQ.y1 ? 0 : SQ.y1)) : null,
+    allY.length > 2 ? sel(String(SQ.y1 || ''), [['', 'لآخر نسخة']].concat(allY.filter(y => !SQ.y0 || y >= SQ.y0).map(y => [String(y), 'لـ' + ylab(y)])), v => setR(SQ.y0, +v || 0)) : null,
     h('button', { class: 'btn sm' + (SQ.wrongOnly ? ' pri' : ''), onclick: () => { SQ.wrongOnly = SQ.wrongOnly ? 0 : 1; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); } }, '🔁 أغلاطي (' + W.size + ')'),
     h('button', { class: 'btn sm' + (SQ.tmr ? ' pri' : ''), onclick: () => { SQ.tmr = SQ.tmr ? 0 : 1; render(); } }, '⏱ 15 ثانية'),
     h('button', { class: 'btn sm' + (SQ.list ? ' pri' : ''), onclick: () => { SQ.list = SQ.list ? 0 : 1; render(); } }, SQ.list ? '🃏 كرت كرت' : '📋 كل الأسئلة'));

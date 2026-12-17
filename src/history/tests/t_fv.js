@@ -24,7 +24,7 @@ await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(150
 await p.evaluate(()=>window.__TMTOUROPEN('CL-2004'));await p.waitForTimeout(1500);
 const R=await p.evaluate(async()=>{let V;for(const e of document.querySelectorAll('*')){const S=e.shadowRoot;if(S&&S.querySelector('#tabs'))V=S}if(!V)return 'noview';
  [...V.querySelectorAll('#tabs .tab')].find(x=>/الإحصائيات/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,500));
- const btn=[...V.querySelectorAll('.ko button')].find(x=>/اعرض مدربين/.test(x.textContent));if(!btn)return 'nobtn';btn.click();await new Promise(z=>setTimeout(z,1500));
+ const btn=[...V.querySelectorAll('.ko button')].find(x=>/اعرض كل مباريات/.test(x.textContent));if(!btn)return 'nobtn';btn.click();await new Promise(z=>setTimeout(z,1500));
  const rows=()=>[...V.querySelectorAll('.ko .ko-row,.ko .ko-sh')].map(r=>r.innerText.replace(/\s+/g,' ').trim());const out={fin:rows(),top:V.querySelector('.ko .ko-top').innerText};
  [...V.querySelectorAll('.ko .chip')].find(x=>/نص النهائي/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,300));out.sf=rows();
  [...V.querySelectorAll('.ko .chip')].find(x=>/ربع/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,300));out.qf=rows();

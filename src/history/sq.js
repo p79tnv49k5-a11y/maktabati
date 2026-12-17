@@ -1,6 +1,6 @@
 // ===== 🧠 تبويب «اختبار» الجديد: أسئلة القصص لكل نسخ البطولة + أسئلة ذكية من الإحصائيات، بطريقة تحدي 30 =====
 // بالترتيب (من الأقدم) أو عشوائي، تلميح بالكلمات المفتاحية، 👁 الجواب ← ✅/❌، ⏱ مؤقت اختياري، 🔁 أغلاطي بس، 📋 كل الأسئلة، 🎧 اسمع.
-const SQ = { deck: null, key: '', i: 0, show: 0, ok: 0, bad: 0, streak: 0, best: 0, mode: 'ord', kind: 'all', y: '', list: 0, tmr: 0, hint: 0, wrongOnly: 0, timer: null, ext: null, extKey: '' };
+const SQ = { y0: 0, y1: 0, deck: null, key: '', i: 0, show: 0, ok: 0, bad: 0, streak: 0, best: 0, mode: 'ord', kind: 'all', y: '', list: 0, tmr: 0, hint: 0, wrongOnly: 0, timer: null, ext: null, extKey: '' };
 const sqNorm = t => String(t || '').replace(/[\u064b-\u0652\u0640؟?!.،,«»"]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
 const sqHash = t => { let x = 0; const s = sqNorm(t); for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 const sqStore = () => { try { return JSON.parse(localStorage.getItem('tmSQ1') || '{}') || {}; } catch (e) { return {}; } };
@@ -45,7 +45,10 @@ function sqView(d) {
   if (!SQ.ext && SQ.extKey !== SQ.key) { SQ.extKey = SQ.key; sqExtra(d).then(x => { SQ.ext = x; SQ.ord = null; if (tab === 'quiz') render(); }).catch(() => { SQ.ext = []; }); }
   const all = B.Q.concat(SQ.ext || []);
   const W = new Set(((sqStore()[K0] || {}).w) || []);
-  let L = all.filter(q => (SQ.kind === 'all' || (SQ.kind === 'st' ? q.kind === 'st' : q.kind === 'nb')) && (!SQ.wrongOnly || W.has(q.id)));
+  const rng = (() => { try { return (JSON.parse(localStorage.getItem('tmSQr1') || '{}') || {})[K0] || [0, 0]; } catch (e) { return [0, 0]; } })(); SQ.y0 = rng[0] || 0; SQ.y1 = rng[1] || 0;
+  const setR = (a, b) => { try { const o = JSON.parse(localStorage.getItem('tmSQr1') || '{}') || {}; o[K0] = [a, b]; localStorage.setItem('tmSQr1', JSON.stringify(o)); } catch (e) {} SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); };
+  const allY = [...new Set(all.filter(q => q.y).map(q => q.y))].sort((a, b) => a - b); const ylab = y => (all.find(q => q.y === y) || {}).yl || String(y);
+  let L = all.filter(q => (SQ.kind === 'all' || (SQ.kind === 'st' ? q.kind === 'st' : q.kind === 'nb')) && (!SQ.wrongOnly || W.has(q.id)) && (!q.y || ((!SQ.y0 || q.y >= SQ.y0) && (!SQ.y1 || q.y <= SQ.y1))));
   if (SQ.mode === 'rnd') { if (!SQ.ord || SQ.ord.n !== L.length || SQ.ord.k !== SQ.kind + SQ.wrongOnly) { const ix = L.map((_, i) => i); for (let i = ix.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ix[i], ix[j]] = [ix[j], ix[i]]; } SQ.ord = { n: L.length, k: SQ.kind + SQ.wrongOnly, ix }; } L = SQ.ord.ix.map(i => L[i]); }
   else L = L.slice().sort((a, b) => (a.y || 9999) - (b.y || 9999));
   if (SQ.i >= L.length) SQ.i = Math.max(0, L.length - 1);
@@ -56,6 +59,8 @@ function sqView(d) {
     sel(SQ.mode, [['ord', '📅 بالترتيب'], ['rnd', '🔀 عشوائي']], v => { SQ.mode = v; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); }),
     sel(SQ.kind, [['all', 'كل الأسئلة'], ['st', '📖 القصص'], ['nb', '📊 أرقام وإحصائيات']], v => { SQ.kind = v; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); }),
     SQ.mode === 'ord' && years.length > 1 ? sel('', [['', '⏩ روح لسنة…']].concat(years.map(y => [String(y), (L.find(q => q.y === y) || {}).yl || String(y)])), v => { const j = L.findIndex(q => String(q.y) === v); if (j >= 0) { SQ.i = j; SQ.show = 0; render(); } }) : null,
+    allY.length > 2 ? sel(String(SQ.y0 || ''), [['', '📅 من أول نسخة']].concat(allY.map(y => [String(y), 'من ' + ylab(y)])), v => setR(+v || 0, SQ.y1 && +v > SQ.y1 ? 0 : SQ.y1)) : null,
+    allY.length > 2 ? sel(String(SQ.y1 || ''), [['', 'لآخر نسخة']].concat(allY.filter(y => !SQ.y0 || y >= SQ.y0).map(y => [String(y), 'لـ' + ylab(y)])), v => setR(SQ.y0, +v || 0)) : null,
     h('button', { class: 'btn sm' + (SQ.wrongOnly ? ' pri' : ''), onclick: () => { SQ.wrongOnly = SQ.wrongOnly ? 0 : 1; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); } }, '🔁 أغلاطي (' + W.size + ')'),
     h('button', { class: 'btn sm' + (SQ.tmr ? ' pri' : ''), onclick: () => { SQ.tmr = SQ.tmr ? 0 : 1; render(); } }, '⏱ 15 ثانية'),
     h('button', { class: 'btn sm' + (SQ.list ? ' pri' : ''), onclick: () => { SQ.list = SQ.list ? 0 : 1; render(); } }, SQ.list ? '🃏 كرت كرت' : '📋 كل الأسئلة'));

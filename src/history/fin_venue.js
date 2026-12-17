@@ -81,7 +81,7 @@ function fvSearch() {
     const n = chips.filter(c => c.style.display !== 'none').length;
     res.replaceChildren(...(q.length ? [h('span', { class: 'muted small' }, n + ' جدول' + (P.length ? ' · ' + P.length + ' لوحة' : '')),
       ...P.map(p => h('button', { class: 'chip', onclick: () => { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.classList.add('fv-fl'); setTimeout(() => p.classList.remove('fv-fl'), 1600); } }, '📜 ' + p.querySelector('.th-t').textContent)),
-      K ? h('button', { class: 'chip', onclick: () => K.scrollIntoView({ behavior: 'smooth' }) }, '👔 مدربين الأدوار الإقصائية') : null,
+      K ? h('button', { class: 'chip', onclick: () => K.scrollIntoView({ behavior: 'smooth' }) }, '👔 الأدوار الإقصائية') : null,
       n === 1 && !P.length ? h('button', { class: 'chip', onclick: () => chips.find(c => c.style.display !== 'none').click() }, 'افتح ⬅️') : null].filter(Boolean) : []));
   };
   inp.addEventListener('input', run); setTimeout(run, 60);

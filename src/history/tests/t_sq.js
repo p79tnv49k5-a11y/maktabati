@@ -31,7 +31,7 @@ const R=await p.evaluate(async()=>{let V;for(const e of document.querySelectorAl
  sels[1].value='all';sels[1].dispatchEvent(new Event('change'));await W(300);
  btn('أغلاطي').click();await W(300);out.wr=V.querySelector('.sq-sc')?V.querySelector('.sq-sc').innerText.replace(/\s+/g,' '):'';btn('أغلاطي').click();await W(300);
  btn('📋 كل الأسئلة').click();await W(300);out.li=V.querySelectorAll('.sq-li details').length;out.ly=[...V.querySelectorAll('.sq-ya')].slice(0,4).map(x=>x.textContent);btn('🃏').click();await W(300);
- const s0=V.querySelectorAll('.sq-bar select')[0];s0.value='rnd';s0.dispatchEvent(new Event('change'));await W(300);out.rnd=card();
+ {const ss=V.querySelectorAll('.sq-bar select');const y0=[...ss].find(x=>/من أول نسخة/.test(x.textContent));y0.value='1990';y0.dispatchEvent(new Event('change'));await W(300);out.rg=V.querySelector('.sq-sc').innerText.replace(/\s+/g,' ');out.rgc=card()}const s0=V.querySelectorAll('.sq-bar select')[0];s0.value='rnd';s0.dispatchEvent(new Event('change'));await W(300);out.rnd=card();
  V.querySelector('.sq').scrollIntoView();return out});
 console.log(dev,JSON.stringify(R,null,1));
 await p.evaluate(()=>document.querySelectorAll('body *, html > *').forEach(e=>{if(e.shadowRoot&&!e.shadowRoot.querySelector('#tabs'))e.style.display='none'}));await p.waitForTimeout(300);
