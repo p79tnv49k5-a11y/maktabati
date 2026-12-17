@@ -16591,7 +16591,7 @@ async function tcLoad(id) {
 async function tcSave(id, o) { TC.cache.set(id, o); try { await idb.open(); await idb.req('assets', s => s.put('data:application/json,' + encodeURIComponent(JSON.stringify(o)), tcKey(id)), 'readwrite'); } catch (e) {} try { await tcKvPut(id, o); } catch (e) {} }
 const TC_WHY = { hist: '📜 أرقام تاريخية', fin: '🏆 لعب نهائي', fsc: '⚽ سجّل بنهائي', top: '👟 هداف موسم', ko: '⚔️ سجّل بالأدوار الإقصائية', star: '⭐ نجم' };
 async function tcCollect(d, prog) {
-  const S = new Map(); const add = (id, name, w, why, y) => { id = String(id || ''); if (!/^\d+$/.test(id) || !name) return; const o = S.get(id) || { id, name, s: 0, why: {}, y: new Set() }; o.s += w; o.why[why] = (o.why[why] || 0) + 1; if (y) o.y.add(y); S.set(id, o); };
+  const TMP = {}; const S = new Map(); const add = (id, name, w, why, y) => { id = String(id || ''); if (!/^\d+$/.test(id) || !name) return; const o = S.get(id) || { id, name, s: 0, why: {}, y: new Set() }; o.s += w; o.why[why] = (o.why[why] || 0) + 1; if (y) o.y.add(y); S.set(id, o); };
   // ١ الأرقام التاريخية (الهداف التاريخي، الأكثر مشاركة، الأكثر تتويجًا، هداف كل نسخة)
   try { const H = await histLoad(d); Object.keys(H.st).forEach(k => { if (!/ewigetorschuetzenliste|rekordspieler|erfolgreichstespieler|torschuetzenkoenige/.test(k)) return; (H.st[k].rows || []).forEach((r, i) => { const c = (r || []).find(x => x && x.t && /\/spieler\/\d+/.test(x.h || '')); if (!c) return; add((c.h.match(/\/spieler\/(\d+)/) || [])[1], c.t, k === 'torschuetzenkoenige' ? 4 : Math.max(2, 8 - i / 6), 'hist'); }); }); } catch (e) {}
   // ٢ مواسم البطولة بالمكتبة: لاعبين النهائي، مسجلين النهائي والأدوار الإقصائية، هداف كل موسم
@@ -16603,6 +16603,7 @@ async function tcCollect(d, prog) {
     const dd = rec && rec.data; if (!dd || !dd.matches) continue; const y = (() => { try { return koYear(dd.meta); } catch (e) { return ''; } })();
     const G = {};
     dd.matches.forEach(m => {
+      ['home', 'away'].forEach(sd => { const LU = m.lineups && m.lineups[sd]; const tn = m[sd] && m[sd].name; if (tn) [].concat(LU && LU.starters || [], LU && LU.subs || []).forEach(p => { if (p && p.id && !TMP[p.id]) TMP[p.id] = tn; }); });
       const r = (() => { try { return koRank(m); } catch (e) { return 0; } })();
       (m.goals || []).forEach(g => { if (!g || !g.p || g.og) return; const pid = String(g.p.id || ''); if (!/^\d+$/.test(pid)) return; G[pid] = G[pid] || { n: 0, name: g.p.name }; G[pid].n++; if (r === 9) add(pid, g.p.name, 4, 'fsc', y); else if (r >= 7) add(pid, g.p.name, 1, 'ko', y); });
       const ST = window.__TMSTAR; if (ST) ['home', 'away'].forEach(sd => { const LU = m.lineups && m.lineups[sd]; [].concat(LU && LU.starters || [], LU && LU.subs || []).forEach(p => { if (p && p.id && p.name && ST(p.name)) add(p.id, p.name, 0.5, 'star', y); }); }); (m.goals || []).forEach(g => { if (ST && g && g.p && g.p.id && ST(g.p.name)) add(g.p.id, g.p.name, 0, 'star', y); });
@@ -16611,7 +16612,7 @@ async function tcCollect(d, prog) {
     const tops = Object.entries(G).sort((a, b) => b[1].n - a[1].n); if (tops.length) { const mx = tops[0][1].n; tops.filter(t => t[1].n === mx && mx >= 3).forEach(t => add(t[0], t[1].name, 3, 'top', y)); }
     if (i % 4 === 0) await new Promise(z => setTimeout(z, 0));
   }
-  return [...S.values()].sort((a, b) => b.s - a.s).map(o => ({ id: o.id, name: o.name, s: Math.round(o.s), why: o.why, y: [...o.y].sort(), st: !!(o.why.star || (window.__TMSTAR && window.__TMSTAR(o.name))) }));
+  return [...S.values()].sort((a, b) => b.s - a.s).map(o => ({ id: o.id, name: o.name, s: Math.round(o.s), why: o.why, y: [...o.y].sort(), st: !!(o.why.star || (window.__TMSTAR && window.__TMSTAR(o.name))), t: TMP[o.id] || '' }));
 }
 function tcBlock(d) {
   const id = tcId(d); const box = h('section', { class: 'card pad tc' });
@@ -16619,6 +16620,12 @@ function tcBlock(d) {
   const msg = h('div', { class: 'muted small' }); const grid = h('div', { class: 'tc-yrs' }); const q = h('input', { type: 'search', placeholder: '🔎 دوّر على لاعب أو نادي من المسيرة…' });
   const nm = n => { try { return koAr(n) || n; } catch (e) { return n; } };
   let S = { at: 0, P: {} }, cand = null, CARS = null; const F = { star: 0, y: '' };
+  const NT = (() => { try { return isNTtour(d); } catch (e) { return false; } })();
+  const tcFlag = async (o, c) => { const F0 = n => { try { return n ? flagFor({ name: String(n).split(/[,،/]/)[0].trim() }) || '' : ''; } catch (e) { return ''; } };
+    if (NT && o.t) { const f = F0(o.t); if (f) return f; } let f = c && c.nat ? F0(c.nat) : ''; if (f) return f;
+    try { const P = (await natProf()).P || {}; const x = P[o.id]; f = F0(x && x.n); if (f) return f; } catch (e) {}
+    try { const M = await natLoad(); const x = M && M[o.id]; f = F0(x && x[0]); if (f) return f; } catch (e) {}
+    return ''; };
   const draw = () => {
     if (!CARS && window.__TMCAR && window.__TMCAR.all && !draw.ld) { draw.ld = 1; window.__TMCAR.all().then(M => { CARS = M || {}; draw.ld = 0; draw(); }).catch(() => { CARS = {}; draw.ld = 0; }); }
     const ids = Object.keys(S.P); const nzz = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); const qq = nzz(String(q.value || '').trim());
@@ -16630,7 +16637,7 @@ function tcBlock(d) {
         out.push(h('span', { class: 'tc-cl' + (x.loan ? ' ln' : '') }, x.id ? h('img', { src: 'https://tmssl.akamaized.net/images/wappen/tiny/' + x.id + '.png', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: function () { this.remove(); } }) : null, h('b', null, bdi(clubAr(x.n))), h('small', null, y0 ? h('bdi', { dir: 'ltr' }, y0 + '–' + y1) : nx ? 'لحد ' + y1 : '', x.loan ? ' · إعارة' : ''))); });
       return h('div', { class: 'tc-car' }, out); };
     const card = o => { const ph = h('span', { class: 'tc-ph', 'data-pid': o.id, 'data-full': o.name }, '👤'); const body = h('div', { class: 'tc-cb' }, h('div', { class: 'muted small' }, '⏳')); const fln = h('span', { class: 'tc-fl' });
-      (CARS ? Promise.resolve(CARS) : (window.__TMCAR && window.__TMCAR.all ? window.__TMCAR.all() : Promise.resolve({}))).then(async M => { CARS = M; let c = M && M[o.id]; if (!c && o.ok && window.__TMCAR && window.__TMCAR.get) { try { c = await window.__TMCAR.get({ id: o.id, name: o.name }); if (c && CARS) CARS[o.id] = c; } catch (e) {} } body.replaceChildren(carRow(c)); try { const fl = c && c.nat && typeof flagFor === 'function' ? flagFor({ name: String(c.nat).split(/[,،/]/)[0].trim() }) : ''; if (fl && fln.isConnected) fln.textContent = fl + ' '; } catch (e) {} if (c && c.ph && ph.isConnected) ph.replaceWith(h('img', { class: 'tc-ph', src: c.ph, alt: '', referrerpolicy: 'no-referrer' })); }).catch(() => body.replaceChildren(carRow(null)));
+      (CARS ? Promise.resolve(CARS) : (window.__TMCAR && window.__TMCAR.all ? window.__TMCAR.all() : Promise.resolve({}))).then(async M => { CARS = M; let c = M && M[o.id]; if (!c && o.ok && window.__TMCAR && window.__TMCAR.get) { try { c = await window.__TMCAR.get({ id: o.id, name: o.name }); if (c && CARS) CARS[o.id] = c; } catch (e) {} } body.replaceChildren(carRow(c)); tcFlag(o, c).then(fl => { if (fl && fln.isConnected) fln.textContent = fl + ' '; }).catch(() => {}); if (c && c.ph && ph.isConnected) ph.replaceWith(h('img', { class: 'tc-ph', src: c.ph, alt: '', referrerpolicy: 'no-referrer' })); }).catch(() => body.replaceChildren(carRow(null)));
       return h('div', { class: 'tc-p' + (o.ok ? '' : ' no') + (o.st ? ' gold' : ''), onclick: () => { try { window.__TMCAR.show({ kind: 'player', id: o.id, name: o.name }); } catch (e) { toast('⚠️ افتح المكتبة من ترانسفيرماركت عشان تطلع المسيرة'); } } },
         h('div', { class: 'tc-hd' }, ph, h('div', null, h('b', null, fln, o.st ? '⭐ ' : '', bdi(nm(o.name))), h('small', null, Object.keys(o.why || {}).filter(k => k !== 'star').map(k => TC_WHY[k] + (o.why[k] > 1 ? ' ×' + o.why[k] : '')).join(' · ')), (o.y || []).length ? h('small', null, '📅 بالبطولة: ', bdi(o.y.length > 4 ? o.y[0] + ' ← ' + o.y[o.y.length - 1] + ' (' + o.y.length + ' مواسم)' : o.y.join('، '))) : null)), body); };
     const grp = new Map(); L.forEach(o => { const k = (o.y || [])[0] || 'بدون موسم محفوظ'; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(o); });
@@ -16670,7 +16677,7 @@ function tcBlock(d) {
     h('div', { class: 'muted small', style: 'margin:4px 0' }, 'لاعبين البطولة اللي عليهم ⭐، والهدافين التاريخيين، ولاعبين ومسجلين النهائيات، وهداف كل موسم. مرتبين من أول موسم للأخير (كل لاعب تحت أول موسم لعب فيه).'),
     h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بتبويب «الإحصائيات» لهالبطولة، قائمة خاصة فيها لحالها، وبتنتقل للجهاز الثاني مع «☁️ مزامنة». وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
     h('div', { class: 'tc-bar' }, ...B), h('div', { class: 'tc-bar' }, q, ysel, h('label', { class: 'tc-og' }, stc, ' ⭐ النجوم بس')), msg, grid);
-  tcLoad(id).then(o => { S = o; draw(); });
+  tcLoad(id).then(o => { S = o; draw(); const miss = Object.values(S.P).some(x => !x.t); if (NT && miss) tcCollect(d).then(L => { cand = L; let ch = 0; L.forEach(x => { const y = S.P[x.id]; if (y && !y.t && x.t) { y.t = x.t; ch = 1; } }); if (ch) { tcSave(id, S); draw(); } }).catch(() => {}); });
   return box;
 }
 
