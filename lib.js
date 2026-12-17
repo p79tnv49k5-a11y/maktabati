@@ -16578,12 +16578,17 @@ function fvSearch() {
 const TC = { busy: null, cache: new Map() };
 const tcId = d => { const id = String(d.meta.id || ''); return TM_ALIAS()[id] || id; };
 const tcKey = id => 'tcar:' + id;
+// ☁️ نسخة من القائمة بـtm-30 (kv 'tcar') عشان تنتقل بالمزامنة للجهاز الثاني (الأحدث بـat بيغلب)
+function tcX30() { return new Promise(res => { let r; try { r = indexedDB.open('tm-30'); } catch (e) { res(null); return; } r.onupgradeneeded = () => { const d = r.result; ['bank', 'kv', 'img'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
+async function tcKvGet() { const d = await tcX30(); if (!d) return {}; try { if (!d.objectStoreNames.contains('kv')) return {}; return await new Promise(res => { const q = d.transaction('kv').objectStore('kv').get('tcar'); q.onsuccess = () => res(q.result || {}); q.onerror = () => res({}); }); } catch (e) { return {}; } finally { d.close(); } }
+async function tcKvPut(id, o) { const d = await tcX30(); if (!d) return; try { if (!d.objectStoreNames.contains('kv')) return; await new Promise(res => { const t = d.transaction('kv', 'readwrite'), st = t.objectStore('kv'); const q = st.get('tcar'); q.onsuccess = () => { const A = q.result || {}; A[id] = o; st.put(A, 'tcar'); }; t.oncomplete = res; t.onerror = res; t.onabort = res; }); } catch (e) {} finally { d.close(); } }
 async function tcLoad(id) {
   if (TC.cache.has(id)) return TC.cache.get(id);
   let o = null; try { await idb.open(); const v = await idb.req('assets', s => s.get(tcKey(id))); if (v && /^data:application\/json,/.test(v)) o = JSON.parse(decodeURIComponent(v.slice(22))); } catch (e) {}
+  try { const k = (await tcKvGet())[id]; if (k && k.P && (+k.at || 0) > (+(o && o.at) || 0)) o = k; else if (o && o.P && Object.keys(o.P).length && !(k && k.P)) tcKvPut(id, o); } catch (e) {}
   o = o || { at: 0, P: {} }; TC.cache.set(id, o); return o;
 }
-async function tcSave(id, o) { TC.cache.set(id, o); try { await idb.open(); await idb.req('assets', s => s.put('data:application/json,' + encodeURIComponent(JSON.stringify(o)), tcKey(id)), 'readwrite'); } catch (e) {} }
+async function tcSave(id, o) { TC.cache.set(id, o); try { await idb.open(); await idb.req('assets', s => s.put('data:application/json,' + encodeURIComponent(JSON.stringify(o)), tcKey(id)), 'readwrite'); } catch (e) {} try { await tcKvPut(id, o); } catch (e) {} }
 const TC_WHY = { hist: '📜 أرقام تاريخية', fin: '🏆 لعب نهائي', fsc: '⚽ سجّل بنهائي', top: '👟 هداف موسم', ko: '⚔️ سجّل بالأدوار الإقصائية', star: '⭐ نجم' };
 async function tcCollect(d, prog) {
   const S = new Map(); const add = (id, name, w, why, y) => { id = String(id || ''); if (!/^\d+$/.test(id) || !name) return; const o = S.get(id) || { id, name, s: 0, why: {}, y: new Set() }; o.s += w; o.why[why] = (o.why[why] || 0) + 1; if (y) o.y.add(y); S.set(id, o); };
@@ -16657,7 +16662,7 @@ function tcBlock(d) {
   q.addEventListener('input', draw);
   box.append(css, h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '🧭 مسيرات نجوم ', bdi(compTitle(d)))),
     h('div', { class: 'muted small', style: 'margin:4px 0' }, 'لاعبين البطولة اللي عليهم ⭐، والهدافين التاريخيين، ولاعبين ومسجلين النهائيات، وهداف كل موسم. مرتبين من أول موسم للأخير (كل لاعب تحت أول موسم لعب فيه).'),
-    h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بتبويب «الإحصائيات» لهالبطولة، قائمة خاصة فيها لحالها. وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
+    h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بتبويب «الإحصائيات» لهالبطولة، قائمة خاصة فيها لحالها، وبتنتقل للجهاز الثاني مع «☁️ مزامنة». وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
     h('div', { class: 'tc-bar' }, ...B, q), msg, grid);
   tcLoad(id).then(o => { S = o; draw(); });
   return box;
