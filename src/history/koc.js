@@ -1,0 +1,124 @@
+// ===== 👔 مدربين الأدوار الإقصائية عبر المواسم (النهائي، نص النهائي، ربع النهائي، دور 16) =====
+// بينحقن جوّا عارض البطولات قبل viewStats. بيقرا كل مواسم نفس البطولة المحفوظة بالمكتبة (idb.get) ويبني:
+// لكل موسم ولكل دور: الطرفين، مدرب كل طرف (من تشكيلة المباراة)، النتيجة (أو المجموع)، ومين تأهل/فاز.
+// الفايز بالدور = الفريق اللي ظهر بالدور اللي بعده (أدق إشي)، وإلا من النتيجة/الترجيح/المجموع.
+const KOC_R = [[9, '🏆 النهائي', 'النهائي'], [8, 'نص النهائي', 'نص النهائي'], [7, 'ربع النهائي', 'ربع النهائي'], [6, 'دور الـ16', 'دور الـ16']];
+const KOC_RE = [[/^final$|^finale$|^final\b|^endspiel/i, 9], [/semi|halbfinale/i, 8], [/quarter|viertelfinale/i, 7], [/round of 16|last 16|achtelfinale|1\/8/i, 6]];
+const koRank = m => { const r = String((m && m.round) || '').trim(); if (/third|3rd|place|platz/i.test(r)) return 0; for (const [re, o] of KOC_RE) if (re.test(r)) return o; return 0; };
+const KO = { cache: new Map(), st: new Map(), open: new Set() };
+const koAr = n => { n = String(n || '').trim(); if (!n) return ''; let a = ''; try { a = arNameOf(n) || autoAr(n) || ''; } catch (e) {} return /[\u0600-\u06ff]/.test(a) ? a : n; };
+const koTm = t => { const n = tname(t); let a = ''; try { a = (window.__CLUBAR && window.__CLUBAR(n)) || arTeam(n) || ''; } catch (e) {} if (/[\u0600-\u06ff]/.test(a) && !/[A-Za-z]/.test(a)) return a; const b = n.replace(/\b(FC|CF|AC|AS|SC|SL|SS|SSC|AFC|CD|UD|SD|RC|RCD|OGC|PSV|FK|SK|NK|KV|IF|BK|SV|VfB|VfL|TSG|1\.\s?FC|CA|SE|EC|CR|SA|US|ACF|Calcio|Club|de Futebol)\b\.?/g, ' ').replace(/\s+/g, ' ').trim() || n; const c = koAr(b); return /[A-Za-z]/.test(c) && a && /[\u0600-\u06ff]/.test(a) ? a : c; };
+const koCo = (m, k) => { const sd = tkey(m.home) === k ? 'home' : tkey(m.away) === k ? 'away' : ''; const c = sd && m.lineups && m.lineups[sd] && m.lineups[sd].coach; const n = c ? (typeof c === 'string' ? c : c.name || '') : ''; return /[A-Za-z\u00C0-\u024F\u0600-\u06ff]/.test(n) ? n.trim() : ''; };
+const koFt = m => { const f = m && m.score && m.score.ft; return Array.isArray(f) && f.length === 2 && f.every(x => x != null && !isNaN(+x)) ? [+f[0], +f[1]] : null; };
+const koPen = m => { const p = m && m.score && m.score.pen; return Array.isArray(p) && p.length === 2 && p.every(x => x != null && !isNaN(+x)) ? [+p[0], +p[1]] : null; };
+const koAet = m => /aet|n\.\s*v|after extra|a\.e\.t|verl/i.test(String((m && m.score && m.score.text) || ''));
+function koYear(meta) { const l = String(meta.seasonLabel || meta.season || ''); const m = l.match(/^(\d{2})\/(\d{2})$/); if (m) { const a = +m[1], c = a > 30 ? 1900 : 2000; return (c + a) + '/' + m[2]; } return l; }
+function koSeason(d) {
+  const ms = (d.matches || []).filter(m => m && m.home && m.away); const by = { 9: [], 8: [], 7: [], 6: [] };
+  ms.forEach(m => { const r = koRank(m); if (by[r]) by[r].push(m); });
+  const inR = r => { const s = new Set(); for (let x = r; x <= 9; x++) (by[x] || []).forEach(m => { s.add(tkey(m.home)); s.add(tkey(m.away)); }); return s; };
+  const out = {};
+  [9, 8, 7, 6].forEach(r => {
+    const L = by[r]; if (!L.length) return; const P = new Map();
+    L.forEach(m => { const a = tkey(m.home), b = tkey(m.away); if (!a || !b) return; const k = [a, b].sort().join('|'); if (!P.has(k)) P.set(k, []); P.get(k).push(m); });
+    if (r === 9 && P.size > 1) { out[r] = { grp: 1 }; return; }
+    const nx = r < 9 ? inR(r + 1) : null; const ties = [];
+    P.forEach(legs => {
+      legs.sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')));
+      const T0 = legs[0].home, T1 = legs[0].away, k0 = tkey(T0), k1 = tkey(T1); const g = { [k0]: 0, [k1]: 0 }, aw = { [k0]: 0, [k1]: 0 }; let played = 0;
+      legs.forEach(m => { const f = koFt(m); if (!f || (typeof isPlayed === 'function' && !isPlayed(m))) return; played++; const hk = tkey(m.home), ak = tkey(m.away); g[hk] += f[0]; g[ak] += f[1]; aw[ak] += f[1]; });
+      if (!played) return; const last = legs[legs.length - 1]; const pen = koPen(last);
+      let w = '', how = '';
+      if (nx && (nx.has(k0) !== nx.has(k1))) { w = nx.has(k0) ? k0 : k1; how = 'next'; }
+      if (!w) { if (g[k0] !== g[k1]) { w = g[k0] > g[k1] ? k0 : k1; how = 'goals'; } else if (pen && pen[0] !== pen[1]) { w = pen[0] > pen[1] ? tkey(last.home) : tkey(last.away); how = 'pen'; } else if (legs.length === 2 && aw[k0] !== aw[k1]) { w = aw[k0] > aw[k1] ? k0 : k1; how = 'away'; } }
+      const coOf = k => { for (let i = legs.length - 1; i >= 0; i--) { const c = koCo(legs[i], k); if (c) return c; } return ''; };
+      const side = (t, k) => ({ t, k, co: coOf(k), g: g[k] });
+      const A = side(T0, k0), B = side(T1, k1); const W = w === k1 ? B : A, Lz = w === k1 ? A : B;
+      const sc = legs.length === 1 ? (() => { const f = koFt(last); const hk = tkey(last.home); return (hk === W.k ? f[0] + '–' + f[1] : f[1] + '–' + f[0]); })() : W.g + '–' + Lz.g;
+      const ag = legs.length === 2 && g[k0] === g[k1] && !(pen && pen[0] !== pen[1]) && aw[k0] !== aw[k1];
+      ties.push({ W, L: Lz, w: !!w, how, ag, legs: legs.length, sc, pen: pen ? (tkey(last.home) === W.k ? pen[0] + '–' + pen[1] : pen[1] + '–' + pen[0]) : '', aet: legs.length === 1 && koAet(last), st: (last.stadium && last.stadium.name) || '', date: last.date || '', replay: legs.length > 2 });
+    });
+    if (ties.length) out[r] = { ties };
+  });
+  return out;
+}
+async function koBuild(d, prog) {
+  const id = d.meta.id, AL = TM_ALIAS(); const same = x => { const i = x && x.data && x.data.meta && x.data.meta.id; return i && (i === id || AL[i] === id || AL[id] === i); };
+  const L = lib.filter(same); const sig = id + ':' + L.map(x => x.key + '@' + ((x.data && x.data._t) || '')).sort().join(',');
+  const c = KO.cache.get(id); if (c && c.sig === sig) return c;
+  const rows = []; let i = 0;
+  for (const x of L) {
+    i++; if (prog && (i % 3 === 1 || i === L.length)) prog(i, L.length);
+    let rec = null; try { rec = (cur && cur.key === x.key) ? cur : await idb.get(x.key); } catch (e) {}
+    const dd = rec && rec.data; if (!dd || !dd.matches || !dd.matches.length) continue;
+    const s = koSeason(dd); rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s });
+    if (i % 4 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  rows.sort((a, b) => b.n - a.n); const o = { sig, rows, at: Date.now() }; KO.cache.set(id, o); return o;
+}
+function koSeedPh(d) {
+  try {
+    let C = {}, I = {}; try { C = JSON.parse(localStorage.getItem('tmCoachPh1') || '{}') || {}; I = JSON.parse(localStorage.getItem('tmCoachId1') || '{}') || {}; } catch (e) {}
+    let ch = 0; (d.stats || []).forEach(s => (s.rows || []).forEach(r => (r || []).forEach(c => { const m = c && c.h && String(c.h).match(/\/trainer\/(\d+)/); if (!m || !c.t) return; const nm = String(c.t).trim(); const ims = [].concat(c.i || [], ...(r.map(z => (z && z.i) || []))); const p = ims.find(q => q && q.c === 'p' && /^https?:/.test(q.s || '')); if (!I[nm]) { I[nm] = m[1]; ch = 1; } if (p && !C[m[1]]) { C[m[1]] = p.s; ch = 1; } })));
+    if (ch) { localStorage.setItem('tmCoachId1', JSON.stringify(I)); localStorage.setItem('tmCoachPh1', JSON.stringify(C)); }
+  } catch (e) {}
+}
+function koPh(box, fetchIt, prog) {
+  const L = [...box.querySelectorAll('[data-kco]')].filter(e => !e.dataset.ph); if (typeof window.__TMCOPH !== 'function') return Promise.resolve(0);
+  const names = [...new Set(L.map(e => e.dataset.kco))]; let n = 0, done = 0;
+  const put = (nm, u) => { if (!u) return; n++; box.querySelectorAll('[data-kco]').forEach(e => { if (e.dataset.kco === nm && !e.dataset.ph) { e.dataset.ph = '1'; const im = h('img', { class: 'kph', src: u, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }); im.addEventListener('error', () => { im.remove(); }); e.replaceChildren(im); } }); };
+  if (!fetchIt) return Promise.all(names.map(nm => window.__TMCOPH(nm, false).then(u => put(nm, u)).catch(() => {}))).then(() => n);
+  return names.reduce((p, nm) => p.then(() => { if (KO.stop) return; return window.__TMCOPH(nm, true).then(u => { put(nm, u); done++; if (prog) prog(done, names.length); }).catch(() => { done++; }); }), Promise.resolve()).then(() => n);
+}
+function koSide(x, win) {
+  const co = x.co; return h('div', { class: 'ko-s' + (win ? ' w' : '') },
+    h('div', { class: 'ko-t' }, crest(x.t, 22), h('b', { title: tname(x.t) }, koTm(x.t)), win ? h('span', { class: 'ko-ok' }, '✓') : null),
+    co ? h('div', { class: 'ko-c' }, h('span', { class: 'ko-phw', 'data-kco': co }, '👔'), h('span', { title: co }, koAr(co))) : h('div', { class: 'ko-c muted' }, '👔 —'));
+}
+function koBlock(d) {
+  const id = d.meta.id; if (!d.meta || !id) return null;
+  const S = KO.st.get(id) || { r: 9, y: '', q: '', onlyW: false, asc: false }; KO.st.set(id, S);
+  const box = h('section', { class: 'card pad ko' }); const body = h('div');
+  const nSeas = lib.filter(x => x && x.data && x.data.meta && x.data.meta.id === id).length;
+  const css = h('style', null, '.ko .ko-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.ko .ko-y{font-weight:800;font-variant-numeric:tabular-nums}.ko .ko-s{display:flex;flex-direction:column;gap:3px;min-width:0;opacity:.78}.ko .ko-s.w{opacity:1}.ko .ko-t{display:flex;align-items:center;gap:5px;min-width:0}.ko .ko-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ko .ko-ok{color:#1e7a3a;font-weight:900}.ko .ko-c{display:flex;align-items:center;gap:6px;font-size:14px;min-width:0}.ko .ko-c span:last-child{line-height:1.25}.ko .ko-phw{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden;font-size:16px}.ko .kph{width:34px;height:34px;object-fit:cover;border-radius:50%}.ko .ko-sc{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.ko .ko-sc small{display:block;font-weight:600;font-size:11px;opacity:.7}.ko .ko-sh{padding:8px 2px 2px;font-weight:800;color:var(--accent);border-top:1px solid var(--line)}.ko .ko-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.ko .ko-bar input,.ko .ko-bar select{font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}.ko .ko-bar input{flex:1 1 160px}.ko .ko-top{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.ko .ko-top span{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:13px}@media (max-width:560px){.ko .ko-row{gap:4px}.ko .ko-c{font-size:13px}.ko .ko-phw,.ko .kph{width:28px;height:28px}}');
+  const head = h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '👔 مدربين الأدوار الإقصائية'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, nSeas + ' موسم محفوظ'));
+  box.append(css, head, body);
+  const draw = data => {
+    const chips = h('div', { class: 'statchips' }, KOC_R.map(([r, lab]) => h('button', { class: 'chip', 'aria-pressed': S.r === r ? 'true' : 'false', onclick: () => { S.r = r; S.y = ''; draw(data); } }, lab)));
+    const ys = data.rows.filter(x => x.R[S.r]);
+    const sel = h('select', { 'aria-label': 'الموسم', onchange: e => { S.y = e.target.value; drawList(); } }, h('option', { value: '' }, 'كل المواسم (' + ys.length + ')'), ys.map(x => { const o = h('option', { value: x.key }, x.y); if (x.key === S.y) o.selected = true; return o; }));
+    const q = h('input', { type: 'search', placeholder: 'دوّر: مدرب أو فريق (عربي أو English)', value: S.q, oninput: e => { S.q = e.target.value; drawList(); } });
+    const ow = h('button', { class: 'chip', 'aria-pressed': S.onlyW ? 'true' : 'false', onclick: e => { S.onlyW = !S.onlyW; e.currentTarget.setAttribute('aria-pressed', S.onlyW ? 'true' : 'false'); drawList(); } }, S.r === 9 ? '🏆 الأبطال بس' : '✓ المتأهلين بس');
+    const so = h('button', { class: 'chip', onclick: () => { S.asc = !S.asc; drawList(); } }, '↕ الترتيب');
+    const phb = h('button', { class: 'btn sm' }, '📷 جيب صور المدربين الناقصة');
+    const list = h('div'), top = h('div', { class: 'ko-top' }), msg = h('div', { class: 'muted small' });
+    phb.onclick = () => { phb.disabled = true; KO.stop = false; koPh(list, true, (a, b) => { phb.textContent = '⏳ ' + a + ' / ' + b; }).then(n => { phb.textContent = '✅ خلصت (' + n + ' صورة)'; phb.disabled = false; }); };
+    function drawList() {
+      const nz = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+      const qq = nz(S.q.trim());
+      let R = ys.filter(x => !S.y || x.key === S.y); if (S.asc) R = R.slice().reverse();
+      const out = []; const cnt = new Map(); let nT = 0;
+      R.forEach(x => {
+        const g = x.R[S.r]; if (g.grp) { if (!qq && !S.onlyW) out.push(h('div', { class: 'ko-sh' }, x.y), h('div', { class: 'muted small', style: 'padding:2px 2px 8px' }, 'ما في مباراة نهائي بهالنسخة (الدور الأخير كان مجموعة)')); return; }
+        const T = g.ties.filter(t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq)));
+        if (!T.length) return; out.push(h('div', { class: 'ko-sh' }, x.y, S.r === 9 && T[0].st ? h('span', { class: 'muted small', style: 'font-weight:600' }, ' · 🏟 ' + T[0].st) : null));
+        T.forEach(t => {
+          nT++; [[t.W, 1], [t.L, 0]].forEach(([s, w]) => { if (!s.co) return; const c = cnt.get(s.co) || { n: 0, w: 0 }; c.n++; if (w && t.w) c.w++; cnt.set(s.co, c); });
+          const sc = h('div', { class: 'ko-sc' }, t.sc, t.pen ? h('small', null, 'ترجيح ' + t.pen) : t.aet ? h('small', null, 'بعد التمديد') : t.legs > 1 ? h('small', null, t.replay ? 'بإعادة' : t.ag ? 'مجموع المباراتين · بالأهداف خارج الأرض' : 'مجموع المباراتين') : null, !t.w ? h('small', null, '⚠️ الفايز مش واضح') : null);
+          out.push(h('div', { class: 'ko-row' }, koSide(t.W, t.w), sc, S.onlyW ? h('span') : koSide(t.L, false)));
+        });
+      });
+      list.replaceChildren(...(out.length ? out : [h('div', { class: 'muted small', style: 'padding:8px 2px' }, qq ? 'ما في نتيجة لـ«' + S.q + '»' : 'ما لقيت مباريات لهالدور بالمواسم المحفوظة.')]));
+      const TT = [...cnt.entries()].sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w).filter(e => e[1].n > 1).slice(0, 8);
+      top.replaceChildren(...(TT.length ? [h('b', { class: 'small' }, 'الأكثر وصولًا:')].concat(TT.map(([c, v]) => h('span', { title: c }, koAr(c) + ' ' + v.n + (S.r === 9 ? ' (🏆' + v.w + ')' : '')))) : []));
+      msg.textContent = nT + (S.r === 9 ? ' نهائي' : ' مواجهة') + ' من ' + ys.length + ' موسم. الفايز محسوب من الدور اللي بعده أو من النتيجة. الصورة من ترانسفيرماركت.';
+      koPh(list, false);
+    }
+    body.replaceChildren(chips, h('div', { class: 'ko-bar' }, q, sel, ow, so), top, list, h('div', { class: 'row', style: 'margin-top:8px;gap:8px;flex-wrap:wrap' }, phb, msg));
+    drawList();
+  };
+  const load = () => { body.replaceChildren(h('div', { class: 'muted small' }, '⏳ بقرأ المواسم المحفوظة…')); koSeedPh(d); koBuild(d, (a, b) => { const m = body.querySelector('.muted'); if (m) m.textContent = '⏳ بقرأ المواسم المحفوظة… ' + a + ' / ' + b; }).then(draw).catch(e => body.replaceChildren(h('div', { class: 'muted small' }, '⚠️ ما قدرت أقرأ المواسم: ' + (e && e.message || e)))); };
+  if (KO.open.has(id)) load(); else body.append(h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn pri', onclick: () => { KO.open.add(id); load(); } }, '👔 اعرض مدربين النهائي ونص وربع النهائي ودور 16'), h('span', { class: 'muted small' }, 'من كل المواسم المحفوظة لهالبطولة')));
+  return box;
+}
+try { window.__TMKO = { season: koSeason, rank: koRank }; } catch (e) {}

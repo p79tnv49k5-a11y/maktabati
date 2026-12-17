@@ -1,0 +1,32 @@
+const {chromium,devices}=require('playwright');const SP='/home/user/tests/';
+(async()=>{const b=await chromium.launch();
+for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><meta name=viewport content="width=device-width,initial-scale=1"></head><body><p>x</p></body></html>'}));await p.goto('https://www.transfermarkt.com/');
+await p.evaluate(async()=>{const db=await new Promise(r=>{const q=indexedDB.open('tm-viewer',2);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('tours',{keyPath:'key'});d.createObjectStore('idx',{keyPath:'key'});d.createObjectStore('assets')};q.onsuccess=()=>r(q.result)});
+ const T=(id,n)=>({id:String(id),name:n});const LU=co=>({coach:co,starters:[],subs:[]});
+ const M=(id,date,round,h,a,ft,o)=>Object.assign({id,date,round,home:h,away:a,score:{ft},goals:[],cards:[],lineups:{home:LU(o&&o.hc||''),away:LU(o&&o.ac||'')}},o&&o.x||{});
+ const POR=T(720,'FC Porto'),MON=T(162,'AS Monaco'),DEP=T(897,'Deportivo de La Coruña'),CHE=T(631,'Chelsea FC'),RMA=T(418,'Real Madrid'),LIV=T(31,'Liverpool FC'),MIL=T(5,'AC Milan'),JUV=T(506,'Juventus FC'),INT=T(46,'Inter Milan');
+ const s03=[M(1,'2004-04-21','Semi-Finals',POR,DEP,[0,0],{hc:'José Mourinho',ac:'Javier Irureta'}),M(2,'2004-05-04','Semi-Finals',DEP,POR,[0,1],{hc:'Javier Irureta',ac:'José Mourinho'}),
+  M(3,'2004-04-20','Semi-Finals',MON,CHE,[3,1],{hc:'Didier Deschamps',ac:'Claudio Ranieri'}),M(4,'2004-05-05','Semi-Finals',CHE,MON,[2,2],{hc:'Claudio Ranieri',ac:'Didier Deschamps'}),
+  M(5,'2004-03-24','Quarter-Finals',RMA,MON,[4,2],{hc:'Carlos Queiroz',ac:'Didier Deschamps'}),M(6,'2004-04-06','Quarter-Finals',MON,RMA,[3,1],{hc:'Didier Deschamps',ac:'Carlos Queiroz'}),
+  M(9,'2004-05-26','Final',POR,MON,[3,0],{hc:'José Mourinho',ac:'Didier Deschamps',x:{stadium:{name:'Arena AufSchalke'}}})];
+ const s04=[M(11,'2005-05-25','Final',MIL,LIV,[3,3],{hc:'Carlo Ancelotti',ac:'Rafael Benítez',x:{score:{ft:[3,3],pen:[2,3],text:'3:3 on pens'}}})];
+ const s02=[M(21,'2003-05-28','Final',JUV,MIL,[0,0],{hc:'Marcello Lippi',ac:'Carlo Ancelotti',x:{score:{ft:[0,0],pen:[2,3]}}}),M(22,'2003-05-13','Semi-Finals',MIL,INT,[1,1],{hc:'Carlo Ancelotti',ac:'Héctor Cúper'}),M(23,'2003-05-07','Semi-Finals',INT,MIL,[0,0],{hc:'Héctor Cúper',ac:'Carlo Ancelotti'})];
+ const recs=[['CL-2003',s03,'2003','03/04'],['CL-2004',s04,'2004','04/05'],['CL-2002',s02,'2002','02/03']].map(([k,ms,se,sl])=>({key:k,data:{meta:{id:'CL',slug:'uefa-champions-league',season:se,seasonLabel:sl,name:'UEFA Champions League'},matches:ms,groups:[],rounds:[],stats:[]}}));
+ const t=db.transaction(['tours','idx'],'readwrite');recs.forEach(r=>{t.objectStore('tours').put(r);t.objectStore('idx').put({key:r.key,data:{meta:r.data.meta,matches:r.data.matches.map(m=>({id:m.id,date:m.date})),light:1}})});await new Promise(z=>t.oncomplete=z)});
+await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(1500);
+await p.evaluate(()=>window.__TMTOUROPEN('CL-2003'));await p.waitForTimeout(1500);
+const R=await p.evaluate(async()=>{let V;for(const e of document.querySelectorAll('*')){const S=e.shadowRoot;if(S&&S.querySelector('#tabs'))V=S}if(!V)return 'noview';
+ [...V.querySelectorAll('#tabs .tab')].find(x=>/الإحصائيات/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,500));
+ const btn=[...V.querySelectorAll('.ko button')].find(x=>/اعرض مدربين/.test(x.textContent));if(!btn)return 'nobtn';btn.click();await new Promise(z=>setTimeout(z,1500));
+ const rows=()=>[...V.querySelectorAll('.ko .ko-row,.ko .ko-sh')].map(r=>r.innerText.replace(/\s+/g,' ').trim());const out={fin:rows(),top:V.querySelector('.ko .ko-top').innerText};
+ [...V.querySelectorAll('.ko .chip')].find(x=>/نص النهائي/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,300));out.sf=rows();
+ [...V.querySelectorAll('.ko .chip')].find(x=>/ربع/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,300));out.qf=rows();
+ [...V.querySelectorAll('.ko .chip')].find(x=>/🏆 النهائي/.test(x.textContent)).click();await new Promise(z=>setTimeout(z,300));
+ const q=V.querySelector('.ko input');q.value='أنشيلوتي';q.dispatchEvent(new Event('input'));await new Promise(z=>setTimeout(z,300));out.q=rows();q.value='';q.dispatchEvent(new Event('input'));
+ V.querySelector('.ko').scrollIntoView();return out});
+console.log(dev,JSON.stringify(R,null,1));
+await p.evaluate(()=>document.querySelectorAll('body *, html > *').forEach(e=>{if(e.shadowRoot&&!e.shadowRoot.querySelector('#tabs'))e.style.display='none'}));await p.waitForTimeout(300);
+await p.screenshot({path:SP+dev.replace(' ','_')+'_koc.png'});
+console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
+await b.close()})();
