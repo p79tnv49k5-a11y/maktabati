@@ -604,5 +604,13 @@ rep("for (const [key] of todo)","for (const [key, , , , big] of todo)")
 rep("recentFail++; if (!dbgSaved)","if (big) recentFail++; if (!dbgSaved)")
 rep("if (recentFail >= 3 && !done) { say('🛑 وقفت بعد 3 مباريات حديثة","if (recentFail >= 5 && !done) { say('🛑 وقفت بعد 5 مباريات حديثة من بطولات مهمة")
 
+# دقة ربط الأسماء: ما نقبل شخص اسمه أطول/مختلف (ماريو غوميز ≠ روبرتو كارلوس ماريو غوميز)
+rep("const L=[...doc.querySelectorAll('a[href*=\"/profil/spieler/\"]')];const want=nrm(name);const a=L.find(x=>nrm(x.getAttribute('title')||x.textContent)===want)||L[0];","const L=[...doc.querySelectorAll('a[href*=\"/profil/spieler/\"]')];const want=nrm(name);const a=L.find(x=>nrm(x.getAttribute('title')||x.textContent)===want)||(L.length===1&&nrm(L[0].getAttribute('title')||L[0].textContent).split(' ').pop()===want.split(' ').pop()?L[0]:null);")
+rep("const a=L.find(x=>nrm(x.getAttribute('title')||x.textContent)===want)||L[0];","const a=L.find(x=>nrm(x.getAttribute('title')||x.textContent)===want)||(L.length===1&&nrm(L[0].getAttribute('title')||L[0].textContent).split(' ').pop()===want.split(' ').pop()?L[0]:null);")
+rep("if(!L.length)L=rows.filter(tr=>nmOf(tr).includes(want)||want.includes(nmOf(tr)));","if(!L.length){L=rows.filter(tr=>nmOf(tr).includes(want)||want.includes(nmOf(tr)));const tw0=nrm(team).replace(/\\b(fc|cf|ca|cr|ac|sc|cd|club|de|sporting)\\b/g,'').trim();if(L.length>1||!tw0){const m=tw0?L.filter(tr=>nrm(tr.textContent).includes(tw0)):[];L=m.length?m:L.filter(tr=>nmOf(tr).split(' ').length===want.split(' ').length)}}")
+rep("for(const t of ts){const p=info[t];if(p&&isP(p)&&tNorm(p.title).includes(last))return p}","const nk=x=>tNorm(String(x||'').replace(/\\s*\\([^)]*\\)\\s*$/,'')).split(' ').sort().join(' ');for(const t of ts){const p=info[t];if(p&&isP(p)&&tNorm(p.title).includes(last)&&nk(p.title)===nk(name))return p}")
+rep("rows.push({name,club,v})","const im=tr.querySelector('img[data-src*=\"portrait\"],img[src*=\"portrait\"]');const ph=im?(im.getAttribute('data-src')||im.getAttribute('src')):'';const pid=(String(pa.getAttribute('href')).match(/spieler\\/(\\d+)/)||[])[1]||'';rows.push({name,club,v,ph,pid})")
+rep("pl.push(p?{...p,_rc:r.club,_rcAr:r.club}:{title:r.name,club:r.club,_rc:r.club,_rcAr:r.club,_tm:1})","let ar='';try{ar=(window.__TMARFX&&window.__TMARFX(r.name))||(window.__TMARN&&window.__TMARN(r.name))||''}catch(e){}const ph=r.ph?{source:String(r.ph).replace('/portrait/small/','/portrait/header/')}:null;pl.push(p?{...p,thumbnail:p.thumbnail||ph,_rc:r.club,_rcAr:r.club,_pid:r.pid}:{title:r.name,arLabel:ar,thumbnail:ph,club:r.club,_rc:r.club,_rcAr:r.club,_tm:1,_pid:r.pid})")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
