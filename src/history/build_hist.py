@@ -616,5 +616,13 @@ rep("pl.push(p?{...p,_rc:r.club,_rcAr:r.club}:{title:r.name,club:r.club,_rc:r.cl
 rep("src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt (ويكيبيديا كاتبة '+nm(w.players[0])+(w.goals?' '+gW(w.goals):'')+')'","src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt'")
 rep("src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt (ويكيبيديا كاتبة '+nm(w)+(w._n?' '+aWd(w._n):'')+')'","src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt'")
 
+# المواسم الغريبة بجوائز البطولات: بطل من برّا الكبار أو هداف من فريق صغير ← لون ذهبي + شارة (طلب المستخدم 18/12)
+rep("function card(a,y,res,wait){const c=$('div'","""function card(a,y,res,wait){const c0=card0(a,y,res,wait);try{oddMark(a,y,res,c0)}catch(e){}return c0}
+const ODDBIG={pl:/manchester united|manchester city|chelsea|arsenal|liverpool/,ll:/real madrid|barcelona/,bl:/bayern|dortmund/,sa:/juventus|milan|inter/,l1:/paris|lyon|marseille/,ere:/ajax|psv/,sl:/galatasaray|fenerbahce|besiktas/,cl:/real madrid|barcelona|bayern|milan|liverpool|manchester|juventus|inter|chelsea/};ODDBIG.fac=ODDBIG.efl=ODDBIG.pl;ODDBIG.cdr=ODDBIG.ll;ODDBIG.dfb=ODDBIG.bl;ODDBIG.cit=ODDBIG.sa;
+function oddKey(x){const st=/^(fc|cf|sv|vfb|vfl|ac|as|ss|afc|club|real|sporting|united|city|munich|borussia|bayer|olympique|atletico|de|the|04|05|1|calcio)$/;return tNorm(x).split(' ').filter(w=>w.length>=3&&!st.test(w))}
+function oddSame(a,b){const A=oddKey(a),B=new Set(oddKey(b));return A.some(w=>B.has(w))}
+function oddMark(a,y,res,c){if(!res||res.err||!res.list||!res.list.length||a.grp==='ind')return;const big=ODDBIG[a.id];const why=[];const ch=res.list[0]&&res.list[0].title||'';const isBig=t=>big&&big.test(tNorm(t));if(big&&ch&&!isBig(ch))why.push('🏆 البطل من برّا الكبار');const sp=res.scorer&&res.scorer.players&&res.scorer.players[0];const sc=sp&&(sp._rc||sp.club)||'';if(big&&sc&&!isBig(sc)&&!res.list.slice(0,3).some(p=>oddSame(p.title,sc)))why.push('👟 الهداف من فريق صغير');if(!why.length)return;c.style.background='linear-gradient(180deg,#fff6d6,#fff 60%)';c.style.border='2px solid #e0b200';c.style.boxShadow='0 0 0 3px rgba(224,178,0,.15)';const b=$('div',{style:'display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#ffe9a3;color:#6b4800;font-weight:800;font-size:13px'},'✨ موسم غريب: '+why.join(' · '));const t=c.querySelector('b');if(t&&t.nextSibling)c.insertBefore(b,t.nextSibling.nextSibling||null);else c.prepend(b)}
+function card0(a,y,res,wait){const c=$('div'""")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
