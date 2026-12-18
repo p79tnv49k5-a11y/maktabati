@@ -172,7 +172,7 @@ function koBracket(x, nz, qq) {
     const det = h('details', { class: 'kgs', open: '' }, h('summary', null, '📋 المجموعات (' + gr.length + ') · ', h('span', { class: 'muted small' }, 'الأخضر = تأهل للأدوار الإقصائية')), h('div', { class: 'kg-g' }, gr.map(one)));
     grBox = det;
   }
-  return h('div', null, champ, grBox, h('div', { class: 'kb' }, cols));
+  return h('div', null, champ, cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
 }
 function koBlock(d) {
   const id = d.meta.id; if (!d.meta || !id) return null;
@@ -184,7 +184,7 @@ function koBlock(d) {
   box.append(css, head, body);
   const draw = data => {
     const chips = h('div', { class: 'statchips' }, [[-1, '🗺 الخريطة'], [0, '⚽ كل الأدوار (32/16 ← النهائي)']].concat(KOC_R).map(([r, lab]) => h('button', { class: 'chip', 'aria-pressed': S.r === r ? 'true' : 'false', onclick: () => { S.r = r; S.y = ''; draw(data); } }, lab)));
-    const ys = data.rows.filter(x => S.r > 0 ? x.R[S.r] : [5, 6, 7, 8, 9].some(r => x.R[r]));
+    const ys = data.rows.filter(x => S.r > 0 ? x.R[S.r] : [5, 6, 7, 8, 9].some(r => x.R[r]) || (S.r < 0 && (x.gr || []).some(g => (g.rows || []).length >= 2)));
     const sel = h('select', { 'aria-label': 'الموسم', onchange: e => { S.y = e.target.value; drawList(); } }, h('option', { value: '' }, 'كل المواسم (' + ys.length + ')'), ys.map(x => { const o = h('option', { value: x.key }, x.y); if (x.key === S.y) o.selected = true; return o; }));
     const q = h('input', { type: 'search', placeholder: 'دوّر: مدرب أو فريق (عربي أو English)', value: S.q, oninput: e => { S.q = e.target.value; drawList(); } });
     const ow = h('button', { class: 'chip', 'aria-pressed': S.onlyW ? 'true' : 'false', onclick: e => { S.onlyW = !S.onlyW; e.currentTarget.setAttribute('aria-pressed', S.onlyW ? 'true' : 'false'); drawList(); } }, S.r === 9 ? '🏆 الأبطال بس' : '✓ المتأهلين بس'); if (S.r <= 0) S.onlyW = false;
@@ -199,7 +199,7 @@ function koBlock(d) {
       const out = []; const cnt = new Map(); let nT = 0;
       R.forEach(x => {
         if (S.r < 0) { // 🗺 كل المواسم تحت بعض: كل خريطة بتنرسم لما توصلها بالتمرير (خفيف عالآيفون)
-          const hitX = !qq || [5, 6, 7, 8, 9].some(r => ((x.R[r] && x.R[r].ties) || []).some(t => [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq)))); if (!hitX) return;
+          const hitX = !qq || (x.gr || []).some(g => (g.rows || []).some(r => [tname(r.team), koTm(r.team)].some(v => nz(v).includes(qq)))) || [5, 6, 7, 8, 9].some(r => ((x.R[r] && x.R[r].ties) || []).some(t => [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq)))); if (!hitX) return;
           nT += [5, 6, 7, 8, 9].reduce((n, r) => n + ((x.R[r] && x.R[r].ties) || []).length, 0);
           const slot = h('div', { class: 'ko-ms', 'data-k': x.key, style: 'min-height:260px' }); slot._x = x;
           out.push(h('div', { class: 'ko-sh', 'data-k': x.key }, x.y), slot); return; }
