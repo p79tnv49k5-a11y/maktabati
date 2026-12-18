@@ -594,5 +594,9 @@ rep("m.psoV === 2 ? (m.psoTry || 0) : 0) + 1","m.psoV === 3 ? (m.psoTry || 0) : 
 rep("m.psoV = 2","m.psoV = 3")
 rep("تفاصيل الركلات لم تُقرأ من الصفحة. أعد الجمع بالبوكمارك الأحدث.","تفاصيل الركلات لسا مش مجموعة: من لوحة الجمع اكبس «🥅 ركلات الترجيح الناقصة» وبيجيبها لكل المباريات.")
 
+# الألقاب: صفحة لاعب بدون ألقاب (ترانسفيرماركت بيحوّلها للبروفايل) = ما في ألقاب مش فشل، والفشل بيجرّب مرة ثانية + زر
+rep("const okPage=!!d.querySelector('h1')&&/erfolge|titles|achievements/i.test((d.querySelector('title')||{}).textContent||'');","const okPage=!!d.querySelector('h1')&&(/erfolge|titles|achievements/i.test((d.querySelector('title')||{}).textContent||'')||!!d.querySelector('.data-header,header.data-header,.data-header__headline-wrapper'));")
+rep("H('div',{class:'achm'},/HUMAN/.test(m)?'⛔ الموقع طالب تأكيد إنك إنسان — أكّد وارجع افتحه.':'ما قدرت أجيب الألقاب هالمرة.'))})};","H('div',{class:'achm'},/HUMAN/.test(m)?'⛔ الموقع طالب تأكيد إنك إنسان — أكّد وارجع افتحه.':'ما قدرت أجيب الألقاب هالمرة. ',/HUMAN/.test(m)?null:H('button',{class:'achr',onclick:()=>{achB.querySelector('.achm').textContent='⏳ بجرّب كمان مرة…';achGo(id)}},'🔄 جرّب كمان مرة')));if(!/HUMAN/.test(m)&&!achGo.rt){achGo.rt=1;setTimeout(()=>{if(document.contains(achB))achGo(id)},2500)}})};")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
