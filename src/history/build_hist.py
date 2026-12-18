@@ -598,5 +598,11 @@ rep("تفاصيل الركلات لم تُقرأ من الصفحة. أعد ال�
 rep("const okPage=!!d.querySelector('h1')&&/erfolge|titles|achievements/i.test((d.querySelector('title')||{}).textContent||'');","const okPage=!!d.querySelector('h1')&&(/erfolge|titles|achievements/i.test((d.querySelector('title')||{}).textContent||'')||!!d.querySelector('.data-header,header.data-header,.data-header__headline-wrapper'));")
 rep("H('div',{class:'achm'},/HUMAN/.test(m)?'⛔ الموقع طالب تأكيد إنك إنسان — أكّد وارجع افتحه.':'ما قدرت أجيب الألقاب هالمرة.'))})};","H('div',{class:'achm'},/HUMAN/.test(m)?'⛔ الموقع طالب تأكيد إنك إنسان — أكّد وارجع افتحه.':'ما قدرت أجيب الألقاب هالمرة. ',/HUMAN/.test(m)?null:H('button',{class:'achr',onclick:()=>{achB.querySelector('.achm').textContent='⏳ بجرّب كمان مرة…';achGo(id)}},'🔄 جرّب كمان مرة')));if(!/HUMAN/.test(m)&&!achGo.rt){achGo.rt=1;setTimeout(()=>{if(document.contains(achB))achGo(id)},2500)}})};")
 
+# 🥅 الترجيح: البطولات المهمة والأحدث أول، والتوقف بس إذا فشلت 5 مباريات حديثة من بطولات مهمة
+rep("const n = ms.filter(psoNeed).length; if (n) todo.push([keys[i], n]); }","const n = ms.filter(psoNeed).length; if (n) { const mt = (rec && rec.data && rec.data.meta) || {}; const cid = String(mt.id || ''); const big = /^(CL|EL|UEFA|ECL|UCOL|FIWC|WM|EM|EURO|CLI|LIB|CAM|COPA|FAC|CDR|DFB|CIT|FRC|CGB|USC|EPP|CWC|KLUB|FINA|AFT)$/i.test(cid) || /champions league|europa|world cup|weltmeister|euro|copa|fa cup|copa del rey|dfb|coppa italia|coupe de france|libertadores/i.test(String(mt.name || mt.title || '')); const yy = +((String(mt.seasonLabel || mt.season || '').match(/\\d{2,4}/) || [0])[0]) || 0; todo.push([keys[i], n, big ? 0 : 1, yy < 100 ? (yy > 30 ? 1900 + yy : 2000 + yy) : yy, big]); } }\ntodo.sort((a, b) => a[2] - b[2] || b[3] - a[3]);")
+rep("for (const [key] of todo)","for (const [key, , , , big] of todo)")
+rep("recentFail++; if (!dbgSaved)","if (big) recentFail++; if (!dbgSaved)")
+rep("if (recentFail >= 3 && !done) { say('🛑 وقفت بعد 3 مباريات حديثة","if (recentFail >= 5 && !done) { say('🛑 وقفت بعد 5 مباريات حديثة من بطولات مهمة")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

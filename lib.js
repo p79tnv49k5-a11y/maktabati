@@ -17749,12 +17749,13 @@ let db = await psoDB(); if (!db || !db.objectStoreNames.contains('tours')) { say
 const keys = await psoReq(db.transaction('tours').objectStore('tours').getAllKeys()); db.close();
 say(`🥅 بدوّر بـ${keys.length} موسم على المباريات اللي انحسمت بالترجيح…`);
 const todo = [];
-for (let i = 0; i < keys.length; i++) { if (i % 100 === 0) status(`🥅 فحص المكتبة ${i} / ${keys.length}`, (i / keys.length) * 20); db = await psoDB(); const rec = await psoReq(db.transaction('tours').objectStore('tours').get(keys[i])); db.close(); const ms = (rec && rec.data && rec.data.matches) || []; const n = ms.filter(psoNeed).length; if (n) todo.push([keys[i], n]); }
+for (let i = 0; i < keys.length; i++) { if (i % 100 === 0) status(`🥅 فحص المكتبة ${i} / ${keys.length}`, (i / keys.length) * 20); db = await psoDB(); const rec = await psoReq(db.transaction('tours').objectStore('tours').get(keys[i])); db.close(); const ms = (rec && rec.data && rec.data.matches) || []; const n = ms.filter(psoNeed).length; if (n) { const mt = (rec && rec.data && rec.data.meta) || {}; const cid = String(mt.id || ''); const big = /^(CL|EL|UEFA|ECL|UCOL|FIWC|WM|EM|EURO|CLI|LIB|CAM|COPA|FAC|CDR|DFB|CIT|FRC|CGB|USC|EPP|CWC|KLUB|FINA|AFT)$/i.test(cid) || /champions league|europa|world cup|weltmeister|euro|copa|fa cup|copa del rey|dfb|coppa italia|coupe de france|libertadores/i.test(String(mt.name || mt.title || '')); const yy = +((String(mt.seasonLabel || mt.season || '').match(/\d{2,4}/) || [0])[0]) || 0; todo.push([keys[i], n, big ? 0 : 1, yy < 100 ? (yy > 30 ? 1900 + yy : 2000 + yy) : yy, big]); } }
+todo.sort((a, b) => a[2] - b[2] || b[3] - a[3]);
 found = todo.reduce((a, x) => a + x[1], 0);
 if (!found) { say('✅ كل المباريات اللي انحسمت بالترجيح عندها تفاصيل الركلات (أو ما في ولا وحدة بالمكتبة)'); return; }
 say(`🥅 لقيت ${found} مباراة انحسمت بالترجيح ناقصها الركلات بـ${todo.length} موسم — بجيبهم وحدة وحدة`);
 let k = 0;
-for (const [key] of todo) {
+for (const [key, , , , big] of todo) {
 if (PSO_STOP || ctl.stop) break;
 db = await psoDB(); const rec = await psoReq(db.transaction('tours').objectStore('tours').get(key)); db.close(); if (!rec || !rec.data) continue;
 const ms = rec.data.matches.filter(psoNeed); let ch = 0;
@@ -17765,7 +17766,7 @@ try {
 const doc = await getDoc(m.url); const det = parseMatchPage(doc); await pause();
 m.psoTry = (m.psoV === 3 ? (m.psoTry || 0) : 0) + 1; m.psoV = 3; ch++;
 if (det.shootout && det.shootout.length) { m.shootout = det.shootout; done++; recentFail = 0; const sh = det.shootout, ok = x => sh.filter(y => y.side === x && y.ok).length; log(`✓ 🥅 ${m.home.name} ${ok('h')}:${ok('a')} ${m.away.name} — ${sh.length} ركلة`); }
-else { none++; log(`… ${m.home.name} × ${m.away.name}: الصفحة ما فيها قائمة الركلات`, 'w'); if (/^20[0-2]\d/.test(m.date || '')) { recentFail++; if (!dbgSaved) { try { localStorage.setItem('tmPsoDbg', psoSample(doc, m.url)); dbgSaved = true; } catch (x) {} } if (recentFail >= 3 && !done) { say('🛑 وقفت بعد 3 مباريات حديثة ما انقرت ركلاتها — شكل الصفحة مختلف عن المتوقع. اكبس «📋 انسخ عيّنة الصفحة» وابعتها لـClaude', 'w'); PSO_STOP = true; psoDbgBtn(); break; } } }
+else { none++; log(`… ${m.home.name} × ${m.away.name}: الصفحة ما فيها قائمة الركلات`, 'w'); if (/^20[0-2]\d/.test(m.date || '')) { if (big) recentFail++; if (!dbgSaved) { try { localStorage.setItem('tmPsoDbg', psoSample(doc, m.url)); dbgSaved = true; } catch (x) {} } if (recentFail >= 5 && !done) { say('🛑 وقفت بعد 5 مباريات حديثة من بطولات مهمة ما انقرت ركلاتها — شكل الصفحة مختلف عن المتوقع. اكبس «📋 انسخ عيّنة الصفحة» وابعتها لـClaude', 'w'); PSO_STOP = true; psoDbgBtn(); break; } } }
 if (det.score && det.score.pen && m.score && !m.score.pen) m.score.pen = det.score.pen;
 if (!m.hasDetail && det.goals) { mergeMatch(m, det); }
 } catch (e) { if (e.message === 'STOP') { PSO_STOP = true; break; } fail++; log(`✗ ${m.url} — ${e.message}`, 'e'); if (e.block && fail >= 3) { say('⏸ الموقع بطّأنا — وقفت. اكبس الزر بعد شوي وبيكمل من وين وقف', 'w'); PSO_STOP = true; break; } }
