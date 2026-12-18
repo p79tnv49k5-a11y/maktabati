@@ -624,5 +624,8 @@ function oddSame(a,b){const A=oddKey(a),B=new Set(oddKey(b));return A.some(w=>B.
 function oddMark(a,y,res,c){if(!res||res.err||!res.list||!res.list.length||a.grp==='ind')return;const big=ODDBIG[a.id];const why=[];const ch=res.list[0]&&res.list[0].title||'';const isBig=t=>big&&big.test(tNorm(t));if(big&&ch&&!isBig(ch))why.push('🏆 البطل من برّا الكبار');const sp=res.scorer&&res.scorer.players&&res.scorer.players[0];const sc=sp&&(sp._rc||sp.club)||'';if(big&&sc&&!isBig(sc)&&!res.list.slice(0,3).some(p=>oddSame(p.title,sc)))why.push('👟 الهداف من فريق صغير');if(!why.length)return;c.style.background='linear-gradient(180deg,#fff6d6,#fff 60%)';c.style.border='2px solid #e0b200';c.style.boxShadow='0 0 0 3px rgba(224,178,0,.15)';const b=$('div',{style:'display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#ffe9a3;color:#6b4800;font-weight:800;font-size:13px'},'✨ موسم غريب: '+why.join(' · '));const t=c.querySelector('b');if(t&&t.nextSibling)c.insertBefore(b,t.nextSibling.nextSibling||null);else c.prepend(b)}
 function card0(a,y,res,wait){const c=$('div'""")
 
+# أرشيف الجوائز والبطولات جوّا «مباريات البطولات» (طلب المستخدم 19/12)
+rep("'📈 هدافين وصنّاع الموسم'):null,","'📈 هدافين وصنّاع الموسم'):null,(ext.tools&&ext.tools.aw)?el('button',{onclick:()=>runTool('aw')},'🎖 أرشيف الجوائز والبطولات'):null,")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
