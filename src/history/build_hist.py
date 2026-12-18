@@ -612,5 +612,9 @@ rep("for(const t of ts){const p=info[t];if(p&&isP(p)&&tNorm(p.title).includes(la
 rep("rows.push({name,club,v})","const im=tr.querySelector('img[data-src*=\"portrait\"],img[src*=\"portrait\"]');const ph=im?(im.getAttribute('data-src')||im.getAttribute('src')):'';const pid=(String(pa.getAttribute('href')).match(/spieler\\/(\\d+)/)||[])[1]||'';rows.push({name,club,v,ph,pid})")
 rep("pl.push(p?{...p,_rc:r.club,_rcAr:r.club}:{title:r.name,club:r.club,_rc:r.club,_rcAr:r.club,_tm:1})","let ar='';try{ar=(window.__TMARFX&&window.__TMARFX(r.name))||(window.__TMARN&&window.__TMARN(r.name))||''}catch(e){}const ph=r.ph?{source:String(r.ph).replace('/portrait/small/','/portrait/header/')}:null;pl.push(p?{...p,thumbnail:p.thumbnail||ph,_rc:r.club,_rcAr:r.club,_pid:r.pid}:{title:r.name,arLabel:ar,thumbnail:ph,club:r.club,_rc:r.club,_rcAr:r.club,_tm:1,_pid:r.pid})")
 
+# بالخلاف: ترانسفيرماركت بيغلب وبس هو بينكتب (طلب المستخدم 18/12)
+rep("src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt (ويكيبيديا كاتبة '+nm(w.players[0])+(w.goals?' '+gW(w.goals):'')+')'","src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt'")
+rep("src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt (ويكيبيديا كاتبة '+nm(w)+(w._n?' '+aWd(w._n):'')+')'","src=same?'المصدر: Transfermarkt وويكيبيديا':'المصدر: Transfermarkt'")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
