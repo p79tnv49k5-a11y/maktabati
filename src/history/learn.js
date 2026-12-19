@@ -2,7 +2,7 @@
    الوحدة = بطولة + فترة صغيرة (5 نسخ تقريبًا). المعلومات من مكتبة القصص نفسها (EDST)، والموسم الحالي من «📈 هدافين وصنّاع الموسم».
    التقدّم بينحفظ بـtm-30 kv 'learn' = {u:{وحدة:{at,lv,due,hist,miss}},days:{يوم:عدد}} وبيتزامن (الأحدث بيغلب لكل وحدة). */
 (function(){
-const LN_ORDER=['CL','ES1','GB1','FIWC','IT1','L1','FR1','EURO','KLUB','EL','ARAB','COPA','AFCN','LIB','GULF','AFAC','USC','FAC','CDR','CIT','DFB','CGB','FRC','SUC','SCI','DFL','GBCS','FRS','AFCL','CAFCL','IC','ACC','CONC','GOLD','FINA','CWC'];
+const LN_ORDER=['FIWC','CL','IT1','ES1','GB1','L1','EURO','COPA','FR1','ARAB','KLUB','EL','AFCN','LIB','GULF','AFAC','USC','FAC','CDR','CIT','DFB','CGB','FRC','SUC','SCI','DFL','GBCS','FRS','AFCL','CAFCL','IC','ACC','CONC','GOLD','FINA','CWC'];
 const LN_IV=[1,3,7,30,90];const DAY=864e5;
 /* 📅 خطة الشهر قبل التجربة (4 أسابيع) */
 const LN_W=[{t:'دوري الأبطال والإسباني والإنجليزي من 2000 + لعب معهم/دربهم',ks:['CL','ES1','GB1']},{t:'الإيطالي والألماني والفرنسي وكأس العالم واليورو',ks:['IT1','L1','FR1','FIWC','EURO']},{t:'السرعة: مزاد كل يوم وحلقة كاملة مرتين، والباقي من البطولات المهمة',ks:['CL','ES1','GB1','IT1','L1','FR1','FIWC','EURO','EL','KLUB','ARAB']},{t:'نقاط ضعفك ومراجعة — وآخر يومين خفيف بدون إشي جديد',ks:null}];
