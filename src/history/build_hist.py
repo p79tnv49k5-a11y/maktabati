@@ -632,5 +632,9 @@ rep("async function tmExtras(id,y,res){const o={};if(!ONTM||!TMID[id])return o;"
 rep("const arName=p=>{const t=p&&p.langlinks&&p.langlinks[0]&&p.langlinks[0].title;return t?t.replace(/\s*\([^)]*\)\s*$/,''):(p&&p.arLabel)||''};","const arName=p=>{const t=p&&p.langlinks&&p.langlinks[0]&&p.langlinks[0].title;return t?t.replace(/\s*\([^)]*\)\s*$/,'').replace(/^منتخب\s+(.+?)\s+(?:الوطني\s+)?(?:الأول\s+)?لكرة القدم(?:\s+للرجال)?$/,'$1'):(p&&p.arLabel)||''};")
 rep("function card(a,y,res,wait){const c0=card0(a,y,res,wait);","function card(a,y,res,wait){const c0=card0(a,y,res,wait);try{if(y>=1950&&y<=1990)c0.querySelectorAll('a').forEach(x=>{if(x.textContent.trim()==='ألمانيا')x.textContent='ألمانيا الغربية'})}catch(e){}")
 
+# زر «🎖 الجوائز» بشريط تبويبات البطولة (بيفتح أرشيف الجوائز على نفس البطولة والسنة) — طلب المستخدم 19/12
+rep("location.hash = k; } catch (e) {} } render(); } }, n)));","location.hash = k; } catch (e) {} } render(); } }, n)));try{if(window.__TMTOOLS&&window.__TMTOOLS.aw)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__XAWGO()}catch(e){}}},'🎖 الجوائز'))}catch(e){}")
+rep("hb.onclick=()=>toggleSec(sc.id);root.append(hb,box)});","hb.onclick=()=>toggleSec(sc.id);root.append(hb,box)});try{const G0=window.__TMAWGO;window.__TMAWGO=null;const a0=G0&&AW.find(x=>x.id===G0.id);if(a0){if(G0.y)OV[a0.id]=G0.y;setTimeout(()=>{try{if(!SEC[a0.sec].open)toggleSec(a0.sec);setTimeout(()=>{try{if(G0.y){OV[a0.id]=G0.y;loadCard(a0)}const n=NODE[a0.id];if(n)n.scrollIntoView({block:'start'})}catch(e){}},400)}catch(e){}},50)}}catch(e){}")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
