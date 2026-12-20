@@ -19,11 +19,11 @@ const R=f=>p.evaluate(f);const txt=()=>R(()=>document.getElementById('tm-learn')
 const clickB=re=>p.evaluate(re=>{const b=[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>new RegExp(re).test(x.textContent));if(!b)throw Error('nobtn '+re);b.click()},re);
 const type=(i,v)=>p.evaluate(([i,v])=>{const s=document.getElementById('tm-learn').shadowRoot;const inp=s.querySelectorAll('input')[i];inp.value=v;inp.oninput();const c=inp.parentNode.querySelector('.chip');if(!c)throw Error('nosug '+v);c.click()},[i,v]);
 await clickB('تدريب حر');await p.waitForTimeout(800);console.log(dev,'home:',(await txt()).slice(0,200));
-await type(0,'arsenal');await type(1,'chel');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اقرأهم');await p.waitForTimeout(300);console.log('c2:',await txt());
-await clickB('غيره');await p.waitForTimeout(300);await clickB('دربهم مدرب');await p.waitForTimeout(300);await type(0,'mour');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اقرأهم');console.log('co:',await txt());
-await clickB('غيره');await p.waitForTimeout(300);await clickB('لعبوا مع لاعب');await p.waitForTimeout(300);await type(0,'lampard');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اقرأهم');console.log('mt:',await txt());
+await type(0,'arsenal');await type(1,'chel');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اعرض الجواب');await p.waitForTimeout(300);console.log('c2:',await txt());
+await clickB('سؤال ثاني');await p.waitForTimeout(300);await clickB('دربهم مدرب');await p.waitForTimeout(300);await type(0,'mour');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اعرض الجواب');console.log('co:',await txt());
+await clickB('سؤال ثاني');await p.waitForTimeout(300);await clickB('لعبوا مع لاعب');await p.waitForTimeout(300);await type(0,'lampard');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اعرض الجواب');console.log('mt:',await txt());
 await p.screenshot({path:SP+dev.replace(' ','_')+'_free.png'});
-await clickB('سكّرت');await p.waitForTimeout(300);await p.keyboard.press('Space');await p.waitForTimeout(200);await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;[...s.querySelectorAll('.chip')].slice(0,2).forEach(c=>c.click())});await clickB('احسب');await p.waitForTimeout(300);console.log('res:',(await txt()).slice(0,200));
+await clickB('اختبر حالك بوقت');await p.waitForTimeout(300);await p.keyboard.press('Space');await p.waitForTimeout(200);await R(()=>{const s=document.getElementById('tm-learn').shadowRoot;[...s.querySelectorAll('.chip')].slice(0,2).forEach(c=>c.click())});await clickB('احسب');await p.waitForTimeout(300);console.log('res:',(await txt()).slice(0,200));
 await clickB('إنت اسألني').catch(e=>console.log('rnd btn?',e.message));
 console.log(dev,'ERR',JSON.stringify(errs));await ctx.close()}
 await b.close()})();
