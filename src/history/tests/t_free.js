@@ -14,11 +14,11 @@ for(let i=0;i<25;i++)CL[String(100+i)]={name:'Filler '+i,st:[s({n:'Club '+i,id:S
 t.objectStore('kv').put(CL,'carLive');t.objectStore('kv').put({'Chelsea':{L:[{name:'José Mourinho',from:'Jun 2, 2004',to:'Sep 20, 2007'}]}},'coachHist');
 await new Promise(z=>t.oncomplete=z);d.close()});
 await p.addScriptTag({path:'/home/user/work/out.js'});await p.waitForTimeout(1500);
-await p.evaluate(()=>{[...document.querySelectorAll('html > *, body *')].forEach(e=>{if(e.shadowRoot&&e.id!=='tm-learn')e.style.display='none'});window.__TMLEARN(()=>{})});await p.waitForTimeout(1000);
+await p.evaluate(()=>{[...document.querySelectorAll('html > *, body *')].forEach(e=>{if(e.shadowRoot&&e.id!=='tm-learn')e.style.display='none'});window.__TMFREE()});await p.waitForTimeout(1500);
 const R=f=>p.evaluate(f);const txt=()=>R(()=>document.getElementById('tm-learn').shadowRoot.querySelector('.in').innerText.replace(/\n/g,' | '));
 const clickB=re=>p.evaluate(re=>{const b=[...document.getElementById('tm-learn').shadowRoot.querySelectorAll('button')].find(x=>new RegExp(re).test(x.textContent));if(!b)throw Error('nobtn '+re);b.click()},re);
 const type=(i,v)=>p.evaluate(([i,v])=>{const s=document.getElementById('tm-learn').shadowRoot;const inp=s.querySelectorAll('input')[i];inp.value=v;inp.oninput();const c=inp.parentNode.querySelector('.chip');if(!c)throw Error('nosug '+v);c.click()},[i,v]);
-await clickB('تدريب حر');await p.waitForTimeout(800);console.log(dev,'home:',(await txt()).slice(0,200));
+console.log(dev,'home:',(await txt()).slice(0,200));
 await type(0,'arsenal');await type(1,'chel');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اعرض الجواب');await p.waitForTimeout(300);console.log('c2:',await txt());
 await clickB('سؤال ثاني');await p.waitForTimeout(300);await clickB('دربهم مدرب');await p.waitForTimeout(300);await type(0,'mour');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اعرض الجواب');console.log('co:',await txt());
 await clickB('سؤال ثاني');await p.waitForTimeout(300);await clickB('لعبوا مع لاعب');await p.waitForTimeout(300);await type(0,'lampard');await clickB('طلّع');await p.waitForTimeout(300);await clickB('اعرض الجواب');console.log('mt:',await txt());

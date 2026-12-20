@@ -633,7 +633,7 @@ rep("const arName=p=>{const t=p&&p.langlinks&&p.langlinks[0]&&p.langlinks[0].tit
 rep("function card(a,y,res,wait){const c0=card0(a,y,res,wait);","function card(a,y,res,wait){const c0=card0(a,y,res,wait);try{if(y>=1950&&y<=1990)c0.querySelectorAll('a').forEach(x=>{if(x.textContent.trim()==='ألمانيا')x.textContent='ألمانيا الغربية'})}catch(e){}")
 
 # زر «🎖 الجوائز» بشريط تبويبات البطولة (بيفتح أرشيف الجوائز على نفس البطولة والسنة) — طلب المستخدم 19/12
-rep("location.hash = k; } catch (e) {} } render(); } }, n)));","location.hash = k; } catch (e) {} } render(); } }, n)));try{if(window.__TMTOOLS&&window.__TMTOOLS.aw)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__XAWGO()}catch(e){}}},'🎖 الجوائز'))}catch(e){}")
+rep("location.hash = k; } catch (e) {} } render(); } }, n)));","location.hash = k; } catch (e) {} } render(); } }, n)));try{if(window.__TMTOOLS&&window.__TMTOOLS.aw)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__XAWGO()}catch(e){}}},'🎖 الجوائز'))}catch(e){}try{if(window.__TMFREE)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__TMFREE()}catch(e){}}},'🎯 تدريب حر'))}catch(e){}")
 rep("hb.onclick=()=>toggleSec(sc.id);root.append(hb,box)});","hb.onclick=()=>toggleSec(sc.id);root.append(hb,box)});try{const G0=window.__TMAWGO;window.__TMAWGO=null;const a0=G0&&AW.find(x=>x.id===G0.id);if(a0){if(G0.y)OV[a0.id]=G0.y;setTimeout(()=>{try{if(!SEC[a0.sec].open)toggleSec(a0.sec);setTimeout(()=>{try{if(G0.y){OV[a0.id]=G0.y;loadCard(a0)}const n=NODE[a0.id];if(n)n.scrollIntoView({block:'start'})}catch(e){}},400)}catch(e){}},50)}}catch(e){}")
 
 # الجوائز (طلب المستخدم 20/12): تبويب الجوائز بيفتح الأرشيف المحفوظ بمكتبتي، وزر «🆕 جمّع الجديد بس» (الناقص + آخر نسخة لكل جائزة) وبيحفظ لحاله
