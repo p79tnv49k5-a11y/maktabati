@@ -1,5 +1,6 @@
 // ===== 🔤 تعريب أسماء مشهورة زي ما بنلفظها (طلب المستخدم 16/12) — بيغلب التحويل الحرفي =====
 window.__TMARFIX=Object.assign(window.__TMARFIX||{},{
+'Jorginho':'جورجينيو','Jorge Luiz Frello Filho':'جورجينيو',
 'Oldřich Nejedlý':'أولدريخ نيييدلي','Leônidas':'ليونيداس','Sándor Kocsis':'ساندور كوتشيش','Just Fontaine':'جوست فونتين','Flórián Albert':'فلوريان ألبرت','Valentin Ivanov':'فالنتين إيفانوف',
 'Drazan Jerkovic':'دراجان ييركوفيتش','Dražan Jerković':'دراجان ييركوفيتش','Eusébio':'أوزيبيو','Gerd Müller':'غيرد مولر','Grzegorz Lato':'غريغورز لاتو','Mario Kempes':'ماريو كيمبس',
 'Gary Lineker':'غاري لينيكر','Salvatore Schillaci':'سالفاتوري سكيلاتشي','Hristo Stoichkov':'خريستو ستويتشكوف','Davor Šuker':'دافور شوكر','Davor Suker':'دافور شوكر',
