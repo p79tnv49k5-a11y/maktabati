@@ -161,7 +161,7 @@ function tcBlock(d) {
   const fillY = () => { const Y = [...new Set([].concat(...Object.values(F.side === 'c' ? (S.C || {}) : S.P).map(o => (o.y || []).concat(o.fy || []))).filter(Boolean))].sort(); const v = F.y; ysel.replaceChildren(h('option', { value: '' }, 'كل المواسم (' + Y.length + ')'), ...Y.map(y => { const op = h('option', { value: y }, y); if (y === v) op.selected = true; return op; })); };
   box.append(css, h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '🧭 مسيرات نجوم ', bdi(compTitle(d)))),
     h('div', { class: 'muted small', style: 'margin:4px 0' }, 'لاعبين البطولة اللي عليهم ⭐، والهدافين التاريخيين، ولاعبين ومسجلين النهائيات، وهداف كل موسم، والمدربين اللي وصلوا النهائي وأنجح المدربين (بتبويب لحالهم). مرتبين من أول موسم للأخير، وكل واحد مرة وحدة بس.'),
-    h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بتبويب «الإحصائيات» لهالبطولة، قائمة خاصة فيها لحالها، وبتنتقل للجهاز الثاني مع «☁️ مزامنة». وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
+    h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بخانة «🧭 المسيرات» (كبسة 0) لهالبطولة، قائمة خاصة فيها لحالها، وبتنتقل للجهاز الثاني مع «☁️ مزامنة». وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
     h('div', { class: 'tc-bar tc-tabs' }, tP, tC), h('div', { class: 'tc-bar' }, ...B, BC), h('div', { class: 'tc-bar' }, q, ysel, stl), msg, grid);
   tcLoad(id).then(o => { S = o; draw(); const miss = Object.values(S.P).some(x => !x.t); if (NT && miss) tcCollect(d).then(L => { cand = L; let ch = 0; L.forEach(x => { const y = S.P[x.id]; if (y && !y.t && x.t) { y.t = x.t; ch = 1; } }); if (ch) { tcSave(id, S); draw(); } }).catch(() => {}); });
   return box;

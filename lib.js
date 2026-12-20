@@ -16066,7 +16066,7 @@ if(!document.__xnKey){document.__xnKey=1;document.addEventListener('keydown',e=>
   if(document.getElementById('tmAwRoot')||document.getElementById('tm-learn'))return;const N=window.__XNAV;if(!N||!N.vis())return;try{const V=document.getElementById('tmw-view'),S=V&&V.shadowRoot;if(S&&(S.querySelector('dialog[open]')||S.querySelector('#xpal')))return;if(document.querySelector('dialog[open]'))return}catch(x){}
   const AN=window.__XANN;if(AN){if(c==='KeyP'){e.preventDefault();e.stopPropagation();AN.mode('pen');return}if(c==='KeyM'){e.preventDefault();e.stopPropagation();AN.mode('note');return}if(c==='Escape'&&AN.get().mode){e.preventDefault();e.stopPropagation();AN.mode('');return}if(AN.get().mode&&c==='KeyZ'){e.preventDefault();AN.undo();return}if(c==='KeyH'&&AN.hide){e.preventDefault();e.stopPropagation();AN.hide();return}}
   try{const V=document.getElementById('tmw-view'),S=V&&V.shadowRoot;if(c==='Escape'&&S&&S.querySelector('#xkeys')&&N.keys){e.preventDefault();e.stopPropagation();N.keys();return}}catch(x){}
-  let ok=1;if(c==='Slash'&&e.shiftKey&&N.keys)N.keys();else if(c==='KeyG'||c==='Slash')N.pal();else if(c==='Backspace')(e.shiftKey?N.fwd:N.back)();else if(c==='Digit8'&&window.__XAWGO)window.__XAWGO();else if(c==='Digit9'&&window.__TMFREE)window.__TMFREE();else if(/^Digit[1-9]$/.test(c))N.tab(+c.slice(5)-1);else if(c==='Period')N.round(1);else if(c==='Comma')N.round(-1);else if(c==='BracketLeft'&&N.seas)N.seas(-1);else if(c==='BracketRight'&&N.seas)N.seas(1);else if(c==='KeyF')N.fin();else if(c==='KeyY')N.tl();else if(c==='KeyT'&&N.top)N.top();else ok=0;if(ok){e.preventDefault();e.stopPropagation()}},true)}}catch(e){}
+  let ok=1;if(c==='Slash'&&e.shiftKey&&N.keys)N.keys();else if(c==='KeyG'||c==='Slash')N.pal();else if(c==='Backspace')(e.shiftKey?N.fwd:N.back)();else if(c==='Digit8'&&window.__XAWGO)window.__XAWGO();else if(c==='Digit9'&&window.__TMFREE)window.__TMFREE();else if(c==='Digit0'&&window.__XTCAR)window.__XTCAR();else if(/^Digit[1-9]$/.test(c))N.tab(+c.slice(5)-1);else if(c==='Period')N.round(1);else if(c==='Comma')N.round(-1);else if(c==='BracketLeft'&&N.seas)N.seas(-1);else if(c==='BracketRight'&&N.seas)N.seas(1);else if(c==='KeyF')N.fin();else if(c==='KeyY')N.tl();else if(c==='KeyT'&&N.top)N.top();else ok=0;if(ok){e.preventDefault();e.stopPropagation()}},true)}}catch(e){}
 
 /* ===== ✏️ قلم + ⭐ ملاحظات (P قلم، M ملاحظة، Esc طفّي) — بتنحفظ بـkv tm-30 'xNotes' وبتتزامن ===== */
 const XA={mode:'',N:null,cv:null};
@@ -16216,7 +16216,7 @@ try{window.__XANN.hide=xaHide}catch(e){}
 
 /* ⌨️ لوحة الاختصارات */
 function xKeys(){const old=root.querySelector('#xkeys');if(old){old.remove();try{localStorage.removeItem('tmKeysPin')}catch(e){}return}
-  const G=[['🧭 التنقّل',[['G','ل','بحث سريع: «يورو 84»، «نهائي»، «الكرة الذهبية 84»'],['Backspace','','رجوع لمحل ما كنت'],['Shift+Backspace','','للأمام'],['1–9','','التبويبات (7 = النهائيات، 8 = الجوائز، 9 = تدريب حر)'],['،','و','الدور اللي قبل'],['.','ز','الدور اللي بعد'],['[','ج','النسخة/الموسم اللي قبل'],[']','د','النسخة/الموسم اللي بعد'],['F','ب','النهائي'],['Y','غ','الخط الزمني (الجوائز والنهائيات)'],['T','ف','الموسم الحالي: الهدافين والمتصدرين'],['?','','هاي اللوحة'],['Esc','','سكّر أي نافذة']]],
+  const G=[['🧭 التنقّل',[['G','ل','بحث سريع: «يورو 84»، «نهائي»، «الكرة الذهبية 84»'],['Backspace','','رجوع لمحل ما كنت'],['Shift+Backspace','','للأمام'],['0–9','','التبويبات (7 = النهائيات، 8 = الجوائز، 9 = تدريب حر، 0 = المسيرات)'],['،','و','الدور اللي قبل'],['.','ز','الدور اللي بعد'],['[','ج','النسخة/الموسم اللي قبل'],[']','د','النسخة/الموسم اللي بعد'],['F','ب','النهائي'],['Y','غ','الخط الزمني (الجوائز والنهائيات)'],['T','ف','الموسم الحالي: الهدافين والمتصدرين'],['?','','هاي اللوحة'],['Esc','','سكّر أي نافذة']]],
     ['🎧 القراءة',[['R','ق','اسمع قصة البطولة'],['Space أو K','ن','وقّف / كمّل'],['←','','الجملة اللي بعدها'],['→','','الجملة اللي قبلها']]],
     ['🧠 اختبر حالك',[['N','ى','السؤال اللي بعده'],['B','لا','السؤال اللي قبله'],['Enter','','ورجيني الجواب'],['C','ؤ','مسيرة اللاعب']]],
     ['✏️ القلم والملاحظات',[['P','ح','القلم (شغّل / طفّي)'],['M','ة','نجمة بأي مكان'],['Z','ئ','تراجع'],['H','ا','خبّي / ورجّي الخربشة'],['Esc','','خلص']]]];
@@ -16906,7 +16906,7 @@ function tcBlock(d) {
   const fillY = () => { const Y = [...new Set([].concat(...Object.values(F.side === 'c' ? (S.C || {}) : S.P).map(o => (o.y || []).concat(o.fy || []))).filter(Boolean))].sort(); const v = F.y; ysel.replaceChildren(h('option', { value: '' }, 'كل المواسم (' + Y.length + ')'), ...Y.map(y => { const op = h('option', { value: y }, y); if (y === v) op.selected = true; return op; })); };
   box.append(css, h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '🧭 مسيرات نجوم ', bdi(compTitle(d)))),
     h('div', { class: 'muted small', style: 'margin:4px 0' }, 'لاعبين البطولة اللي عليهم ⭐، والهدافين التاريخيين، ولاعبين ومسجلين النهائيات، وهداف كل موسم، والمدربين اللي وصلوا النهائي وأنجح المدربين (بتبويب لحالهم). مرتبين من أول موسم للأخير، وكل واحد مرة وحدة بس.'),
-    h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بتبويب «الإحصائيات» لهالبطولة، قائمة خاصة فيها لحالها، وبتنتقل للجهاز الثاني مع «☁️ مزامنة». وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
+    h('div', { class: 'small tc-where' }, '📍 وين بتنحفظ: هون بالضبط، بخانة «🧭 المسيرات» (كبسة 0) لهالبطولة، قائمة خاصة فيها لحالها، وبتنتقل للجهاز الثاني مع «☁️ مزامنة». وكل مسيرة كمان بتنضاف لمسيراتك المحفوظة، فبتلاقيها بـ«🔎 دوّر على لاعب».'),
     h('div', { class: 'tc-bar tc-tabs' }, tP, tC), h('div', { class: 'tc-bar' }, ...B, BC), h('div', { class: 'tc-bar' }, q, ysel, stl), msg, grid);
   tcLoad(id).then(o => { S = o; draw(); const miss = Object.values(S.P).some(x => !x.t); if (NT && miss) tcCollect(d).then(L => { cand = L; let ch = 0; L.forEach(x => { const y = S.P[x.id]; if (y && !y.t && x.t) { y.t = x.t; ch = 1; } }); if (ch) { tcSave(id, S); draw(); } }).catch(() => {}); });
   return box;
@@ -16916,14 +16916,14 @@ function viewStats(d) {
 const hn = d.histIn ? h('div', { class: 'muted small', style: 'margin:4px 2px' }, '📜 الإحصائيات التاريخية (الهدافين التاريخيين، كل النهائيات…) محفوظة مع أحدث موسم من هالبطولة.') : null;
 const HB = histBlock(d);
 const KB = koBlock(d);
-if (!d.stats.length) return [HB, KB, tcBlock(d), hn || h('div', { class: 'card pad muted' }, 'لا توجد صفحات إحصائيات في هذا الملف.')];
+if (!d.stats.length) return [HB, KB, hn || h('div', { class: 'card pad muted' }, 'لا توجد صفحات إحصائيات في هذا الملف.')];
 const SS = (() => { try { return fvStats(d); } catch (e) { return d.stats; } })();
 const L = SS.map((x, i) => ({ x, i })).sort((p, q) => (p.x.ord || 99) - (q.x.ord || 99) || p.i - q.i);
 if (!L.some(o => o.i === statIdx)) statIdx = L[0].i;
 const s = SS[statIdx];
 const chips = []; let lastCat = null;
 L.forEach(o => { const c = o.x.cat || ''; if (c && c !== lastCat) chips.push(h('div', { class: 'catlbl' }, c)); lastCat = c; chips.push(h('button', { class: 'chip', 'aria-pressed': o.i === statIdx ? 'true' : 'false', onclick: () => { statIdx = o.i; render(); } }, o.x.title || o.x.key)); });
-return [(() => { const a = fvSearch(); try { thWatch(a, d); } catch (e) {} return a; })(), HB, KB, tcBlock(d), hn,
+return [(() => { const a = fvSearch(); try { thWatch(a, d); } catch (e) {} return a; })(), HB, KB, hn,
 h('div', { class: 'statchips' }, chips),
 h('section', { class: 'card pad' }, h('div', { class: 'row' }, h('h2', null, bdi(s.title || s.key)), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, s.rows.length + ' صف'), fvReadBtn(d, s), s.url ? h('a', { class: 'lk small', href: s.url, target: '_blank', rel: 'noopener' }, 'المصدر') : null),
 s.en && !arOn ? h('div', { class: 'muted small', dir: 'ltr', style: 'text-align:right;margin:-4px 0 6px' }, s.en) : null, statTools(d, s),
@@ -17174,7 +17174,7 @@ return [h('section', { class: 'card empty' }, kids)];
 function renderTabs() {
 const t = $('#tabs'); t.innerHTML = '';
 if (!cur) return;
-TABS.forEach(([k, n]) => t.append(h('button', { class: 'tab', role: 'tab', 'aria-selected': k === tab ? 'true' : 'false', onclick: () => { tab = k; window.__TMJM = k === 'matches' ? 1 : 0; if (!OV) { try { location.hash = k; } catch (e) {} } render(); } }, n)));try{if(window.__TMTOOLS&&window.__TMTOOLS.aw)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__XAWGO()}catch(e){}}},'🎖 الجوائز'))}catch(e){}try{if(window.__TMFREE)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__TMFREE()}catch(e){}}},'🎯 تدريب حر'))}catch(e){}
+TABS.forEach(([k, n]) => t.append(h('button', { class: 'tab', role: 'tab', 'aria-selected': k === tab ? 'true' : 'false', onclick: () => { tab = k; window.__TMJM = k === 'matches' ? 1 : 0; if (!OV) { try { location.hash = k; } catch (e) {} } render(); } }, n)));try{if(window.__TMTOOLS&&window.__TMTOOLS.aw)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__XAWGO()}catch(e){}}},'🎖 الجوائز'))}catch(e){}try{if(window.__TMFREE)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__TMFREE()}catch(e){}}},'🎯 تدريب حر'))}catch(e){}window.__XTCAR=()=>{tab='tcar';window.__TMJM=0;render()};t.append(h('button',{class:'tab',role:'tab','aria-selected':tab==='tcar'?'true':'false',onclick:()=>window.__XTCAR()},'🧭 المسيرات'));
 }
 function renderHead() {
 xFixLbl();
@@ -17415,7 +17415,7 @@ LIBSIDE = null; app.classList.remove('withside'); if (lib.length > 1) { app.appe
 else if (lib.length === 1 && !d.meta.sample) app.append(h('div', { class: 'row' }, exportBtn('all'), h('span', { class: 'spacer' }), null));
 const mc = cur.mc;
 if (mc && mc.n && mc.bad / mc.n > .25 && d.matches.some(m => m.goals.some(g => g.sp))) app.append(h('div', { class: 'banner' }, h('span', null, 'أرقام الدقائق في ' + mc.bad + ' من ' + mc.n + ' مباراة تبدو غير منطقية.'), h('button', { class: 'btn sm', onclick: openSettings }, 'معايرة الدقائق')));
-let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz, finals: xFinView }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }
+let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz, finals: xFinView, tcar: d0 => [tcBlock(d0)] }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }
 app.append(...v.filter(Boolean));
 const act = $('#rchips .chip[aria-pressed="true"]'); if (act) { try { const rc = act.parentElement; if (rc && rc.scrollWidth > rc.clientWidth) { const ar = act.getBoundingClientRect(), pr = rc.getBoundingClientRect(); rc.scrollLeft += (ar.left + ar.width / 2) - (pr.left + pr.width / 2); } } catch (e) {} }
 if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' }); Array.from(app.childNodes).filter(n => n !== LIBSIDE).forEach(n => mw.appendChild(n)); app.append(mw); try { const tp = $('.top'); app.style.setProperty('--toph', ((tp && tp.offsetHeight) || 0) + 8 + 'px'); } catch (e) {} }
