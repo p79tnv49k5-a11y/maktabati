@@ -679,5 +679,9 @@ rep("const reds=[];legs.forEach(({R},li)=>(R.reds||[]).forEach(k=>reds.push(Obje
 rep("return{events:R.events||[],shoot:R.shoot||[],missed:R.missed||[],reds:R.reds||[],","return{events:R.events||[],shoot:R.shoot||[],missed:R.missed||[],reds:R.reds||[],redV:1,")
 rep("log('⭐ '+tag+'بحدّث '+U.length+' نهائي محفوظ (أفضل لاعب، رابط المدرب، أساسي/بديل)","log('⭐ '+tag+'بحدّث '+U.length+' نهائي محفوظ (أفضل لاعب، رابط المدرب، أساسي/بديل، 🟥 الطرد)")
 
+# الإحصائيات: الاسم الصح لـendspielteilnehmer + «أكثر المنتخبات/الأندية وصولًا للنهائي» (fvStats بـfin_venue.js)
+rep("const L = d.stats.map((x, i) => ({ x, i })).sort((p, q) => (p.x.ord || 99) - (q.x.ord || 99) || p.i - q.i);\nif (!L.some(o => o.i === statIdx)) statIdx = L[0].i;\nconst s = d.stats[statIdx];","const SS = (() => { try { return fvStats(d); } catch (e) { return d.stats; } })();\nconst L = SS.map((x, i) => ({ x, i })).sort((p, q) => (p.x.ord || 99) - (q.x.ord || 99) || p.i - q.i);\nif (!L.some(o => o.i === statIdx)) statIdx = L[0].i;\nconst s = SS[statIdx];")
+rep("ar: 'المنتخبات التي بلغت النهائي'","ar: 'أكثر اللاعبين وصولًا للنهائي'")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

@@ -88,3 +88,26 @@ function fvSearch() {
   const css = h('style', null, '.fv-q{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin:6px 0 4px}.fv-qr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 4px}.fv-fl{outline:3px solid var(--accent);outline-offset:2px;transition:outline .3s}');
   return h('div', null, css, inp, res);
 }
+// 📊 «أكثر اللاعبين وصولًا للنهائي» (اسم صفحة endspielteilnehmer الصح — هي لاعبين مش منتخبات) + إحصائية محسوبة «أكثر المنتخبات/الأندية وصولًا للنهائي» من جدول «كل النهائيات» (طلب المستخدم 20/12). ما بنغيّر الملف المحفوظ.
+function fvStats(d) {
+  const S = d.stats.map(x => String(x.key) === 'endspielteilnehmer' ? Object.assign({}, x, { title: 'أكثر اللاعبين وصولًا للنهائي' }) : x);
+  const A = d.stats.find(x => String(x.key) === 'alleEndspiele');
+  if (!A || !(A.rows || []).length) return S;
+  const T = new Map(); let nat = 0;
+  A.rows.forEach(r => {
+    const tm = []; let sea = null, res = null;
+    r.forEach(c => { if (!c) return; const h0 = String(c.h || ''); if (/\/(verein|nationalmannschaft)\//.test(h0) && c.t && !tm.some(x => x.t === c.t)) tm.push(c); else if (/spielbericht/.test(h0)) res = c; else if (!sea && /^\s*(\d{2}\/\d{2}|\d{4}(\/\d{2,4})?)\s*$/.test(c.t || '')) sea = c; });
+    if (tm.length < 2 || !res) return; const R = fvRes(res.t); if (!R) return;
+    const cr = r.filter(c => c && !c.t && (c.i || []).length);
+    const w = R.b > R.a ? 1 : 0; const y = fvYear(sea && sea.t) || (sea && sea.t) || '';
+    tm.slice(0, 2).forEach((c, k) => { if (/nationalmannschaft/.test(c.h || '')) nat++; const id = (String(c.h || '').match(/\/(?:verein|nationalmannschaft)\/(\d+)/) || [])[1] || c.t; const o = T.get(id) || { c: { t: (() => { try { return koTm({ name: c.t }) || c.t; } catch (e) { return c.t; } })(), h: c.h, i: (cr[k] && cr[k].i) || c.i || [] }, f: 0, w: 0, l: 0, yw: [], yl: [] }; o.f++; if (k === w) { o.w++; o.yw.push(y); } else { o.l++; o.yl.push(y); } T.set(id, o); });
+  });
+  if (!T.size) return S;
+  const L = [...T.values()].sort((a, b) => b.f - a.f || b.w - a.w || a.l - b.l);
+  const yy = a => a.filter(Boolean).sort((p, q) => (+p || 0) - (+q || 0)).join('، ');
+  const tt = nat > T.size ? 'أكثر المنتخبات وصولًا للنهائي' : 'أكثر الأندية وصولًا للنهائي';
+  const V = { key: '__finTeams', title: tt, cat: A.cat || '', ord: (A.ord || 22) - 0.5, headers: ['#', nat > T.size ? 'المنتخب' : 'النادي', 'نهائيات', 'فوز', 'خسارة', 'سنين الفوز', 'سنين الخسارة'],
+    rows: L.map((o, i) => [{ t: String(i + 1) }, o.c, { t: String(o.f) }, { t: String(o.w) }, { t: String(o.l) }, { t: yy(o.yw) || '—' }, { t: yy(o.yl) || '—' }]), url: A.url || '' };
+  const ix = S.findIndex(x => String(x.key) === 'endspielteilnehmer'); if (ix >= 0 && S[ix].ord != null) V.ord = S[ix].ord + 0.5;
+  return S.concat([V]);
+}
