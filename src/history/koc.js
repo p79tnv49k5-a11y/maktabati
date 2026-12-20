@@ -195,7 +195,7 @@ function koBlock(d) {
     function drawList() {
       const nz = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
       const qq = nz(S.q.trim());
-      let R = ys.filter(x => S.r < 0 || !S.y || x.key === S.y); if (S.asc) R = R.slice().reverse();
+      let R = ys.filter(x => !S.y || x.key === S.y); if (S.asc) R = R.slice().reverse();
       const out = []; const cnt = new Map(); let nT = 0;
       R.forEach(x => {
         if (S.r < 0) { // 🗺 كل المواسم تحت بعض: كل خريطة بتنرسم لما توصلها بالتمرير (خفيف عالآيفون)

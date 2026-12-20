@@ -636,5 +636,12 @@ rep("function card(a,y,res,wait){const c0=card0(a,y,res,wait);","function card(a
 rep("location.hash = k; } catch (e) {} } render(); } }, n)));","location.hash = k; } catch (e) {} } render(); } }, n)));try{if(window.__TMTOOLS&&window.__TMTOOLS.aw)t.append(h('button',{class:'tab',role:'tab',onclick:()=>{try{window.__XAWGO()}catch(e){}}},'🎖 الجوائز'))}catch(e){}")
 rep("hb.onclick=()=>toggleSec(sc.id);root.append(hb,box)});","hb.onclick=()=>toggleSec(sc.id);root.append(hb,box)});try{const G0=window.__TMAWGO;window.__TMAWGO=null;const a0=G0&&AW.find(x=>x.id===G0.id);if(a0){if(G0.y)OV[a0.id]=G0.y;setTimeout(()=>{try{if(!SEC[a0.sec].open)toggleSec(a0.sec);setTimeout(()=>{try{if(G0.y){OV[a0.id]=G0.y;loadCard(a0)}const n=NODE[a0.id];if(n)n.scrollIntoView({block:'start'})}catch(e){}},400)}catch(e){}},50)}}catch(e){}")
 
+# الجوائز (طلب المستخدم 20/12): تبويب الجوائز بيفتح الأرشيف المحفوظ بمكتبتي، وزر «🆕 جمّع الجديد بس» (الناقص + آخر نسخة لكل جائزة) وبيحفظ لحاله
+rep("  home();\n}\nreturn{put,list,get,del,open,importFiles,seasonLabel};","  if(window.__TMLIBGO){const g=window.__TMLIBGO;window.__TMLIBGO=null;(async()=>{try{const L=(await list()).filter(m=>m.tool===g).sort((a,b)=>(b.at||0)-(a.at||0));if(L.length){view(L[0],L);return}}catch(e){}home()})()}else home();\n}\nreturn{put,list,get,del,open,importFiles,seasonLabel};")
+rep("el('button',{onclick:home},'↩ المكتبة'),ttl,dl,","el('button',{onclick:home},'↩ المكتبة'),ttl,m.tool==='aw'?el('button',{class:'p',onclick:()=>{window.__TMAWNEW=1;runTool('aw')},title:'بيجمع المواسم الناقصة وآخر نسخة من كل جائزة بس، وبيحفظ نسخة جديدة هون'},'🆕 جمّع الجديد بس'):null,dl,")
+rep("else list.forEach(a=>yearsOf(a).forEach(y=>{if(!flat[a.id+'|'+y])jobs.push([a,y])}));","else list.forEach(a=>{const ys=yearsOf(a),last=ys.length?Math.max(...ys):0;ys.forEach(y=>{if(!flat[a.id+'|'+y]||(mode==='new'&&y===last))jobs.push([a,y])})});")
+rep("scope,embL,startB,refB,stopB,saveB,viewB,clrB,bar,st);","scope,embL,startB,B('🆕 جمّع الجديد بس',()=>start('new'),'#e3f5e6'),refB,stopB,saveB,viewB,clrB,bar,st);if(window.__TMAWNEW){window.__TMAWNEW=0;setTimeout(()=>{try{start('new');const w=setInterval(()=>{if(!COL.run){clearInterval(w);try{saveB.click()}catch(e){}}},1500)}catch(e){}},200)}")
+rep("try{const G0=window.__TMAWGO;","try{if(window.__TMAWNEW)setTimeout(()=>{try{openCol()}catch(e){}},100)}catch(e){}try{const G0=window.__TMAWGO;")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
