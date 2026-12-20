@@ -130,19 +130,20 @@ function sqView(d) {
     SQ.show ? ans : null,
     SQ.show ? h('div', { class: 'sq-act' }, h('button', { class: 'sq-ok', onclick: () => grade(1) }, '✅ عرفتها'), h('button', { class: 'sq-no', onclick: () => grade(0) }, '❌ ما عرفتها'))
       : h('div', { class: 'sq-act' }, h('button', { class: 'btn pri', style: 'grid-column:1/-1', onclick: () => { SQ.show = 1; render(); } }, '👁 الجواب')),
-    h('div', { class: 'muted small sq-kb' }, '⌨️ → التالي · ← السابق · مسافة الجواب · 1 عرفتها · 2 ما عرفتها · H تلميح'));
+    h('div', { class: 'muted small sq-kb' }, '⌨️ → التالي · ← السابق · مسافة أو Enter الجواب · Enter أو ] أو 1 عرفتها · \\ أو 2 ما عرفتها · H تلميح'));
   if (SQ.tmr && !SQ.show) { let t = 15; tmEl.textContent = '⏱ ' + t; SQ.timer = setInterval(() => { t--; tmEl.textContent = '⏱ ' + t; if (t <= 0 || !tmEl.isConnected) { clearInterval(SQ.timer); SQ.timer = null; if (tmEl.isConnected) { SQ.show = 1; render(); } } }, 1000); }
   const nav = h('div', { class: 'sq-nav' }, h('button', { class: 'btn', disabled: SQ.i >= L.length - 1, onclick: () => go(1) }, 'التالي ➡️'),
     (q.kw || []).length && !SQ.show && !SQ.hint ? h('button', { class: 'btn', onclick: () => { SQ.hint = 1; render(); } }, '💡 تلميح') : null,
     RD && RD.play ? h('button', { class: 'btn', title: 'بيقرا السؤال وجوابه، ومن هون لآخر الأسئلة', onclick: () => RD.play(L.slice(SQ.i).flatMap(x => [{ t: x.q }, { t: 'الجواب: ' + x.a }]), { title: '🧠 ' + (B.C.short || B.C.name || '') }) }, '🎧') : null,
     h('button', { class: 'btn', disabled: SQ.i === 0, onclick: () => go(-1) }, '⬅️ السابق'));
-  // ⌨️ الكيبورد: → التالي، ← السابق، مسافة/Enter الجواب، 1 أو Y عرفتها، 2 أو N ما عرفتها، H تلميح
+  // ⌨️ الكيبورد: → التالي، ← السابق، مسافة/Enter/] الجواب، 1/Y/Enter/] عرفتها، 2/N/\ ما عرفتها، H تلميح (مباريات البطولات ما بتاخذ هالأزرار وإنت بالاختبار)
   window.__SQK = { el: card, f: e => {
     const k = e.key;
     if (k === 'ArrowRight') go(1); else if (k === 'ArrowLeft') go(-1);
     else if ((k === ' ' || k === 'Enter') && !SQ.show) { SQ.show = 1; render(); }
-    else if ((k === '1' || k === 'y' || k === 'Y' || k === 'Enter') && SQ.show === 1) grade(1);
-    else if ((k === '2' || k === 'n' || k === 'N') && SQ.show === 1) grade(0);
+    else if (k === ']' && !SQ.show) { SQ.show = 1; render(); }
+    else if ((k === '1' || k === 'y' || k === 'Y' || k === 'Enter' || k === ']') && SQ.show === 1) grade(1);
+    else if ((k === '2' || k === 'n' || k === 'N' || k === '\\' || k === '[') && SQ.show === 1) grade(0);
     else if ((k === 'h' || k === 'H' || k === 'ت') && !SQ.show && (q.kw || []).length) { SQ.hint = 1; render(); }
     else return; e.preventDefault(); } };
   if (!window.__SQKon) { window.__SQKon = 1; document.addEventListener('keydown', e => { const K = window.__SQK; if (!K || !K.el || !K.el.isConnected || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.target; if (t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable)) return; if (t && t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); } K.f(e); }); }
