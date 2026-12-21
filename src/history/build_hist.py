@@ -713,5 +713,10 @@ rep("function viewStats(d) {\nconst hn = d.histIn ?","const XHC = new Map(), XHB
 rep("let text = c.t || flagNames.join(', '); if (arOn) {","let text = c.t || flagNames.join(', '); { const sm = String(text).match(/^\\s*(\\d+)\\s*:\\s*(\\d+)\\s*(aet|n\\.\\s*v\\.|on pens|n\\.\\s*e\\.|pens?\\.?)?\\s*$/i); if (sm && !(c.i || []).length) { const pn = sm[3] && /pen|e\\./i.test(sm[3]), et = sm[3] && !pn; text = sm[2] + ':' + sm[1] + (pn ? ' (ترجيح)' : et ? ' (تمديد)' : ''); c = Object.assign({}, c, { t: text }); } } if (arOn) {")
 rep("'goals per match': 'أهداف/مباراة' };","'goals per match': 'أهداف/مباراة', 'date': 'التاريخ', 'home team': 'المستضيف', 'away team': 'الضيف', 'result': 'النتيجة', 'wappen': '', 'cards': 'البطاقات', 'gelbe karten': 'صفراء', 'gelb-rote karten': 'إنذار ثاني', 'rote karten': 'حمراء', 'referees': 'الحكم', 'referee': 'الحكم' };")
 
+# أرشيف الجوائز: البحث بسنة (مثلا 1966) بيطلع البطولات اللي بتخلص فيها: 1965/66 مش 1966/67 (طلب المستخدم 21/12)
+_o="d.classList.toggle('hide',!!q&&!d.textContent.toLowerCase().includes(q))"
+assert s.count(_o)==2
+s=s.replace(_o,"d.classList.toggle('hide',!!q&&(()=>{const v=q.replace(/[\\u0660-\\u0669]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[\\u06f0-\\u06f9]/g,c=>String(c.charCodeAt(0)-1776));if(/^\\d{4}$/.test(v)){const m=String((d.querySelector('.ct')||{}).textContent||'').trim().match(/^(\\d{4})(?:\\s*[\\/\\u2013-]\\s*(\\d{2,4}))?/);const e=m?(m[2]?(m[2].length===4?+m[2]:+m[1]+1):+m[1]):0;return e!==+v}return !d.textContent.toLowerCase().includes(q)})())")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
