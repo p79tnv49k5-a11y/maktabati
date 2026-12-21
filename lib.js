@@ -16913,12 +16913,13 @@ function tcBlock(d) {
   return box;
 }
 
+const XHC = new Map(), XHB = new Set(); function xHistFor(d) { const id = d && d.meta && d.meta.id; if (!id || d.meta.sample) return []; const SEAS = /^(torschuetzenliste|scorerliste|weisse-?weste|zu-?null|ohne-?gegentor|fairnesstabelle|teilnehmer)$/i; const isH = st => st && st.key && !SEAS.test(st.key) && !/saison_id/.test(String(st.url || '')); if ((d.stats || []).some(isH)) return []; if (XHC.has(id)) return XHC.get(id); if (!XHB.has(id)) { XHB.add(id); (async () => { const L = lib.filter(x => x.data && x.data.meta && x.data.meta.id === id && !(cur && x.key === cur.key)).sort((a, b) => (parseInt(b.data.meta.season, 10) || 0) - (parseInt(a.data.meta.season, 10) || 0)); let got = []; for (const x of L.slice(0, 8)) { try { const r = await idb.get(x.key); const st = r && r.data && Array.isArray(r.data.stats) ? r.data.stats.filter(isH) : []; if (st.length) { got = st; break; } } catch (e) {} } XHC.set(id, got); if (got.length && cur && cur.data && cur.data.meta && cur.data.meta.id === id && tab === 'stats') render(); })(); } return []; }
 function viewStats(d) {
 const hn = d.histIn ? h('div', { class: 'muted small', style: 'margin:4px 2px' }, '📜 الإحصائيات التاريخية (الهدافين التاريخيين، كل النهائيات…) محفوظة مع أحدث موسم من هالبطولة.') : null;
 const HB = histBlock(d);
 const KB = koBlock(d);
-if (!d.stats.length) return [HB, KB, hn || h('div', { class: 'card pad muted' }, 'لا توجد صفحات إحصائيات في هذا الملف.')];
-const SS = (() => { try { return fvStats(d); } catch (e) { return d.stats; } })();
+if (!d.stats.length && !(() => { try { return xHistFor(d).length; } catch (e) { return 0; } })()) return [HB, KB, hn || h('div', { class: 'card pad muted' }, 'لا توجد صفحات إحصائيات في هذا الملف.')];
+const HX = (() => { try { return xHistFor(d); } catch (e) { return []; } })(); const DD = HX.length ? Object.assign({}, d, { stats: d.stats.concat(HX.filter(x => !d.stats.some(y => y.key === x.key))) }) : d; const SS = (() => { try { return fvStats(DD); } catch (e) { return DD.stats; } })();
 const L = SS.map((x, i) => ({ x, i })).sort((p, q) => (p.x.ord || 99) - (q.x.ord || 99) || p.i - q.i);
 if (!L.some(o => o.i === statIdx)) statIdx = L[0].i;
 const s = SS[statIdx];
