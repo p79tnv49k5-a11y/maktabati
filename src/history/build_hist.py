@@ -745,5 +745,9 @@ rep("const sc = scroller(), y = sc.scrollTop;\napp.innerHTML = '';","const sc = 
 
 rep("const gap = y - sc.scrollTop; if (gap > 2) {","const gap = y - sc.scrollTop; if (gap > 2 && !render._np) {")
 
+# الخريطة: الطرد 🟥 تحت كل فريق (طلب المستخدم 21/12)
+rep("!two && G.W.length ? h('div', { class: 'kb-gs' }, G.W) : null, row(t.L, 0), co(t.L), !two && G.L.length ? h('div', { class: 'kb-gs' }, G.L) : null,","!two && G.W.length ? h('div', { class: 'kb-gs' }, G.W) : null, koReds(t, t.W.k), row(t.L, 0), co(t.L), !two && G.L.length ? h('div', { class: 'kb-gs' }, G.L) : null, koReds(t, t.L.k),")
+rep("function koCard(t, r) {","function koReds(t, k) { const out = []; const two = (t.ms || []).length > 1; (t.ms || []).forEach((x, li) => { const m = x && x.mo; if (!m) return; (m.cards || []).forEach(c => { if (!c || (c.type !== 'R' && c.type !== '2Y')) return; const tm = c.side === 'a' || c.side === 'away' ? m.away : m.home; if (tkey(tm) !== k) return; const n = c.p && c.p.name || '؟'; out.push(h('div', { class: 'kb-g kb-red' }, c.type === '2Y' ? '🟨🟥 ' : '🟥 ', h('b', { 'data-pid': c.p && /^\\d+$/.test(String(c.p.id || '')) ? String(c.p.id) : null, 'data-full': n }, bdi(koAr(n))), h('span', { class: 'muted' }, ' ' + minTxt(c)), c.type === '2Y' ? h('span', { class: 'muted small' }, ' (إنذار ثاني)') : null, two ? h('span', { class: 'muted small' }, ' · ' + (li === 0 ? 'ذهاب' : li === 1 ? 'إياب' : 'إعادة')) : null)); }); }); return out.length ? h('div', { class: 'kb-gs', style: 'color:#b3261e' }, out) : null; }\nfunction koCard(t, r) {")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
