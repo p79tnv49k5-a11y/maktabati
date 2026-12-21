@@ -718,5 +718,11 @@ _o="d.classList.toggle('hide',!!q&&!d.textContent.toLowerCase().includes(q))"
 assert s.count(_o)==2
 s=s.replace(_o,"d.classList.toggle('hide',!!q&&(()=>{const v=q.replace(/[\\u0660-\\u0669]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[\\u06f0-\\u06f9]/g,c=>String(c.charCodeAt(0)-1776));if(/^\\d{4}$/.test(v)){const m=String((d.querySelector('.ct')||{}).textContent||'').trim().match(/^(\\d{4})(?:\\s*[\\/\\u2013-]\\s*(\\d{2,4}))?/);const e=m?(m[2]?(m[2].length===4?+m[2]:+m[1]+1):+m[1]):0;return e!==+v}return !d.textContent.toLowerCase().includes(q)})())")
 
+# الملعب: صفوف حسب الارتفاع وما في تداخل بالأسماء (طلب المستخدم 21/12)
+rep("function lineupView(m) {", 'function xLay(arr) { const ps = (arr || []).filter(p => p && p.xy && p.xy.length >= 2); if (ps.length < 7) return ps;\n  const S = ps.map(p => ({ p, x: +p.xy[0] || 0, y: +p.xy[1] || 0 })).sort((a, b) => a.y - b.y); const R = []; S.forEach(o => { const r = R[R.length - 1]; if (r && o.y - r.y1 <= 7) { r.a.push(o); r.y1 = o.y; } else R.push({ a: [o], y1: o.y }); });\n  const n = R.length, G = n > 1 ? Math.min(24, 92 / (n - 1)) : 0; const Y = R.map(r => r.a.reduce((s, o) => s + o.y, 0) / r.a.length);\n  for (let i = 1; i < n; i++) Y[i] = Math.max(Y[i], Y[i - 1] + G); if (n && Y[n - 1] > 96) { Y[n - 1] = 96; for (let i = n - 2; i >= 0; i--) Y[i] = Math.min(Y[i], Y[i + 1] - G); } if (n && Y[0] < 0) { const d = -Y[0]; for (let i = 0; i < n; i++) Y[i] += d; }\n  const out = []; R.forEach((r, i) => { const a = r.a.sort((u, v) => u.x - v.x), k = a.length, DX = 17; let X = a.map(o => Math.max(0, Math.min(80, o.x)));\n    if (DX * (k - 1) > 80) X = a.map((o, j) => k > 1 ? 80 * j / (k - 1) : 40); else { for (let j = 1; j < k; j++) X[j] = Math.max(X[j], X[j - 1] + DX); if (X[k - 1] > 80) { X[k - 1] = 80; for (let j = k - 2; j >= 0; j--) X[j] = Math.min(X[j], X[j + 1] - DX); } }\n    a.forEach((o, j) => out.push(Object.assign({}, o.p, { xy: [X[j], Y[i]] }))); });\n  return out; }\nfunction lineupView(m) {')
+rep("hh.starters.filter(p => p.xy).forEach(","xLay(hh.starters).forEach(")
+rep("aa.starters.filter(p => p.xy).forEach(","xLay(aa.starters).forEach(")
+rep("const pos = st.filter(p => p.xy);\nif (!both && pos.length >= 7) {","const pos = xLay(st);\nif (!both && pos.length >= 7) {")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

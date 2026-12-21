@@ -34,6 +34,14 @@ async function fvLoadM(d, y, rid, tms) {
     for (const o of L) { try { const r = await idb.get(o.x.key); got = hit(r && r.data); if (got) break; } catch (e) {} } }
   FVM.set(rid, got || 'none'); if (tab === 'stats') render();
 }
+// البطل عاليمين دايمًا: إذا البطل كان الضيف، بنقلب المباراة للعرض بس (الفرق، النتيجة، الأحداث، التشكيلات)
+function fvWinRight(m, wn) {
+  const nz = x => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); const w = nz(wn), a = nz(m && m.away && m.away.name), hn = nz(m && m.home && m.home.name);
+  if (!w || !a || !(a.includes(w) || w.includes(a)) || (hn && (hn.includes(w) || w.includes(hn)))) return m;
+  const sw = v => v === 'a' ? 'h' : v === 'away' ? 'home' : v === 'home' ? 'away' : 'a', rv = x => Array.isArray(x) && x.length === 2 ? [x[1], x[0]] : x, fl = A => Array.isArray(A) ? A.map(e => Object.assign({}, e, { side: sw(e.side) })) : A;
+  const sc = m.score ? Object.assign({}, m.score) : m.score; if (sc) ['ft', 'ht', 'pen', 'et', 'agg'].forEach(k => { if (sc[k]) sc[k] = rv(sc[k]); });
+  return Object.assign({}, m, { home: m.away, away: m.home, score: sc, lineups: m.lineups ? Object.assign({}, m.lineups, { home: m.lineups.away, away: m.lineups.home }) : m.lineups, goals: fl(m.goals) || [], cards: fl(m.cards) || [], subs: fl(m.subs) || [], shootout: fl(m.shootout) });
+}
 function fvTable(d, s) {
   if (String(s.key) !== 'alleEndspiele') return null;
   const rows = s.rows.map(r => {
@@ -63,7 +71,7 @@ function fvTable(d, s) {
   const fvOpenBox = o => { const rid = fvRid(o.res.h); if (!rid || !FVO.has(rid)) return null; const m = FVM.get(rid);
     if (!m || m === 'loading') return h('div', { class: 'muted small fv-m' }, '⏳ بدوّر على المباراة بالمواسم المحفوظة…');
     if (m === 'none') return h('div', { class: 'muted small fv-m' }, 'هالنهائي مش مجموع بالمكتبة لسا. اجمع موسمه من «مباريات البطولات»، أو ', h('a', { class: 'lk', href: o.res.h, target: '_blank', rel: 'noopener' }, 'افتحه بترانسفيرماركت'), '.');
-    try { const mid = m.id || m.url || (m.home.name + m.away.name + m.date); open.add(mid); return h('div', { class: 'fv-m matches' }, matchCard(m)); } catch (e) { return h('div', { class: 'muted small fv-m' }, '⚠️ ما قدرت أعرض المباراة'); } };
+    try { const mid = m.id || m.url || (m.home.name + m.away.name + m.date); open.add(mid); return h('div', { class: 'fv-m matches' }, matchCard(fvWinRight(m, o.W && o.W.t))); } catch (e) { return h('div', { class: 'muted small fv-m' }, '⚠️ ما قدرت أعرض المباراة'); } };
   const known = rows.filter(o => o.v && o.v.c).length;
   const css = h('style', null, '.fv-l .fv-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 2px 2px;border-top:1px solid var(--line)}.fv-l .fv-h>a,.fv-l .fv-h>bdi{font-weight:800;color:var(--accent)}.fv-l .fv-v{font-size:14px}.fv-l .fv-c{white-space:nowrap;font-weight:700}.fv-l .fv-r{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.fv-l .fv-t{display:flex;align-items:center;gap:5px;min-width:0;opacity:.8}.fv-l .fv-t.w{opacity:1}.fv-l .fv-cr{width:22px;height:22px;object-fit:contain;flex:none}.fv-l .fv-s{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.fv-l .fv-s small{display:block;font-weight:600;font-size:11px;opacity:.7}.fv-l .fv-s a{cursor:pointer}.fv-l .fv-m{margin:0 0 12px}');
   return h('div', { class: 'fv-l' }, css,

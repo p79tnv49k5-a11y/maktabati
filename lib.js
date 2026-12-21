@@ -15571,6 +15571,14 @@ function luSpeak(m, sides) { const M = marks(m); const parts = []; const nm = p 
     const on = (T.subs || []).filter(p => { const x = M.get(pkey(p)); return x && x.on; }); if (on.length) parts.push('ونزلوا بدلاء: ' + on.map(p => nm(p) + ' بالدقيقة ' + String(M.get(pkey(p)).on).replace(/[^\d+]/g, '').replace('+', ' و ')).join('، ') + '.'); });
   return parts; }
 function luBtn(m, sides, lab) { return h('button', { class: 'btn sm lurd', type: 'button', title: 'اسمع التشكيلة', onclick: e => { e.stopPropagation(); const R = window.__TMREAD; if (!R) return; R.play(luSpeak(m, sides), { title: 'تشكيلة ' + luSay(tname(m.home)) + ' × ' + luSay(tname(m.away)) }); } }, lab || '🎧'); }
+function xLay(arr) { const ps = (arr || []).filter(p => p && p.xy && p.xy.length >= 2); if (ps.length < 7) return ps;
+  const S = ps.map(p => ({ p, x: +p.xy[0] || 0, y: +p.xy[1] || 0 })).sort((a, b) => a.y - b.y); const R = []; S.forEach(o => { const r = R[R.length - 1]; if (r && o.y - r.y1 <= 7) { r.a.push(o); r.y1 = o.y; } else R.push({ a: [o], y1: o.y }); });
+  const n = R.length, G = n > 1 ? Math.min(24, 92 / (n - 1)) : 0; const Y = R.map(r => r.a.reduce((s, o) => s + o.y, 0) / r.a.length);
+  for (let i = 1; i < n; i++) Y[i] = Math.max(Y[i], Y[i - 1] + G); if (n && Y[n - 1] > 96) { Y[n - 1] = 96; for (let i = n - 2; i >= 0; i--) Y[i] = Math.min(Y[i], Y[i + 1] - G); } if (n && Y[0] < 0) { const d = -Y[0]; for (let i = 0; i < n; i++) Y[i] += d; }
+  const out = []; R.forEach((r, i) => { const a = r.a.sort((u, v) => u.x - v.x), k = a.length, DX = 17; let X = a.map(o => Math.max(0, Math.min(80, o.x)));
+    if (DX * (k - 1) > 80) X = a.map((o, j) => k > 1 ? 80 * j / (k - 1) : 40); else { for (let j = 1; j < k; j++) X[j] = Math.max(X[j], X[j - 1] + DX); if (X[k - 1] > 80) { X[k - 1] = 80; for (let j = k - 2; j >= 0; j--) X[j] = Math.min(X[j], X[j + 1] - DX); } }
+    a.forEach((o, j) => out.push(Object.assign({}, o.p, { xy: [X[j], Y[i]] }))); });
+  return out; }
 function lineupView(m) {
 const L = m.lineups;
 const sides = L ? [['home', m.home], ['away', m.away]].filter(([k]) => L[k] && ((L[k].starters || []).length || (L[k].subs || []).length)) : [];
@@ -15587,8 +15595,8 @@ const [[, tH], [, tA]] = sides;
 const mk1 = p => { const mk = M.get(pkey(p)) || {}; return mk.g ? h('b', null, '⚽' + (mk.g > 1 ? mk.g : '')) : null; };
 const hh = L.home, aa = L.away; const cH = capIn(hh, tH), cA = capIn(aa, tA); const capE = (c, p) => c && c.k === String(pkey(p)) ? h('em', { class: 'capb' + (c.sure ? '' : ' q'), title: c.sure ? 'الكابتن' : 'كابتن الفريق بأغلب مباريات الموسم' }, 'C') : null;
 const nodes = [];
-hh.starters.filter(p => p.xy).forEach(p => { const y = 56 + p.xy[1] * 0.46, x = p.xy[0] + 10; nodes.push(h('div', { class: 'pp', style: `left:${Math.max(7, Math.min(93, x))}%;top:${Math.max(55, Math.min(96, flags.flip ? 100 - y : y))}%` }, mk1(p), capE(cH, p), h('i', null, p.num || ''), h('span', { 'data-full': p.name, 'data-pid': String(pkey(p)) }, p.name))); });
-aa.starters.filter(p => p.xy).forEach(p => { const y = 44 - p.xy[1] * 0.46, x = 100 - (p.xy[0] + 10); nodes.push(h('div', { class: 'pp a', style: `left:${Math.max(7, Math.min(93, x))}%;top:${Math.max(4, Math.min(45, flags.flip ? 100 - y : y))}%` }, mk1(p), capE(cA, p), h('i', null, p.num || ''), h('span', { 'data-full': p.name, 'data-pid': String(pkey(p)) }, p.name))); });
+xLay(hh.starters).forEach(p => { const y = 56 + p.xy[1] * 0.46, x = p.xy[0] + 10; nodes.push(h('div', { class: 'pp', style: `left:${Math.max(7, Math.min(93, x))}%;top:${Math.max(55, Math.min(96, flags.flip ? 100 - y : y))}%` }, mk1(p), capE(cH, p), h('i', null, p.num || ''), h('span', { 'data-full': p.name, 'data-pid': String(pkey(p)) }, p.name))); });
+xLay(aa.starters).forEach(p => { const y = 44 - p.xy[1] * 0.46, x = 100 - (p.xy[0] + 10); nodes.push(h('div', { class: 'pp a', style: `left:${Math.max(7, Math.min(93, x))}%;top:${Math.max(4, Math.min(45, flags.flip ? 100 - y : y))}%` }, mk1(p), capE(cA, p), h('i', null, p.num || ''), h('span', { 'data-full': p.name, 'data-pid': String(pkey(p)) }, p.name))); });
 wrap.append(h('div', { class: 'pitch both' }, h('div', { class: 'tl1' }, crest(flags.flip ? tH : tA, 20), tname(flags.flip ? tH : tA), h('small', { class: 'num' }, (flags.flip ? hh : aa).formation || '')), nodes, h('div', { class: 'tl2' }, crest(flags.flip ? tA : tH, 20), tname(flags.flip ? tA : tH), h('small', { class: 'num' }, (flags.flip ? aa : hh).formation || ''))));
 }
 if (anyPitch) wrap.append(h('label', { class: 'tog' }, h('input', { type: 'checkbox', checked: flags.flip, onchange: e => { flags.flip = e.target.checked; render(); } }), 'قلب اتجاه الملعب'));
@@ -15596,7 +15604,7 @@ sides.forEach(([k, team]) => {
 const T = L[k], st = T.starters || [], sb = T.subs || []; const cp = capIn(T, team); const capE2 = p => cp && cp.k === String(pkey(p)) ? h('em', { class: 'capb' + (cp.sure ? '' : ' q'), title: cp.sure ? 'الكابتن' : 'كابتن الفريق بأغلب مباريات الموسم' }, 'C') : null;
 const blk = h('section', { class: 'card pad lut' });
 blk.append(h('div', { class: 'luh' }, crest(team, 28), tname(team), window.__TMREAD ? luBtn(m, [[k, team]]) : null, h('span', { class: 'spacer' }), T.formation ? h('small', { class: 'num' }, T.formation) : null, T.coach ? h('small', { class: 'cvco', 'data-coach': T.coach, title: 'اكبس تطلع مسيرته' }, '👔 المدرب: ', bdi(T.coach)) : null));
-const pos = st.filter(p => p.xy);
+const pos = xLay(st);
 if (!both && pos.length >= 7) {
 blk.append(h('div', { class: 'pitch' }, pos.map(p => {
 const top = flags.flip ? 100 - p.xy[1] : p.xy[1];
@@ -16666,6 +16674,14 @@ async function fvLoadM(d, y, rid, tms) {
     for (const o of L) { try { const r = await idb.get(o.x.key); got = hit(r && r.data); if (got) break; } catch (e) {} } }
   FVM.set(rid, got || 'none'); if (tab === 'stats') render();
 }
+// البطل عاليمين دايمًا: إذا البطل كان الضيف، بنقلب المباراة للعرض بس (الفرق، النتيجة، الأحداث، التشكيلات)
+function fvWinRight(m, wn) {
+  const nz = x => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); const w = nz(wn), a = nz(m && m.away && m.away.name), hn = nz(m && m.home && m.home.name);
+  if (!w || !a || !(a.includes(w) || w.includes(a)) || (hn && (hn.includes(w) || w.includes(hn)))) return m;
+  const sw = v => v === 'a' ? 'h' : v === 'away' ? 'home' : v === 'home' ? 'away' : 'a', rv = x => Array.isArray(x) && x.length === 2 ? [x[1], x[0]] : x, fl = A => Array.isArray(A) ? A.map(e => Object.assign({}, e, { side: sw(e.side) })) : A;
+  const sc = m.score ? Object.assign({}, m.score) : m.score; if (sc) ['ft', 'ht', 'pen', 'et', 'agg'].forEach(k => { if (sc[k]) sc[k] = rv(sc[k]); });
+  return Object.assign({}, m, { home: m.away, away: m.home, score: sc, lineups: m.lineups ? Object.assign({}, m.lineups, { home: m.lineups.away, away: m.lineups.home }) : m.lineups, goals: fl(m.goals) || [], cards: fl(m.cards) || [], subs: fl(m.subs) || [], shootout: fl(m.shootout) });
+}
 function fvTable(d, s) {
   if (String(s.key) !== 'alleEndspiele') return null;
   const rows = s.rows.map(r => {
@@ -16695,7 +16711,7 @@ function fvTable(d, s) {
   const fvOpenBox = o => { const rid = fvRid(o.res.h); if (!rid || !FVO.has(rid)) return null; const m = FVM.get(rid);
     if (!m || m === 'loading') return h('div', { class: 'muted small fv-m' }, '⏳ بدوّر على المباراة بالمواسم المحفوظة…');
     if (m === 'none') return h('div', { class: 'muted small fv-m' }, 'هالنهائي مش مجموع بالمكتبة لسا. اجمع موسمه من «مباريات البطولات»، أو ', h('a', { class: 'lk', href: o.res.h, target: '_blank', rel: 'noopener' }, 'افتحه بترانسفيرماركت'), '.');
-    try { const mid = m.id || m.url || (m.home.name + m.away.name + m.date); open.add(mid); return h('div', { class: 'fv-m matches' }, matchCard(m)); } catch (e) { return h('div', { class: 'muted small fv-m' }, '⚠️ ما قدرت أعرض المباراة'); } };
+    try { const mid = m.id || m.url || (m.home.name + m.away.name + m.date); open.add(mid); return h('div', { class: 'fv-m matches' }, matchCard(fvWinRight(m, o.W && o.W.t))); } catch (e) { return h('div', { class: 'muted small fv-m' }, '⚠️ ما قدرت أعرض المباراة'); } };
   const known = rows.filter(o => o.v && o.v.c).length;
   const css = h('style', null, '.fv-l .fv-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 2px 2px;border-top:1px solid var(--line)}.fv-l .fv-h>a,.fv-l .fv-h>bdi{font-weight:800;color:var(--accent)}.fv-l .fv-v{font-size:14px}.fv-l .fv-c{white-space:nowrap;font-weight:700}.fv-l .fv-r{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.fv-l .fv-t{display:flex;align-items:center;gap:5px;min-width:0;opacity:.8}.fv-l .fv-t.w{opacity:1}.fv-l .fv-cr{width:22px;height:22px;object-fit:contain;flex:none}.fv-l .fv-s{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.fv-l .fv-s small{display:block;font-weight:600;font-size:11px;opacity:.7}.fv-l .fv-s a{cursor:pointer}.fv-l .fv-m{margin:0 0 12px}');
   return h('div', { class: 'fv-l' }, css,
