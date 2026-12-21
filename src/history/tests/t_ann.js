@@ -41,6 +41,8 @@ await p.keyboard.press('Escape');await p.waitForTimeout(200);console.log('mode o
 await p.evaluate(()=>window.__TMTOUROPEN('CL-2003'));await p.waitForTimeout(1200);await p.evaluate(()=>window.__TMTOUROPEN('AFT-1985'));await p.waitForTimeout(1800);
 console.log('persist ink',await cnt('.xnink'),'hl',await cnt('.xnhl'),'pin',await cnt('.xnpin'));
 await S(()=>document.getElementById('tmw-view').shadowRoot.querySelector('.xnpin').click());await p.waitForTimeout(300);console.log('show',await S(()=>document.getElementById('tmw-view').shadowRoot.querySelector('#xabox').textContent.slice(0,60)));
+await S(()=>{const R=document.getElementById('tmw-view').shadowRoot;const b=R.querySelector('#xabox');if(b)b.remove()});
+{const bb=await S(()=>{const r=document.getElementById('tmw-view').shadowRoot.querySelector('.xnpin').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});await p.mouse.move(bb[0],bb[1]);await p.mouse.down();await p.waitForTimeout(500);for(let k=1;k<=6;k++){await p.mouse.move(bb[0]+k*5,bb[1]+k*25);await p.waitForTimeout(30)}await p.mouse.up();await p.waitForTimeout(900);const a2=await S(()=>{const r=document.getElementById('tmw-view').shadowRoot.querySelector('.xnpin').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});console.log('drag from',bb.map(Math.round),'to',a2.map(Math.round),'box',await cnt('#xabox'),'pins',await cnt('.xnpin'))}
 await p.screenshot({path:SP+dev.replace(' ','_')+'_pin.png'});
 console.log('ERR',errs);await ctx.close()}
 await b.close()})();
