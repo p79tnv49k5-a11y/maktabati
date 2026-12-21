@@ -57,7 +57,7 @@ function fvTable(d, s) {
       h('span', { class: 'fv-v' }, o.v ? ['🏟 ', bdi(o.v.n)] : h('span', { class: 'muted' }, '🏟 —'), cc ? h('span', { class: 'fv-c' }, ' · ' + cc[1] + ' ' + cc[0]) : null)),
     h('div', { class: 'fv-r' },
       h('div', { class: 'fv-t w' }, crestEl(o.cW), h('b', null, bdi(tn(o.W))), h('span', { class: 'fv-ok' }, ' 🏆')),
-      h('div', { class: 'fv-s' }, h('a', { class: 'lk', href: o.res.h, onclick: e => { const rid = fvRid(o.res.h); if (!rid) return; e.preventDefault(); if (FVO.has(rid)) FVO.delete(rid); else { FVO.add(rid); fvLoadM(d, o.y, rid, [o.W && o.W.t, o.L && o.L.t]); } render(); } }, bdi(o.sc)), tag ? h('small', null, tag) : null),
+      h('div', { class: 'fv-s' }, h('a', { class: 'lk', href: o.res.h, onclick: e => { const rid = fvRid(o.res.h); if (!rid) return; e.preventDefault(); if (FVO.has(rid)) FVO.delete(rid); else { FVO.add(rid); fvLoadM(d, o.y, rid, [o.W && o.W.t, o.L && o.L.t]); } render(); } }, h('bdi', { dir: 'rtl' }, o.sc)), tag ? h('small', null, tag) : null),
       h('div', { class: 'fv-t' }, crestEl(o.cL), h('span', null, bdi(tn(o.L))))), fvOpenBox(o)];
   };
   const fvOpenBox = o => { const rid = fvRid(o.res.h); if (!rid || !FVO.has(rid)) return null; const m = FVM.get(rid);
