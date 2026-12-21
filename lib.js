@@ -17450,7 +17450,7 @@ const o = (NATP.P || {})[id] || {}; e.preventDefault(); C.show({ kind: 'player',
 function render() {
 carvGlobal();
 const app = $('#app');
-const sc = scroller(), y = sc.scrollTop;
+const sc = scroller(); const rk = tab + ':' + (tab === 'stats' ? statIdx : ''); const y = render._rk === rk ? sc.scrollTop : 0; render._rk = rk;
 app.innerHTML = ''; app.style.paddingBottom = '';
 renderHead(); renderTabs();
 if (!cur) { app.append(...viewEmpty()); wireDrop(); return; }

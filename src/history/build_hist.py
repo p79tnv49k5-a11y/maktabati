@@ -740,5 +740,8 @@ rep("m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),","m
 rep("function luLines(T) {","function luLines(T) { const G0 = luLines0(T); const sd = p => { const q = String(p.pos || '').toLowerCase(); if (q) { const s = /right|rechts|derech/.test(q) ? 0 : /left|links|izquier/.test(q) ? 2 : 1; const v = /defensive|defensiv/.test(q) ? 0 : /attacking|offensiv|second|hängend/.test(q) ? 2 : 1; return s * 10 + v; } return p.xy ? 100 - (+p.xy[0] || 0) : null; }; return G0.map((g, i) => { if (i === 0 || g.length < 2 || g.some(p => sd(p) == null)) return g; const ix = new Map(g.map((p, j) => [p, j])); return g.slice().sort((a, b) => sd(a) - sd(b) || ix.get(a) - ix.get(b)); }); }\nfunction luLines0(T) {")
 rep("const ln = p => { const q = String(p.pos || '').toLowerCase(); if (/goal|torw|keeper/.test(q)) return 0; if (/back|verteid|defen|sweeper|libero/.test(q)) return 1; if (/midf|mittelf/.test(q)) return 2;","const ln = p => { const q = String(p.pos || '').toLowerCase(); if (/goal|torw|keeper/.test(q)) return 0; if (/midf|mittelf/.test(q)) return 2; if (/back|verteid|defen|sweeper|libero/.test(q)) return 1;")
 
+# تبويب جديد (أو إحصائية جديدة) = من فوق، مش نفس مكان التمرير القديم (كان يطلع فاضي تحت) — 21/12
+rep("const sc = scroller(), y = sc.scrollTop;\napp.innerHTML = '';","const sc = scroller(); const rk = tab + ':' + (tab === 'stats' ? statIdx : ''); const y = render._rk === rk ? sc.scrollTop : 0; render._rk = rk;\napp.innerHTML = '';")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
