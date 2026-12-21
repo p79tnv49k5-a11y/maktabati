@@ -751,7 +751,7 @@ rep("function koCard(t, r) {","function koReds(t, k) { const out = []; const two
 
 # قائمة الدور: الأهداف والطرد تحت كل فريق زي كروت الخريطة؛ والخريطة عالشاشات الضيقة بتنزل لتحت (طلب المستخدم 22/12)
 rep("h('div', { class: 'kc-m kc-cos' }, co(t.W), h('span'), onlyW ? h('span') : co(t.L)));","h('div', { class: 'kc-m kc-cos' }, co(t.W), h('span'), onlyW ? h('span') : co(t.L)), (() => { try { const G = koGoals(t); const rW = koReds(t, t.W.k), rL = onlyW ? null : koReds(t, t.L.k); if (!G.W.length && !(onlyW ? 0 : G.L.length) && !rW && !rL) return null; return h('div', { class: 'kc-m kc-gl', style: 'align-items:start;margin-top:4px;font-size:13px' }, h('div', null, G.W.length ? h('div', { class: 'kb-gs' }, G.W) : null, rW), h('span'), onlyW ? h('span') : h('div', null, G.L.length ? h('div', { class: 'kb-gs' }, G.L) : null, rL)); } catch (e) { return null; } })());")
-rep(".ko .kb{display:flex;gap:10px;overflow-x:auto;",".ko .kb-col .kb-h{position:sticky;top:0}@media (max-width:700px){.ko .kb{flex-direction:column!important;overflow-x:visible!important;scroll-snap-type:none!important}.ko .kb-col{flex:none!important;width:100%!important}.ko .kb-col .kb-h{font-size:16px;font-weight:800;padding:8px 2px 4px;border-bottom:2px solid var(--line)}}.ko .kb{display:flex;gap:10px;overflow-x:auto;")
+rep(".ko .kb{display:flex;gap:10px;overflow-x:auto;","@media (max-width:700px){.ko .kb{flex-direction:column!important;overflow-x:visible!important;scroll-snap-type:none!important}.ko .kb-col{flex:none!important;width:100%!important}.ko .kb-col .kb-h{font-size:16px;font-weight:800;padding:8px 2px 4px;border-bottom:2px solid var(--line)}}.ko .kb{display:flex;gap:10px;overflow-x:auto;")
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
