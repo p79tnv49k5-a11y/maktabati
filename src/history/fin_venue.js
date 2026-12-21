@@ -21,6 +21,18 @@ function fvVenue(d, y) {
   return v;
 }
 function fvRes(t) { t = String(t || ''); const m = t.match(/(\d+)\s*:\s*(\d+)/); if (!m) return null; const pen = /pens|pen\.|i\.e\.|n\.e\.|elfm/i.test(t), aet = /aet|n\.v|extra|a\.e\.t/i.test(t); return { a: +m[1], b: +m[2], pen, aet }; }
+// النهائي بينفتح جوّا المكتبة من المباريات المجموعة (نفس عرض المباراة: أحداث وتشكيلات)
+const FVM = new Map(), FVO = new Set();
+const fvRid = v => { const m = String(v || '').match(/spielbericht\/(\d+)/) || String(v || '').match(/^\s*(\d{5,})\s*$/); return m ? m[1] : ''; };
+async function fvLoadM(d, y, rid) {
+  if (FVM.has(rid) && FVM.get(rid) !== 'none') return; FVM.set(rid, 'loading');
+  const id = d && d.meta && d.meta.id; let got = null;
+  const hit = dd => ((dd && dd.matches) || []).find(m => fvRid(m.url) === rid || fvRid(m.id) === rid || String(m.id || '') === rid);
+  try { if (cur && cur.data) got = hit(cur.data); } catch (e) {}
+  if (!got && id) { const L = lib.filter(x => x.data && x.data.meta && x.data.meta.id === id && !(cur && x.key === cur.key)).map(x => ({ x, dz: Math.abs((parseInt(x.data.meta.season, 10) || 0) - ((+y || 0) - 1)) })).sort((a, b) => a.dz - b.dz).slice(0, 3);
+    for (const o of L) { try { const r = await idb.get(o.x.key); got = hit(r && r.data); if (got) break; } catch (e) {} } }
+  FVM.set(rid, got || 'none'); if (tab === 'stats') render();
+}
 function fvTable(d, s) {
   if (String(s.key) !== 'alleEndspiele') return null;
   const rows = s.rows.map(r => {
@@ -44,13 +56,17 @@ function fvTable(d, s) {
       h('span', { class: 'fv-v' }, o.v ? ['🏟 ', bdi(o.v.n)] : h('span', { class: 'muted' }, '🏟 —'), cc ? h('span', { class: 'fv-c' }, ' · ' + cc[1] + ' ' + cc[0]) : null)),
     h('div', { class: 'fv-r' },
       h('div', { class: 'fv-t w' }, crestEl(o.cW), h('b', null, bdi(tn(o.W))), h('span', { class: 'fv-ok' }, ' 🏆')),
-      h('div', { class: 'fv-s' }, h('a', { class: 'lk', href: o.res.h, target: '_blank', rel: 'noopener' }, bdi(o.sc)), tag ? h('small', null, tag) : null),
-      h('div', { class: 'fv-t' }, crestEl(o.cL), h('span', null, bdi(tn(o.L)))))];
+      h('div', { class: 'fv-s' }, h('a', { class: 'lk', href: o.res.h, onclick: e => { const rid = fvRid(o.res.h); if (!rid) return; e.preventDefault(); if (FVO.has(rid)) FVO.delete(rid); else { FVO.add(rid); fvLoadM(d, o.y, rid); } render(); } }, bdi(o.sc)), tag ? h('small', null, tag) : null),
+      h('div', { class: 'fv-t' }, crestEl(o.cL), h('span', null, bdi(tn(o.L))))), fvOpenBox(o)];
   };
+  const fvOpenBox = o => { const rid = fvRid(o.res.h); if (!rid || !FVO.has(rid)) return null; const m = FVM.get(rid);
+    if (!m || m === 'loading') return h('div', { class: 'muted small fv-m' }, '⏳ بدوّر على المباراة بالمواسم المحفوظة…');
+    if (m === 'none') return h('div', { class: 'muted small fv-m' }, 'هالنهائي مش مجموع بالمكتبة لسا. اجمع موسمه من «مباريات البطولات»، أو ', h('a', { class: 'lk', href: o.res.h, target: '_blank', rel: 'noopener' }, 'افتحه بترانسفيرماركت'), '.');
+    try { const mid = m.id || m.url || (m.home.name + m.away.name + m.date); open.add(mid); return h('div', { class: 'fv-m matches' }, matchCard(m)); } catch (e) { return h('div', { class: 'muted small fv-m' }, '⚠️ ما قدرت أعرض المباراة'); } };
   const known = rows.filter(o => o.v && o.v.c).length;
-  const css = h('style', null, '.fv-l .fv-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 2px 2px;border-top:1px solid var(--line)}.fv-l .fv-h>a,.fv-l .fv-h>bdi{font-weight:800;color:var(--accent)}.fv-l .fv-v{font-size:14px}.fv-l .fv-c{white-space:nowrap;font-weight:700}.fv-l .fv-r{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.fv-l .fv-t{display:flex;align-items:center;gap:5px;min-width:0;opacity:.8}.fv-l .fv-t.w{opacity:1}.fv-l .fv-cr{width:22px;height:22px;object-fit:contain;flex:none}.fv-l .fv-s{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.fv-l .fv-s small{display:block;font-weight:600;font-size:11px;opacity:.7}');
+  const css = h('style', null, '.fv-l .fv-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 2px 2px;border-top:1px solid var(--line)}.fv-l .fv-h>a,.fv-l .fv-h>bdi{font-weight:800;color:var(--accent)}.fv-l .fv-v{font-size:14px}.fv-l .fv-c{white-space:nowrap;font-weight:700}.fv-l .fv-r{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:4px 2px 10px}.fv-l .fv-t{display:flex;align-items:center;gap:5px;min-width:0;opacity:.8}.fv-l .fv-t.w{opacity:1}.fv-l .fv-cr{width:22px;height:22px;object-fit:contain;flex:none}.fv-l .fv-s{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.fv-l .fv-s small{display:block;font-weight:600;font-size:11px;opacity:.7}.fv-l .fv-s a{cursor:pointer}.fv-l .fv-m{margin:0 0 12px}');
   return h('div', { class: 'fv-l' }, css,
-    h('div', { class: 'muted small', style: 'margin:0 0 6px' }, '🏟 الملعب والدولة معروفين لـ' + known + ' من ' + rows.length + ' نهائي (من خبرتي = مرجحة). البطل على اليمين 🏆 والوصيف على الشمال.'),
+    h('div', { class: 'muted small', style: 'margin:0 0 6px' }, '🏟 الملعب والدولة معروفين لـ' + known + ' من ' + rows.length + ' نهائي (من خبرتي = مرجحة). البطل على اليمين 🏆 والوصيف على الشمال. اكبس النتيجة عشان تفتح المباراة هون.'),
     ...rows.map(item).flat());
 }
 // 🎧 قارئ جداول الأشخاص بالسنين (زي «المدربون الفائزون باللقب»): من تحت لفوق، الاسم والسنة بس
