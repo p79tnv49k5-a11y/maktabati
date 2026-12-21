@@ -94,6 +94,12 @@ function lnFileUnit(o,ix){const nm=o.an;const L=[];const st=o.st;const cl=s=>lnC
   if(o.tr.length){const by={};o.tr.forEach(e=>{const c=e.t.split(' ').slice(0,-1).join(' ');(by[c]=by[c]||[]).push(e.t.split(' ').pop())});L.push({i:'tr',p:'🏆 '+nm+': شو البطولات اللي فاز فيها ناديه وهو فيه؟',a:Object.keys(by).map(c=>c+' ('+by[c].join('، ')+')').join(' · '),core:1})}
   if(o.mn.length)L.push({i:'mn',p:'⭐ '+nm+': وين انذكر بالمكتبة كهداف؟',a:o.mn.slice(0,4).join(' · ')});
   return {id:'P:'+o.k,k:'pf',name:'📁 ملف',lab:nm,now:L.map(x=>Object.assign(x,{k:'pf',y:o.k,t:nm})),pf:o,o:ix}}
+/* ترتيب التشكيلة: الحارس، وبعدين كل خط من اليمين للشمال (الظهير اليمين أول) */
+function lnXI(st){st=(st||[]).slice();if(st.length<7)return st;const ix=new Map(st.map((p,i)=>[p,i]));
+  const R=p=>{const x=String(p.pos||'').toLowerCase();if(!x)return null;if(/goal|keeper|torw/.test(x))return 0;const s=/right|rechts/.test(x)?0:/left|links/.test(x)?2:1;if(/back|sweeper|libero|^defen/.test(x)&&!/mid/.test(x))return 100+s;if(/mid/.test(x))return 200+s*10+(/defensive/.test(x)?0:/attacking/.test(x)?2:1);if(/wing|forw|strik|attack/.test(x))return 300+s;return null};
+  if(st.every(p=>R(p)!=null))return st.sort((a,b)=>R(a)-R(b)||ix.get(a)-ix.get(b));
+  if(st.every(p=>p.xy&&p.xy.length>=2)){const S=st.slice().sort((a,b)=>b.xy[1]-a.xy[1]);const rows=[];S.forEach(p=>{const r=rows[rows.length-1];if(r&&r.y-p.xy[1]<=7){r.a.push(p);r.y=p.xy[1]}else rows.push({a:[p],y:p.xy[1]})});return [].concat(...rows.map(r=>r.a.sort((a,b)=>b.xy[0]-a.xy[0])))}
+  return st}
 /* 🎬 زوايا البرنامج من المباريات اللي إنت جامعها: النهائي، نص النهائي، ربع النهائي، المدربين، الطرد، الترجيح، تشكيلة البطل */
 function lnVDb(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-viewer')}catch(e){res(null);return}r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=e=>{try{e.preventDefault()}catch(x){}res(null)}})}
 async function lnVAll(store){const d=await lnVDb();if(!d)return [];try{if(!d.objectStoreNames.contains(store))return [];return await new Promise(res=>{const q=d.transaction(store).objectStore(store).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}finally{d.close()}}
@@ -119,7 +125,7 @@ function lnAng(rec,k){const ms=((rec&&rec.data&&rec.data.matches)||[]).filter(m=
   if(F.length){const m=F[F.length-1];const f=ft(m),p=m.score&&m.score.pen;let w=null;if(F.length===1&&f){if(f[0]!==f[1])w=f[0]>f[1]?'home':'away';else if(p&&p[0]!==p[1])w=p[0]>p[1]?'home':'away'}
     const sh=Array.isArray(m.shootout)?m.shootout:[];
     A.fin={lines:F.map(line),sc:F.map(glT).filter(Boolean),red:F.flatMap(rd),co:[['home',m.home.name],['away',m.away.name]].map(([sd,t])=>({t:lnCl(t),c:lnPl(co(m,sd)),w:w===sd})).filter(x=>x.c),st:m.stadium&&m.stadium.name||'',pso:sh.filter(x=>!x.ok&&x.p&&x.p.name).map(x=>lnShort(x.p.name)),
-      xi:w&&m.lineups&&m.lineups[w]&&(m.lineups[w].starters||[]).map(x=>lnShort(x.name)),wt:w?lnCl(m[w].name):''}}
+      xi:w&&m.lineups&&m.lineups[w]&&lnXI(m.lineups[w].starters||[]).map(x=>lnShort(x.name)),wt:w?lnCl(m[w].name):''}}
   if(SF.length){const T=new Map();SF.forEach(m=>['home','away'].forEach(sd=>{const t=lnCl(m[sd].name);if(!T.has(t)||!T.get(t))T.set(t,lnPl(co(m,sd)))}));A.sf={lines:SF.map(line),sc:(()=>{const G=new Map();SF.forEach(m=>(m.goals||[]).filter(g=>g&&g.p&&g.p.name).forEach(g=>{const sd=/^a/.test(String(g.side||''))?'away':/^h/.test(String(g.side||''))?'home':null;if(!sd)return;const t=lnCl(m[sd].name);if(!G.has(t))G.set(t,new Set());G.get(t).add(lnShort(g.p.name)+(g.og?' (عكسي)':''))}));const o=[...G.entries()].map(([t,v])=>t+': '+[...v].join('، '));return o.length?[o.join(' — ')]:[...new Set(SF.flatMap(gl).map(x=>x.replace(/ \d+'.*$/,'')))]})(),teams:[...T.keys()],co:[...T.entries()].filter(x=>x[1]).map(([t,c])=>c+' ('+t+')'),red:SF.flatMap(rd)}}
   if(QF.length)A.qf={lines:QF.map(line)};
   /* 🎬 الافتتاح: أول يوم بالبطولة لازم فيه مباراة وحدة بس (غير هيك ما بنعرف مين الأولى) */
