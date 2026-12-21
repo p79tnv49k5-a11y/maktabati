@@ -16442,6 +16442,7 @@ function koGroups(dd) {
   if (names.length) return names.map(n => ({ n, rows: slim(groupFor(dd, n).rows) })).filter(g => g.rows.length);
   try { return computedGroups(dd).map(g => ({ n: g.name, rows: slim(g.rows) })); } catch (e) { return []; }
 }
+function koTop(dd) { const C = new Map(); (dd.matches || []).forEach(m => (m.goals || []).forEach(g => { if (!g || !g.p || g.og || !g.p.name) return; const k = String(pkey(g.p)); const sd = g.side === 'a' || g.side === 'away' ? m.away : m.home; if (!C.has(k)) C.set(k, { k, id: /^\d+$/.test(String(g.p.id || '')) ? String(g.p.id) : '', name: g.p.name, n: 0, t: sd }); C.get(k).n++; })); const L = [...C.values()].sort((a, b) => b.n - a.n); const mx = L.length ? L[0].n : 0; return mx ? L.filter(o => o.n === mx).slice(0, 3) : []; }
 async function koBuild(d, prog) {
   const id = d.meta.id, AL = TM_ALIAS(); const same = x => { const i = x && x.data && x.data.meta && x.data.meta.id; return i && (i === id || AL[i] === id || AL[id] === i); };
   const L = lib.filter(same); const sig = id + ':' + L.map(x => x.key + '@' + ((x.data && x.data._t) || '')).sort().join(',');
@@ -16451,7 +16452,7 @@ async function koBuild(d, prog) {
     i++; if (prog && (i % 3 === 1 || i === L.length)) prog(i, L.length);
     let rec = null; try { rec = (cur && cur.key === x.key) ? cur : await idb.get(x.key); } catch (e) {}
     const dd = rec && rec.data; if (!dd || !dd.matches || !dd.matches.length) continue;
-    const s = koSeason(dd); let gr = []; try { gr = koGroups(dd); koGrpMs(dd, gr); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr });
+    const s = koSeason(dd); let gr = []; try { gr = koGroups(dd); koGrpMs(dd, gr); } catch (e) {} let sc = []; try { sc = koTop(dd); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc, nt: (() => { try { return isNTtour(dd); } catch (e) { return false; } })() });
     if (i % 4 === 0) await new Promise(r => setTimeout(r, 0));
   }
   rows.sort((a, b) => b.n - a.n); const o = { sig, rows, at: Date.now() }; KO.cache.set(id, o); return o;
@@ -16545,7 +16546,7 @@ function koBracket(x, nz, qq) {
   const C = koOrder(x); const lab = { 5: 'دور الـ32', 6: 'دور الـ16', 7: 'ربع النهائي', 8: 'نص النهائي', 9: '🏆 النهائي' };
   const hit = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
   const cols = [5, 6, 7, 8, 9].filter(r => C[r].length).map(r => h('div', { class: 'kb-col' }, h('div', { class: 'kb-h' }, lab[r]), h('div', { class: 'kb-l' }, C[r].map(t => { const c = koCard(t, r); if (!hit(t)) c.classList.add('dim'); return c; }))));
-  const F = C[9][0]; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, F.st)) : null) : null;
+  const F = C[9][0]; const TS = (x.sc || []).length ? h('div', { class: 'kb-ch kb-ts' }, h('style', null, '.kb-ts{flex-wrap:wrap;gap:4px;align-items:center}.kb-tph{display:inline-flex;width:34px;height:34px;border-radius:50%;overflow:hidden;vertical-align:middle;background:var(--surface-2,#eef2f0)}.kb-tph img{width:100%;height:100%;object-fit:cover;object-position:top}.kb-ch .ko-phw img{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle}'), '👟 الهداف' + (x.sc.length > 1 ? 'ين' : '') + ': ', ...x.sc.map((o, i) => { let fl = ''; if (!x.nt) { try { const np = (NATP.P || {})[o.id]; const n = np && np.n; fl = n ? (flagFor({ name: String(n).split(/[,،/]/)[0].trim() }) || '') : ''; } catch (e) {} } return h('span', { class: 'kb-tsp' }, i ? ' · ' : '', o.id ? h('span', { class: 'kb-tph', 'data-pid': o.id, 'data-full': o.name }) : null, fl ? h('span', null, fl + ' ') : null, h('b', { class: 'cvn', 'data-cvp': o.k, 'data-full': o.name }, bdi(koAr(o.name) || o.name)), ' ', crest(o.t, 18), h('span', { class: 'muted small' }, ' ' + koTm(o.t) + ' · ' + o.n + ' أهداف')); })) : null; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ', h('span', { class: 'ko-phw', 'data-kco': F.W.co }, '👔'), ' ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, F.st)) : null) : null;
   const KO6 = new Set(); [5, 6, 7, 8, 9].forEach(r => (C[r] || []).forEach(t => { KO6.add(t.W.k); KO6.add(t.L.k); }));
   const gr = (x.gr || []).filter(g => g.rows.length >= 2).slice().sort((a, b) => String(a.n).localeCompare(String(b.n), 'en', { numeric: true }));
   let grBox = null;
@@ -16555,7 +16556,7 @@ function koBracket(x, nz, qq) {
     const pane = h('div', { class: 'kg-pane' }); const det = h('details', { class: 'kgs', open: '' }, h('summary', null, '📋 المجموعات (' + gr.length + ') · ', h('span', { class: 'muted small' }, 'الأخضر = تأهل للأدوار الإقصائية')), h('div', { class: 'kg-g' }, gr.map(g => { const c = one(g); c.onclick = () => { const was = c.classList.contains('sel'); det.querySelectorAll('.kg.sel').forEach(x => x.classList.remove('sel')); if (was || !(g.ms || []).length) { pane.replaceChildren(); return; } c.classList.add('sel'); pane.replaceChildren(h('div', { class: 'kg-mh' }, '⚽ مباريات ', bdi(String(g.n).replace(/^(Group|Gruppe|Grupo)\s*/i, 'المجموعة ')), h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); c.classList.remove('sel'); pane.replaceChildren(); } }, 'سكّر ✕')), h('div', { class: 'kg-ms' }, g.ms.map(t => { const k = koCard(t, 0); if (qq && !hit(t)) k.classList.add('dim'); return k; }))); try { koPh(pane, false); } catch (e) {} }; return c; })), pane);
     grBox = det;
   }
-  return h('div', null, champ, cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
+  return h('div', null, champ, TS, cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
 }
 function koBlock(d) {
   const id = d.meta.id; if (!d.meta || !id) return null;
@@ -16599,9 +16600,9 @@ function koBlock(d) {
       const TT = [...cnt.entries()].sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w).filter(e => e[1].n > 1).slice(0, 8);
       top.replaceChildren(...(TT.length ? [h('b', { class: 'small' }, 'الأكثر وصولًا:')].concat(TT.map(([c, v]) => h('span', { title: c }, koAr(c) + ' ' + v.n + (S.r === 9 ? ' (🏆' + v.w + ')' : '')))) : []));
       msg.textContent = nT + (S.r === 9 ? ' نهائي' : ' مواجهة') + (S.r > 0 ? '' : ' (دور 16 وربع ونص ونهائي)') + (S.r < 0 ? ' · كل المواسم تحت بعض، اختار موسم من القائمة لتنط عليه، واسحب كل خريطة يمين وشمال' : '') + ' من ' + ys.length + ' موسم. الفايز محسوب من الدور اللي بعده أو من النتيجة. الصورة من ترانسفيرماركت.';
-      koPh(list, false);
+      koPh(list, false); try { photoFill(list); } catch (e) {}
       if (S.r < 0) {
-        const paint = el => { if (el._done) return; el._done = 1; el.replaceChildren(koBracket(el._x, qq ? nz : null, qq)); el.style.minHeight = ''; koPh(el, false); };
+        const paint = el => { if (el._done) return; el._done = 1; el.replaceChildren(koBracket(el._x, qq ? nz : null, qq)); el.style.minHeight = ''; koPh(el, false); try { photoFill(el); } catch (e) {} };
         const slots = [...list.querySelectorAll('.ko-ms')];
         if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); } }), { rootMargin: '900px 0px' }); slots.forEach(el => io.observe(el)); } else slots.forEach(paint);
         slots.slice(0, 2).forEach(paint);
