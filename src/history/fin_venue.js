@@ -24,10 +24,11 @@ function fvRes(t) { t = String(t || ''); const m = t.match(/(\d+)\s*:\s*(\d+)/);
 // النهائي بينفتح جوّا المكتبة من المباريات المجموعة (نفس عرض المباراة: أحداث وتشكيلات)
 const FVM = new Map(), FVO = new Set();
 const fvRid = v => { const m = String(v || '').match(/spielbericht\/(\d+)/) || String(v || '').match(/^\s*(\d{5,})\s*$/); return m ? m[1] : ''; };
-async function fvLoadM(d, y, rid) {
+async function fvLoadM(d, y, rid, tms) {
   if (FVM.has(rid) && FVM.get(rid) !== 'none') return; FVM.set(rid, 'loading');
   const id = d && d.meta && d.meta.id; let got = null;
-  const hit = dd => ((dd && dd.matches) || []).find(m => fvRid(m.url) === rid || fvRid(m.id) === rid || String(m.id || '') === rid);
+  const nz = x => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); const T = (tms || []).map(nz).filter(Boolean); const okT = m => !T.length || [m.home, m.away].some(s => { const a = nz(s && s.name); return a && T.some(b => a.includes(b) || b.includes(a)); });
+  const hit = dd => ((dd && dd.matches) || []).find(m => (fvRid(m.url) === rid || fvRid(m.id) === rid || String(m.id || '') === rid) && okT(m));
   try { if (cur && cur.data) got = hit(cur.data); } catch (e) {}
   if (!got && id) { const L = lib.filter(x => x.data && x.data.meta && x.data.meta.id === id && !(cur && x.key === cur.key)).map(x => ({ x, dz: Math.abs((parseInt(x.data.meta.season, 10) || 0) - ((+y || 0) - 1)) })).sort((a, b) => a.dz - b.dz).slice(0, 3);
     for (const o of L) { try { const r = await idb.get(o.x.key); got = hit(r && r.data); if (got) break; } catch (e) {} } }
@@ -56,7 +57,7 @@ function fvTable(d, s) {
       h('span', { class: 'fv-v' }, o.v ? ['🏟 ', bdi(o.v.n)] : h('span', { class: 'muted' }, '🏟 —'), cc ? h('span', { class: 'fv-c' }, ' · ' + cc[1] + ' ' + cc[0]) : null)),
     h('div', { class: 'fv-r' },
       h('div', { class: 'fv-t w' }, crestEl(o.cW), h('b', null, bdi(tn(o.W))), h('span', { class: 'fv-ok' }, ' 🏆')),
-      h('div', { class: 'fv-s' }, h('a', { class: 'lk', href: o.res.h, onclick: e => { const rid = fvRid(o.res.h); if (!rid) return; e.preventDefault(); if (FVO.has(rid)) FVO.delete(rid); else { FVO.add(rid); fvLoadM(d, o.y, rid); } render(); } }, bdi(o.sc)), tag ? h('small', null, tag) : null),
+      h('div', { class: 'fv-s' }, h('a', { class: 'lk', href: o.res.h, onclick: e => { const rid = fvRid(o.res.h); if (!rid) return; e.preventDefault(); if (FVO.has(rid)) FVO.delete(rid); else { FVO.add(rid); fvLoadM(d, o.y, rid, [o.W && o.W.t, o.L && o.L.t]); } render(); } }, bdi(o.sc)), tag ? h('small', null, tag) : null),
       h('div', { class: 'fv-t' }, crestEl(o.cL), h('span', null, bdi(tn(o.L))))), fvOpenBox(o)];
   };
   const fvOpenBox = o => { const rid = fvRid(o.res.h); if (!rid || !FVO.has(rid)) return null; const m = FVM.get(rid);
