@@ -17468,7 +17468,7 @@ const o = (NATP.P || {})[id] || {}; e.preventDefault(); C.show({ kind: 'player',
 function render() {
 carvGlobal();
 const app = $('#app');
-const sc = scroller(); const rk = tab + ':' + (tab === 'stats' ? statIdx : ''); const y = render._rk === rk ? sc.scrollTop : 0; render._rk = rk;
+const sc = scroller(); const sk = tab === 'stats' ? statIdx : ''; const y = render._t === tab ? sc.scrollTop : 0; render._np = render._t === tab && render._sk !== sk; render._t = tab; render._sk = sk;
 app.innerHTML = ''; app.style.paddingBottom = '';
 renderHead(); renderTabs();
 if (!cur) { app.append(...viewEmpty()); wireDrop(); return; }
@@ -17483,7 +17483,7 @@ const act = $('#rchips .chip[aria-pressed="true"]'); if (act) { try { const rc =
 if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' }); Array.from(app.childNodes).filter(n => n !== LIBSIDE).forEach(n => mw.appendChild(n)); app.append(mw); try { const tp = $('.top'); app.style.setProperty('--toph', ((tp && tp.offsetHeight) || 0) + 8 + 'px'); } catch (e) {} }
 applyAr();
 try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {} try { achPaint(app, d); window.__TMACHREPAINT = () => { try { if (cur) achPaint($('#app'), cur.data); } catch (e) {} }; } catch (e) {}
-sc.scrollTop = y; try { sc.style.overflowAnchor = 'none'; const gap = y - sc.scrollTop; if (gap > 2) { app.style.paddingBottom = gap + 'px'; sc.scrollTop = y; } requestAnimationFrame(() => { if (window.__TMJM) { window.__TMJM = 0; try { const rb = app.querySelector('.rbar') || app.querySelector('.rtitle'); if (rb) { let top = 0, e = $('#tabs'); while (e && e !== document.body) { const ps = getComputedStyle(e).position; if (ps === 'sticky' || ps === 'fixed') { top = e.getBoundingClientRect().bottom; break; } e = e.parentElement || (e.getRootNode && e.getRootNode().host) || null; } const dy = rb.getBoundingClientRect().top - Math.max(0, top) - 6; app.style.paddingBottom = ''; sc.scrollTop = sc.scrollTop + dy; } } catch (e) {} return; } if (Math.abs(sc.scrollTop - y) > 2) sc.scrollTop = y; }); } catch (e) {}
+sc.scrollTop = y; try { sc.style.overflowAnchor = 'none'; const gap = y - sc.scrollTop; if (gap > 2 && !render._np) { app.style.paddingBottom = gap + 'px'; sc.scrollTop = y; } requestAnimationFrame(() => { if (window.__TMJM) { window.__TMJM = 0; try { const rb = app.querySelector('.rbar') || app.querySelector('.rtitle'); if (rb) { let top = 0, e = $('#tabs'); while (e && e !== document.body) { const ps = getComputedStyle(e).position; if (ps === 'sticky' || ps === 'fixed') { top = e.getBoundingClientRect().bottom; break; } e = e.parentElement || (e.getRootNode && e.getRootNode().host) || null; } const dy = rb.getBoundingClientRect().top - Math.max(0, top) - 6; app.style.paddingBottom = ''; sc.scrollTop = sc.scrollTop + dy; } } catch (e) {} return; } if (Math.abs(sc.scrollTop - y) > 2) sc.scrollTop = y; }); } catch (e) {}
 store.set('tmv-state', { key: cur.key, tab, rIdx });
 }
 function wireDrop() {

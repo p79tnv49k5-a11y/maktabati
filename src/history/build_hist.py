@@ -741,7 +741,9 @@ rep("function luLines(T) {","function luLines(T) { const G0 = luLines0(T); const
 rep("const ln = p => { const q = String(p.pos || '').toLowerCase(); if (/goal|torw|keeper/.test(q)) return 0; if (/back|verteid|defen|sweeper|libero/.test(q)) return 1; if (/midf|mittelf/.test(q)) return 2;","const ln = p => { const q = String(p.pos || '').toLowerCase(); if (/goal|torw|keeper/.test(q)) return 0; if (/midf|mittelf/.test(q)) return 2; if (/back|verteid|defen|sweeper|libero/.test(q)) return 1;")
 
 # تبويب جديد (أو إحصائية جديدة) = من فوق، مش نفس مكان التمرير القديم (كان يطلع فاضي تحت) — 21/12
-rep("const sc = scroller(), y = sc.scrollTop;\napp.innerHTML = '';","const sc = scroller(); const rk = tab + ':' + (tab === 'stats' ? statIdx : ''); const y = render._rk === rk ? sc.scrollTop : 0; render._rk = rk;\napp.innerHTML = '';")
+rep("const sc = scroller(), y = sc.scrollTop;\napp.innerHTML = '';","const sc = scroller(); const sk = tab === 'stats' ? statIdx : ''; const y = render._t === tab ? sc.scrollTop : 0; render._np = render._t === tab && render._sk !== sk; render._t = tab; render._sk = sk;\napp.innerHTML = '';")
+
+rep("const gap = y - sc.scrollTop; if (gap > 2) {","const gap = y - sc.scrollTop; if (gap > 2 && !render._np) {")
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
