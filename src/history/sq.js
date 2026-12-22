@@ -107,8 +107,9 @@ function sqView(d) {
   const RD = window.__TMREAD;
   if (SQ.list) {
     const out = []; let ly = null;
-    L.forEach((q, i) => { if (q.yl !== ly) { ly = q.yl; out.push(h('div', { class: 'sq-ya' }, q.yl || '📊 عبر التاريخ')); } out.push(h('details', null, h('summary', null, (q.kind === 'st' ? '📖 ' : '📊 ') , bdi(q.q)), h('div', { class: 'sq-a', style: 'margin-top:6px' }, bdi(q.a)))); });
-    const rd = RD && RD.play ? h('button', { class: 'btn sm', onclick: () => RD.play(L.flatMap(q => [{ t: q.q }, { t: 'الجواب: ' + q.a }]), { title: '🧠 أسئلة ' + (B.C.short || B.C.name || '') }) }, '🎧 اسمعهم كلهم') : null;
+    const PE = []; L.forEach((q, i) => { if (q.yl !== ly) { ly = q.yl; out.push(h('div', { class: 'sq-ya' }, q.yl || '📊 عبر التاريخ')); } const sm = h('summary', null, (q.kind === 'st' ? '📖 ' : '📊 ') , bdi(q.q)), dt = h('details', null, sm, h('div', { class: 'sq-a', style: 'margin-top:6px' }, bdi(q.a))); PE.push([q, sm, dt]); out.push(dt); });
+    /* 🎧 كل سؤال مربوط بمكانه: الكبس على سؤال وهو شغّال بيقرا من عنده، والجواب بيضوّي السؤال كله */
+    const rd = RD && RD.play ? h('button', { class: 'btn sm', onclick: () => RD.play(PE.flatMap(([q, sm, dt]) => [{ t: q.q, el: sm }, { t: 'الجواب: ' + q.a, el: dt }]), { title: '🧠 أسئلة ' + (B.C.short || B.C.name || '') }) }, '🎧 اسمعهم كلهم') : null;
     return [css, h('div', { class: 'sq' }, bar, h('div', { class: 'row' }, h('b', null, L.length + ' سؤال'), h('span', { class: 'spacer' }), h('button', { class: 'btn sm', onclick: e => e.target.closest('.sq').querySelectorAll('details').forEach(x => x.open = true) }, '👁 افتح الأجوبة'), rd), h('section', { class: 'card pad sq-li' }, out))];
   }
   const q = L[SQ.i]; const K = K0;
