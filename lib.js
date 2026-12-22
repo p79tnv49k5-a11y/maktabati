@@ -16602,10 +16602,14 @@ function koBlock(d) {
     const so = h('button', { class: 'chip', onclick: () => { S.asc = !S.asc; drawList(); } }, '↕ الترتيب');
     const phb = h('button', { class: 'btn sm' }, '📷 جيب صور المدربين الناقصة');
     const list = h('div'), top = h('div', { class: 'ko-top' }), msg = h('div', { class: 'muted small' });
+    const nav = h('div', { class: 'row', style: 'gap:8px;margin:6px 0;justify-content:space-between' });
+    const goY = k => { S.y = k; sel.value = k; drawList(); };
+    const drawNav = () => { if (!S.y) { nav.replaceChildren(); return; } const yn = x => +(String(x.y).match(/\d{4}/) || [0])[0]; const O = ys.slice().sort((a, b) => yn(a) - yn(b)); const i = O.findIndex(x => x.key === S.y); const pv = O[i - 1], nx = O[i + 1]; nav.replaceChildren(pv ? h('button', { class: 'chip', onclick: () => goY(pv.key) }, '➡️ ' + pv.y) : h('span'), h('button', { class: 'chip', onclick: () => goY('') }, 'كل المواسم'), nx ? h('button', { class: 'chip', onclick: () => goY(nx.key) }, nx.y + ' ⬅️') : h('span')); };
     phb.onclick = () => { phb.disabled = true; KO.stop = false; koPh(list, true, (a, b) => { phb.textContent = '⏳ ' + a + ' / ' + b; }).then(n => { phb.textContent = '✅ خلصت (' + n + ' صورة)'; phb.disabled = false; }); };
     function drawList() {
       const nz = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
       const qq = nz(S.q.trim());
+      drawNav();
       let R = ys.filter(x => !S.y || x.key === S.y); if (S.asc) R = R.slice().reverse();
       const out = []; const cnt = new Map(); let nT = 0;
       R.forEach(x => {
@@ -16636,7 +16640,7 @@ function koBlock(d) {
         if (S.y) { const t = list.querySelector('.ko-ms[data-k="' + CSS.escape(S.y) + '"]'); if (t) { paint(t); const hd = t.previousElementSibling; setTimeout(() => (hd || t).scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } }
       }
     }
-    body.replaceChildren(chips, h('div', { class: 'ko-bar' }, q, sel, ow, so), top, list, h('div', { class: 'row', style: 'margin-top:8px;gap:8px;flex-wrap:wrap' }, phb, msg));
+    body.replaceChildren(chips, h('div', { class: 'ko-bar' }, q, sel, ow, so), nav, top, list, h('div', { class: 'row', style: 'margin-top:8px;gap:8px;flex-wrap:wrap' }, phb, msg));
     drawList();
   };
   const load = () => { body.replaceChildren(h('div', { class: 'muted small' }, '⏳ بقرأ المواسم المحفوظة…')); koSeedPh(d); koBuild(d, (a, b) => { const m = body.querySelector('.muted'); if (m) m.textContent = '⏳ بقرأ المواسم المحفوظة… ' + a + ' / ' + b; }).then(draw).catch(e => body.replaceChildren(h('div', { class: 'muted small' }, '⚠️ ما قدرت أقرأ المواسم: ' + (e && e.message || e)))); };
