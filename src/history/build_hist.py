@@ -753,5 +753,11 @@ rep("function koCard(t, r) {","function koReds(t, k) { const out = []; const two
 rep("h('div', { class: 'kc-m kc-cos' }, co(t.W), h('span'), onlyW ? h('span') : co(t.L)));","h('div', { class: 'kc-m kc-cos' }, co(t.W), h('span'), onlyW ? h('span') : co(t.L)), (() => { try { const G = koGoals(t); const rW = koReds(t, t.W.k), rL = onlyW ? null : koReds(t, t.L.k); if (!G.W.length && !(onlyW ? 0 : G.L.length) && !rW && !rL) return null; return h('div', { class: 'kc-m kc-gl', style: 'align-items:start;margin-top:4px;font-size:13px' }, h('div', null, G.W.length ? h('div', { class: 'kb-gs' }, G.W) : null, rW), h('span'), onlyW ? h('span') : h('div', null, G.L.length ? h('div', { class: 'kb-gs' }, G.L) : null, rL)); } catch (e) { return null; } })());")
 rep(".ko .kb{display:flex;gap:10px;overflow-x:auto;","@media (max-width:700px){.ko .kb{flex-direction:column!important;overflow-x:visible!important;scroll-snap-type:none!important}.ko .kb-col{flex:none!important;width:100%!important}.ko .kb-col .kb-h{font-size:16px;font-weight:800;padding:8px 2px 4px;border-bottom:2px solid var(--line)}}.ko .kb{display:flex;gap:10px;overflow-x:auto;")
 
+# المسيرة: موسم بلا تاريخ (52/53) كان ينقرا 2052 ويخربط الترتيب
+rep("+(('20'+((String(x.season||'').match(/^(\\d{2})\\//)||[])[1]||'')).replace(/^20$/,''))||0;","cvSY(x.season)||0;")
+rep("  if(R.length>1&&R[0].y>R[R.length-1].y)R.reverse();","  if(R.length>1&&R[0].y>R[R.length-1].y)R.reverse();R=R.map((r,i)=>[r,i]).sort((a,b)=>a[0].y-b[0].y||(a[0].dd&&b[0].dd?(a[0].dd<b[0].dd?-1:a[0].dd>b[0].dd?1:0):0)||a[1]-b[1]).map(a=>a[0]);for(let i=0;i+2<R.length;i++){const a=R[i],b=R[i+1],c=R[i+2];if(a.y===b.y&&!a.dd&&!b.dd&&c.f&&b.t.n!==c.f.n&&a.t.n===c.f.n){R[i]=b;R[i+1]=a}}")
+rep("function carvParse(j){","function cvSY(s){const m=String(s||'').match(/^(\\d{2})\\//);if(!m)return 0;let v=2000+(+m[1]);if(v>new Date().getFullYear()+1)v-=100;return v}\nfunction carvParse(j){")
+rep("if(c&&!force&&!(c.src==='wiki'&&!c.v2)&&","if(c&&!force&&!(c.src==='wiki'&&!c.v2)&&!(c.st||[]).some(x=>x.y>new Date().getFullYear()+1)&&")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
