@@ -16696,9 +16696,11 @@ function koPod(x, C) {
   const R = [row('🥇', F.W), row('🥈', F.L)];
   const p3 = x.p3; if (p3) { R.push(row('🥉', p3.W), row('4️⃣', p3.L)); } else S8.forEach(t => R.push(row('🥉', t.L, 'نص النهائي')));
   const yy = +(String(x.y).match(/\d{4}/) || [0])[0]; const A = KO_AW[x.cid] || {}; const aw = [['⚽ أفضل لاعب', A.b], ['🧤 أفضل حارس', A.g], ['🌱 أفضل لاعب شاب', A.y]].map(([l, m]) => m && m[yy] ? h('div', { class: 'kp-a' }, h('span', null, l + ': '), h('b', null, m[yy])) : null).filter(Boolean);
+  const awB = h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🎖 جوائز البطولة ', h('small', { class: 'muted' }, aw.length ? '(مرجحة)' : '⏳')), aw);
+  koAwArch(x, yy).then(L => { if (L && L.length) awB.replaceChildren(h('div', { class: 'kp-h' }, '🎖 جوائز البطولة ', h('small', { class: 'muted' }, '(من أرشيف الجوائز)')), ...L.map(([l, n]) => h('div', { class: 'kp-a' }, h('span', null, l + ': '), h('b', null, n)))); else if (!aw.length) awB.remove(); }).catch(() => { if (!aw.length) awB.remove(); });
   return h('div', { class: 'kp' }, h('style', null, '.ko .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 10px}.ko .kp-b{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}.ko .kp-h{font-weight:900;font-size:13px;opacity:.8;margin-bottom:4px}.ko .kp-r{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:14px;flex-wrap:wrap}.ko .kp-r+.kp-r{border-top:1px dashed var(--surface-2)}.ko .kp-m{font-size:18px;width:26px;text-align:center}.ko .kp-c{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;opacity:.8;margin-inline-start:auto}.ko .kp-c .ko-phw,.ko .kp-c .kph{width:24px;height:24px;font-size:12px}.ko .kp-a{padding:4px 0;font-size:14px}.ko .kp-a+.kp-a{border-top:1px dashed var(--surface-2)}'),
     h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🏅 المراكز ومدربينهم'), R),
-    aw.length ? h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🎖 جوائز البطولة ', h('small', { class: 'muted' }, '(مرجحة)')), aw) : null);
+    awB);
 }
 
 // 📋 كل مباريات المجموعات لموسم: جدول كل مجموعة + مبارياتها بالترتيب، والغريب معلّم (طلب المستخدم 23/12)
@@ -16755,6 +16757,16 @@ function koOdd(x) {
   x._odd = { M, L, top: [M.get('_nl'), M.get('_cs')].filter(Boolean) }; return x._odd;
 }
 function koOddBox(x) { const O = koOdd(x); if (!O.L.length && !O.top.length) return null; return h('details', { class: 'kgh' }, h('style', null, '.ko .kgh{border:2px solid #e0a800;border-radius:14px;padding:8px 10px;margin:0 0 10px;background:rgba(255,213,79,.1)}.ko .kgh summary{cursor:pointer}.ko .kgh div{font-size:13px;padding:3px 0;border-top:1px dashed rgba(224,168,0,.3)}'), h('summary', null, h('b', null, '⭐ الغريب والمميز بهالنسخة (' + (O.L.length + O.top.length) + ')')), O.top.map(t => h('div', null, h('b', null, t))), O.L.map(([g, t, b]) => h('div', null, h('span', { class: 'muted' }, g + ': '), h('b', null, t), ' — ', b))); }
+
+// 🎖 الجوائز من «أرشيف الجوائز» المحفوظ (tmAwardsCollect: المفتاح «رمز|سنة»، o.x = [[الجائزة، الشخص]])
+const KO_AWID = { FIWC: 'wc', EURO: 'euro', CL: 'cl', EL: 'el', UCOL: 'ecl', COPA: 'copa', CLI: 'lib', AFCN: 'afcon', AFAC: 'asia', GB1: 'pl', ES1: 'll', L1: 'bl', IT1: 'sa', FR1: 'l1', NL1: 'ere', TR1: 'sl', FAC: 'fac', CDR: 'cdr', DFB: 'dfb', CIT: 'cit', CGB: 'efl', ARCP: 'arab' };
+let KO_AWDB = null;
+function koAwArch(x, yy) {
+  let c = x.cid; try { c = KO_AWID[c] ? c : (TM_ALIAS()[c] || c); } catch (e) {} const aid = KO_AWID[c]; if (!aid || !yy) return Promise.resolve(null);
+  const y = /\//.test(String(x.y)) ? yy + 1 : yy;
+  if (!KO_AWDB) KO_AWDB = new Promise(res => { try { const q = indexedDB.open('tmAwardsCollect', 1); q.onupgradeneeded = () => { try { q.result.createObjectStore('c'); } catch (e) {} }; q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } });
+  return KO_AWDB.then(d => d ? new Promise(res => { try { const g = d.transaction('c').objectStore('c').get(aid + '|' + y); g.onsuccess = () => { const o = g.result; if (!o || !o.x || !o.x.length) return res(null); res(o.x.filter(z => z && z[1]).map(([l, p]) => [l, (p.a || p.e || '') + (p.x || '')])); }; g.onerror = () => res(null); } catch (e) { res(null); } }) : null);
+}
 
 // ===== 🏟 جدول «كل النهائيات» بالإحصائيات: البطل والوصيف + الملعب والدولة بدل البيت والضيف =====
 // ملاعب النهائيات من الخبرة (مرجحة): دوري الأبطال 1956–2026، الأوروبي 1998–2026 (قبل كان ذهاب وإياب)، الكونفرنس 2022–2026.
