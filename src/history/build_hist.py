@@ -770,8 +770,8 @@ rep("const hasG = m.goals.length > 0;","const hasG = m.goals.length > 0 || (m.ca
 
 # 📓 نقل المكتبة لـGoodNotes (gn.js) — طلب المستخدم 23/12
 _gn=open('mod/gn.js' if __import__('os').path.exists('mod/gn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'gn.js'),encoding='utf8').read()
-rep("window.__TMED={rec:(k,b)=>recView(k,b),",_gn+"\nwindow.__TMED={gn:()=>gnOpen(),rec:(k,b)=>recView(k,b),")
-rep("'📖 مكتبة القصص'):null,","'📖 مكتبة القصص'):null,window.__TMED?el('button',{onclick:()=>{try{window.__TMED.gn()}catch(e){}}},'📓 انقل لـGoodNotes'):null,")
+rep("window.__TMED={rec:(k,b)=>recView(k,b),",_gn+"\nwindow.__TMED={gn:o=>gnOpen(o),rec:(k,b)=>recView(k,b),")
+rep("'📖 مكتبة القصص'):null,","'📖 مكتبة القصص'):null,window.__TMED?el('button',{onclick:()=>{const er=e=>{HOST.style.display='';alert('GoodNotes: '+(e&&e.message||e))};try{Promise.resolve(window.__TMED.gn({onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})).catch(er)}catch(e){er(e)}}},'📓 انقل لـGoodNotes'):null,")
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
