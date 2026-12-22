@@ -763,5 +763,10 @@ rep("if(c&&!force&&!(c.src==='wiki'&&!c.v2)&&","if(c&&!force&&!(c.src==='wiki'&&
 rep("rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc,","let p3 = null; try { p3 = koP3(dd); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc, p3, cid: id,")
 rep("champ, TS, cols.length ? null :","champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), cols.length ? null :")
 
+# كرت المباراة: الصانع تحت كل هدف + الطرد (طلب المستخدم 23/12)
+rep("if (!by.has(k)) by.set(k, { p: g.p, mins: [] });\nby.get(k).mins.push(minTxt(g) + (g.pen ? ' (ج)' : '') + (g.og ? ' (ع)' : ''));\n});\nreturn Array.from(by.values()).map(r => h('p', null, h('span', { html: ICON_GOAL }), h('span', { 'data-pid': String(pkey(r.p)) }, bdi(r.p.name)), ' ', h('span', { class: 'm' }, r.mins.join('  '))));",
+"if (!by.has(k)) by.set(k, { p: g.p, mins: [], as: [] });\nby.get(k).mins.push(minTxt(g) + (g.pen ? ' (ج)' : '') + (g.og ? ' (ع)' : ''));\nif (g.a && g.a.name && !by.get(k).as.includes(g.a.name)) by.get(k).as.push(g.a.name);\n});\nconst RC = (m.cards || []).filter(c => c && (c.type === 'R' || c.type === '2Y') && ((c.side === 'a' || c.side === 'away') ? 'a' : 'h') === side).map(c => h('p', { style: 'color:#b3261e' }, c.type === '2Y' ? '🟨🟥 ' : '🟥 ', h('span', { 'data-pid': c.p && /^\\d+$/.test(String(c.p.id || '')) ? String(c.p.id) : null }, bdi((c.p && c.p.name) || '؟')), ' ', h('span', { class: 'm' }, minTxt(c)), c.type === '2Y' ? h('small', { class: 'muted' }, ' (إنذار ثاني)') : null));\nreturn Array.from(by.values()).map(r => h('p', null, h('span', { html: ICON_GOAL }), h('span', { 'data-pid': String(pkey(r.p)) }, bdi(r.p.name)), ' ', h('span', { class: 'm' }, r.mins.join('  ')), r.as.length ? h('small', { class: 'muted', style: 'display:block;padding-inline-start:22px;font-size:12px' }, '🅰️ ', bdi(r.as.join('، '))) : null)).concat(RC);")
+rep("const hasG = m.goals.length > 0;","const hasG = m.goals.length > 0 || (m.cards || []).some(c => c && (c.type === 'R' || c.type === '2Y'));")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

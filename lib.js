@@ -15378,10 +15378,12 @@ const by = new Map();
 m.goals.forEach(g => {
 if (!g.p || (g.side || 'h') !== side) return;
 const k = pkey(g.p);
-if (!by.has(k)) by.set(k, { p: g.p, mins: [] });
+if (!by.has(k)) by.set(k, { p: g.p, mins: [], as: [] });
 by.get(k).mins.push(minTxt(g) + (g.pen ? ' (ج)' : '') + (g.og ? ' (ع)' : ''));
+if (g.a && g.a.name && !by.get(k).as.includes(g.a.name)) by.get(k).as.push(g.a.name);
 });
-return Array.from(by.values()).map(r => h('p', null, h('span', { html: ICON_GOAL }), h('span', { 'data-pid': String(pkey(r.p)) }, bdi(r.p.name)), ' ', h('span', { class: 'm' }, r.mins.join('  '))));
+const RC = (m.cards || []).filter(c => c && (c.type === 'R' || c.type === '2Y') && ((c.side === 'a' || c.side === 'away') ? 'a' : 'h') === side).map(c => h('p', { style: 'color:#b3261e' }, c.type === '2Y' ? '🟨🟥 ' : '🟥 ', h('span', { 'data-pid': c.p && /^\d+$/.test(String(c.p.id || '')) ? String(c.p.id) : null }, bdi((c.p && c.p.name) || '؟')), ' ', h('span', { class: 'm' }, minTxt(c)), c.type === '2Y' ? h('small', { class: 'muted' }, ' (إنذار ثاني)') : null));
+return Array.from(by.values()).map(r => h('p', null, h('span', { html: ICON_GOAL }), h('span', { 'data-pid': String(pkey(r.p)) }, bdi(r.p.name)), ' ', h('span', { class: 'm' }, r.mins.join('  ')), r.as.length ? h('small', { class: 'muted', style: 'display:block;padding-inline-start:22px;font-size:12px' }, '🅰️ ', bdi(r.as.join('، '))) : null)).concat(RC);
 }
 function coachTag(m, k) { let c = cname(m.lineups && m.lineups[k] && m.lineups[k].coach); if (!c && cur && cur.data && cur.data._li) c = cur.data._li.co.get(tkey(m[k])) || ''; return c ? h('small', { class: 'coach', 'data-coach': c }, '👔 ', h('span', null, c)) : null; }
 function matchCard(m) {
@@ -15389,7 +15391,7 @@ const id = m.id || m.url || (m.home.name + m.away.name + m.date);
 const played = isPlayed(m);
 const [x, y] = played ? m.score.ft : ['', ''];
 const pen = m.score.pen ? `(${m.score.pen[0]}:${m.score.pen[1]} pen)` : '';
-const hasG = m.goals.length > 0;
+const hasG = m.goals.length > 0 || (m.cards || []).some(c => c && (c.type === 'R' || c.type === '2Y'));
 const head = h('button', { class: 'mhead', 'aria-expanded': open.has(id) ? 'true' : 'false', onclick: () => { open.has(id) ? open.delete(id) : open.add(id); render(); } },
 m._badge ? h('div', { class: 'mbadge' + (/😱/.test(m._badge) ? ' up' : '') }, m._badge) : null,
 m._mdTag ? h('div', { class: 'muted small' }, m._mdTag) : null,
