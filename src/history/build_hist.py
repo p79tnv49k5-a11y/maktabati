@@ -761,7 +761,7 @@ rep("if(c&&!force&&!(c.src==='wiki'&&!c.v2)&&","if(c&&!force&&!(c.src==='wiki'&&
 
 # الخريطة: المراكز (مع مباراة المركز الثالث) ومدربينهم + جوائز البطولة (طلب المستخدم 22/12)
 rep("rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc,","let p3 = null; try { p3 = koP3(dd); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc, p3, cid: id,")
-rep("champ, TS, cols.length ? null :","champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), cols.length ? null :")
+rep("champ, TS, cols.length ? null :","champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), (() => { try { return koOddBox(x); } catch (e) { return null; } })(), cols.length ? null :")
 
 # كرت المباراة: الصانع تحت كل هدف + الطرد (طلب المستخدم 23/12)
 rep("if (!by.has(k)) by.set(k, { p: g.p, mins: [] });\nby.get(k).mins.push(minTxt(g) + (g.pen ? ' (ج)' : '') + (g.og ? ' (ع)' : ''));\n});\nreturn Array.from(by.values()).map(r => h('p', null, h('span', { html: ICON_GOAL }), h('span', { 'data-pid': String(pkey(r.p)) }, bdi(r.p.name)), ' ', h('span', { class: 'm' }, r.mins.join('  '))));",

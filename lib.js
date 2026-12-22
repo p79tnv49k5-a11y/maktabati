@@ -16589,7 +16589,7 @@ function koBracket(x, nz, qq) {
     const pane = h('div', { class: 'kg-pane' }); const det = h('details', { class: 'kgs', open: '' }, h('summary', null, '📋 المجموعات (' + gr.length + ') · ', h('span', { class: 'muted small' }, 'الأخضر = تأهل للأدوار الإقصائية')), h('div', { class: 'kg-g' }, gr.map(g => { const c = one(g); c.onclick = () => { const was = c.classList.contains('sel'); det.querySelectorAll('.kg.sel').forEach(x => x.classList.remove('sel')); if (was || !(g.ms || []).length) { pane.replaceChildren(); return; } c.classList.add('sel'); pane.replaceChildren(h('div', { class: 'kg-mh' }, '⚽ مباريات ', bdi(String(g.n).replace(/^(Group|Gruppe|Grupo)\s*/i, 'المجموعة ')), h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); c.classList.remove('sel'); pane.replaceChildren(); } }, 'سكّر ✕')), h('div', { class: 'kg-ms' }, g.ms.map(t => { const k = koCard(t, 0); if (qq && !hit(t)) k.classList.add('dim'); return k; }))); try { koPh(pane, false); } catch (e) {} }; return c; })), pane);
     grBox = det;
   }
-  return h('div', null, champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
+  return h('div', null, champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), (() => { try { return koOddBox(x); } catch (e) { return null; } })(), cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
 }
 function koBlock(d) {
   const id = d.meta.id; if (!d.meta || !id) return null;
@@ -16714,24 +16714,47 @@ function koGrView(x) {
     const ms = (g.ms || []).map(t => {
       const m = t.ms && t.ms[0] && t.ms[0].mo; if (!m) return null; const f = koFt(m) || [0, 0]; const tot = f[0] + f[1], mg = Math.abs(f[0] - f[1]);
       const reds = (m.cards || []).filter(c => c && (c.type === 'R' || c.type === '2Y'));
-      const B = []; if (tot >= 6) B.push('🔥 ' + tot + ' أهداف'); else if (mg >= 4) B.push('💥 فوز كبير');
+      const B = (koOdd(x).M.get(m) || []).filter(b => !/^🟥/.test(b));
       if (f[0] !== f[1]) { const wk = tkey(f[0] > f[1] ? m.home : m.away), lk = tkey(f[0] > f[1] ? m.away : m.home); if (rk.get(wk) === last && rk.get(lk) === 0 && last >= 2) B.push('😱 مفاجأة: الأخير غلب الأول'); }
-      if (reds.length) B.push('🟥 ' + reds.length);
       const gl = k => (m.goals || []).filter(q => q && q.p && sd(q) === k).map(q => koAr(q.p.name) + ' ' + minTxt(q) + (q.og ? ' (ع)' : '') + (q.pen ? ' (ج)' : '')).join('، ');
       const rl = k => reds.filter(c => sd(c) === k).map(c => (c.type === '2Y' ? '🟨🟥 ' : '🟥 ') + koAr((c.p && c.p.name) || '؟') + ' ' + minTxt(c)).join('، ');
       const box = h('div', { class: 'kgm' + (B.length ? ' odd' : ''), role: 'button', onclick: e => koOpen(t, e.currentTarget) },
         h('div', { class: 'kgm-m' }, h('div', { class: 'kgm-t' }, crest(m.home, 18), h('b', null, koTm(m.home))), h('span', { class: 'kgm-s' }, h('bdi', { dir: 'rtl' }, f[0] + ' : ' + f[1])), h('div', { class: 'kgm-t a' }, h('b', null, koTm(m.away)), crest(m.away, 18))),
         (gl('h') || gl('a') || rl('h') || rl('a')) ? h('div', { class: 'kgm-g' }, h('div', null, gl('h'), rl('h') ? h('div', { class: 'kgm-r' }, rl('h')) : null), h('div', null, gl('a'), rl('a') ? h('div', { class: 'kgm-r' }, rl('a')) : null)) : null,
         B.length ? h('div', { class: 'kgm-b' }, B.join(' · ')) : null);
-      if (B.length) HL.push([gN(g), koTm(m.home) + ' ' + f[0] + '–' + f[1] + ' ' + koTm(m.away), B.join(' · ')]);
       return box;
     }).filter(Boolean);
     return h('div', { class: 'kgv' }, h('div', { class: 'kg-h' }, bdi(gN(g))), tbl, ms.length ? h('div', { class: 'kgms' }, ms) : null);
   });
   const css = h('style', null, '.ko .kgw{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ko .kgv{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--surface)}.ko .kgv .kg-h{font-size:15px;margin-bottom:4px}.ko .kgt .kg-r{grid-template-columns:16px 18px 1fr 30px 24px}.ko .kgms{margin-top:6px;display:flex;flex-direction:column;gap:5px}.ko .kgm{border:1px solid var(--surface-2);border-radius:10px;padding:5px 7px;cursor:pointer}.ko .kgm.odd{border-color:#e0a800;background:rgba(255,213,79,.12)}.ko .kgm-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.ko .kgm-t{display:flex;align-items:center;gap:4px;min-width:0;font-size:13px}.ko .kgm-t.a{justify-content:flex-end}.ko .kgm-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ko .kgm-s{font-weight:900;font-variant-numeric:tabular-nums;background:var(--surface-2);border-radius:999px;padding:2px 9px;font-size:14px}.ko .kgm-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;opacity:.8;margin-top:3px;line-height:1.5}.ko .kgm-g>div+div{text-align:end}.ko .kgm-r{color:#b3261e}.ko .kgm-b{font-size:11.5px;font-weight:800;color:#8a6100;margin-top:3px}.ko .kgh{border:2px solid #e0a800;border-radius:14px;padding:8px 10px;margin:0 0 10px;background:rgba(255,213,79,.1)}.ko .kgh div{font-size:13px;padding:2px 0}');
-  const hl = HL.length ? h('div', { class: 'kgh' }, h('b', null, '⭐ الغريب والمميز بالمجموعات (' + HL.length + ')'), HL.map(([g, t, b]) => h('div', null, h('span', { class: 'muted' }, g + ': '), h('b', null, t), ' — ', b))) : null;
+  const hl = koOddBox(x);
   return h('div', null, css, hl, h('div', { class: 'kgw' }, cards), h('div', { class: 'muted small', style: 'margin-top:6px' }, 'الأخضر = تأهل · 👆 اكبس على أي مباراة بتفتح كاملة'));
 }
+
+// ⭐ غرائب الموسم: هاتريك، فوز كبير، مهرجان أهداف، طرد، مفاجأة، والخسارة الوحيدة للبطل أو الأهداف القليلة اللي استقبلها (طلب المستخدم 23/12)
+function koOdd(x) {
+  if (x._odd) return x._odd; const M = new Map(); const L = [];
+  const sd = g => (g.side === 'a' || g.side === 'away') ? 'a' : 'h';
+  const all = []; (x.gr || []).forEach(g => (g.ms || []).forEach(t => { const m = t.ms && t.ms[0] && t.ms[0].mo; if (m) all.push([m, String(g.n).replace(/^(Group|Gruppe|Grupo)\s*/i, 'المجموعة ')]); }));
+  const RL = { 5: 'دور الـ32', 6: 'دور الـ16', 7: 'ربع النهائي', 8: 'نص النهائي', 9: 'النهائي' };
+  [5, 6, 7, 8, 9].forEach(r => ((x.R[r] && x.R[r].ties) || []).forEach(t => (t.ms || []).forEach(z => { if (z.mo) all.push([z.mo, RL[r]]); })));
+  const add = (m, b) => { if (!M.has(m)) M.set(m, []); M.get(m).push(b); };
+  all.forEach(([m]) => { const f = koFt(m); if (!f) return; const tot = f[0] + f[1], mg = Math.abs(f[0] - f[1]);
+    const P = new Map(); (m.goals || []).forEach(g => { if (!g || !g.p || g.og) return; const k = String(g.p.id || g.p.name); const o = P.get(k) || { n: 0, nm: g.p.name }; o.n++; P.set(k, o); });
+    P.forEach(o => { if (o.n >= 3) add(m, (o.n >= 4 ? '🎩 ' + o.n + ' أهداف لـ' : '🎩 هاتريك ') + koAr(o.nm)); });
+    if (tot >= 6) add(m, '🔥 ' + tot + ' أهداف'); else if (mg >= 4) add(m, '💥 فوز كبير');
+    const reds = (m.cards || []).filter(c => c && (c.type === 'R' || c.type === '2Y')); if (reds.length) add(m, '🟥 طرد ' + reds.map(c => koAr((c.p && c.p.name) || '؟')).join('، ')); });
+  const F = x.R[9] && x.R[9].ties && x.R[9].ties[0];
+  if (F && F.w) { const ck = F.W.k, cn = koTm(F.W.t); const CM = all.filter(([m]) => tkey(m.home) === ck || tkey(m.away) === ck);
+    const res = CM.map(([m]) => { const f = koFt(m); if (!f) return null; const h0 = tkey(m.home) === ck; const fo = h0 ? f[0] : f[1], ag = h0 ? f[1] : f[0]; return { m, fo, ag }; }).filter(Boolean);
+    const lost = res.filter(o => o.fo < o.ag), conc = res.reduce((n, o) => n + o.ag, 0);
+    if (lost.length === 1) add(lost[0].m, '⭐ الخسارة الوحيدة للبطل ' + cn); else if (!lost.length && res.length >= 4) M.set('_nl', '⭐ البطل ' + cn + ' ما خسر ولا مباراة');
+    if (res.length >= 4 && conc <= 4) res.filter(o => o.ag > 0).forEach(o => add(o.m, '⭐ البطل ' + cn + ' استقبل ' + conc + (conc === 1 ? ' هدف بس' : ' أهداف بس') + ' بكل البطولة، هاد منهم'));
+    if (res.length >= 4 && conc === 0) M.set('_cs', '⭐ البطل ' + cn + ' ما استقبل ولا هدف'); }
+  all.forEach(([m, w]) => { const b = M.get(m); if (b) { const f = koFt(m) || [0, 0]; L.push([w, koTm(m.home) + ' ' + f[0] + '–' + f[1] + ' ' + koTm(m.away), b.join(' · ')]); } });
+  x._odd = { M, L, top: [M.get('_nl'), M.get('_cs')].filter(Boolean) }; return x._odd;
+}
+function koOddBox(x) { const O = koOdd(x); if (!O.L.length && !O.top.length) return null; return h('details', { class: 'kgh' }, h('style', null, '.ko .kgh{border:2px solid #e0a800;border-radius:14px;padding:8px 10px;margin:0 0 10px;background:rgba(255,213,79,.1)}.ko .kgh summary{cursor:pointer}.ko .kgh div{font-size:13px;padding:3px 0;border-top:1px dashed rgba(224,168,0,.3)}'), h('summary', null, h('b', null, '⭐ الغريب والمميز بهالنسخة (' + (O.L.length + O.top.length) + ')')), O.top.map(t => h('div', null, h('b', null, t))), O.L.map(([g, t, b]) => h('div', null, h('span', { class: 'muted' }, g + ': '), h('b', null, t), ' — ', b))); }
 
 // ===== 🏟 جدول «كل النهائيات» بالإحصائيات: البطل والوصيف + الملعب والدولة بدل البيت والضيف =====
 // ملاعب النهائيات من الخبرة (مرجحة): دوري الأبطال 1956–2026، الأوروبي 1998–2026 (قبل كان ذهاب وإياب)، الكونفرنس 2022–2026.
