@@ -161,7 +161,7 @@ function koMini(t, onlyW) {
 function koBracket(x, nz, qq) {
   const C = koOrder(x); const lab = { 5: 'دور الـ32', 6: 'دور الـ16', 7: 'ربع النهائي', 8: 'نص النهائي', 9: '🏆 النهائي' };
   const hit = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
-  const cols = [5, 6, 7, 8, 9].filter(r => C[r].length).map(r => h('div', { class: 'kb-col r' + r + (C[r].length > 4 ? ' many' : '') }, h('div', { class: 'kb-h' }, lab[r] + (C[r].length > 4 ? ' (' + C[r].length + ')' : '')), h('div', { class: 'kb-l' }, C[r].map(t => { const c = koCard(t, r); if (!hit(t)) c.classList.add('dim'); return c; }))));
+  const cols = [5, 6, 7, 8, 9].filter(r => C[r].length).map(r => h('div', { class: 'kb-col r' + r + (C[r].length > 8 ? ' many' : '') }, h('div', { class: 'kb-h' }, lab[r] + (C[r].length > 8 ? ' (' + C[r].length + ')' : '')), h('div', { class: 'kb-l' }, C[r].map(t => { const c = koCard(t, r); if (!hit(t)) c.classList.add('dim'); return c; }))));
   const F = C[9][0]; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, F.st)) : null) : null;
   const KO6 = new Set(); [5, 6, 7, 8, 9].forEach(r => (C[r] || []).forEach(t => { KO6.add(t.W.k); KO6.add(t.L.k); }));
   const gr = (x.gr || []).filter(g => g.rows.length >= 2).slice().sort((a, b) => String(a.n).localeCompare(String(b.n), 'en', { numeric: true }));
