@@ -16600,8 +16600,8 @@ function koBlock(d) {
   const head = h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, '⚽ الأدوار الإقصائية: المباريات والمدربين'), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, nSeas + ' موسم محفوظ'));
   box.append(css, head, body);
   const draw = data => {
-    const chips = h('div', { class: 'statchips' }, [[-1, '🗺 الخريطة'], [0, '⚽ كل الأدوار (32/16 ← النهائي)']].concat(KOC_R).map(([r, lab]) => h('button', { class: 'chip', 'aria-pressed': S.r === r ? 'true' : 'false', onclick: () => { S.r = r; draw(data); } }, lab)));
-    const ys = data.rows.filter(x => S.r > 0 ? x.R[S.r] : [5, 6, 7, 8, 9].some(r => x.R[r]) || (S.r < 0 && (x.gr || []).some(g => (g.rows || []).length >= 2)));
+    const chips = h('div', { class: 'statchips' }, [[-1, '🗺 الخريطة'], [-2, '📋 المجموعات'], [0, '⚽ كل الأدوار (32/16 ← النهائي)']].concat(KOC_R).map(([r, lab]) => h('button', { class: 'chip', 'aria-pressed': S.r === r ? 'true' : 'false', onclick: () => { S.r = r; draw(data); } }, lab)));
+    const ys = data.rows.filter(x => S.r === -2 ? (x.gr || []).some(g => (g.rows || []).length >= 2) : S.r > 0 ? x.R[S.r] : [5, 6, 7, 8, 9].some(r => x.R[r]) || (S.r < 0 && (x.gr || []).some(g => (g.rows || []).length >= 2)));
     if (S.y && !ys.some(x => x.key === S.y)) S.y = '';
     const sel = h('select', { 'aria-label': 'الموسم', onchange: e => { S.y = e.target.value; drawList(); } }, h('option', { value: '' }, 'كل المواسم (' + ys.length + ')'), ys.map(x => { const o = h('option', { value: x.key }, x.y); if (x.key === S.y) o.selected = true; return o; }));
     const q = h('input', { type: 'search', placeholder: 'دوّر: مدرب أو فريق (عربي أو English)', value: S.q, oninput: e => { S.q = e.target.value; drawList(); } });
@@ -16640,7 +16640,7 @@ function koBlock(d) {
       msg.textContent = nT + (S.r === 9 ? ' نهائي' : ' مواجهة') + (S.r > 0 ? '' : ' (دور 16 وربع ونص ونهائي)') + (S.r < 0 ? ' · كل المواسم تحت بعض، اختار موسم من القائمة لتنط عليه، واسحب كل خريطة يمين وشمال' : '') + ' من ' + ys.length + ' موسم. الفايز محسوب من الدور اللي بعده أو من النتيجة. الصورة من ترانسفيرماركت.';
       koPh(list, false); try { photoFill(list); } catch (e) {}
       if (S.r < 0) {
-        const paint = el => { if (el._done) return; el._done = 1; el.replaceChildren(koBracket(el._x, qq ? nz : null, qq)); el.style.minHeight = ''; koPh(el, false); try { photoFill(el); } catch (e) {} };
+        const paint = el => { if (el._done) return; el._done = 1; el.replaceChildren(S.r === -2 ? koGrView(el._x) : koBracket(el._x, qq ? nz : null, qq)); el.style.minHeight = ''; koPh(el, false); try { photoFill(el); } catch (e) {} };
         const slots = [...list.querySelectorAll('.ko-ms')];
         if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); } }), { rootMargin: '900px 0px' }); slots.forEach(el => io.observe(el)); } else slots.forEach(paint);
         slots.slice(0, 2).forEach(paint);
@@ -16699,6 +16699,38 @@ function koPod(x, C) {
   return h('div', { class: 'kp' }, h('style', null, '.ko .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 10px}.ko .kp-b{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}.ko .kp-h{font-weight:900;font-size:13px;opacity:.8;margin-bottom:4px}.ko .kp-r{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:14px;flex-wrap:wrap}.ko .kp-r+.kp-r{border-top:1px dashed var(--surface-2)}.ko .kp-m{font-size:18px;width:26px;text-align:center}.ko .kp-c{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;opacity:.8;margin-inline-start:auto}.ko .kp-c .ko-phw,.ko .kp-c .kph{width:24px;height:24px;font-size:12px}.ko .kp-a{padding:4px 0;font-size:14px}.ko .kp-a+.kp-a{border-top:1px dashed var(--surface-2)}'),
     h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🏅 المراكز ومدربينهم'), R),
     aw.length ? h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🎖 جوائز البطولة ', h('small', { class: 'muted' }, '(مرجحة)')), aw) : null);
+}
+
+// 📋 كل مباريات المجموعات لموسم: جدول كل مجموعة + مبارياتها بالترتيب، والغريب معلّم (طلب المستخدم 23/12)
+function koGrView(x) {
+  const KO6 = new Set(); [5, 6, 7, 8, 9].forEach(r => ((x.R[r] && x.R[r].ties) || []).forEach(t => { KO6.add(t.W.k); KO6.add(t.L.k); }));
+  const gr = (x.gr || []).filter(g => (g.rows || []).length >= 2).slice().sort((a, b) => String(a.n).localeCompare(String(b.n), 'en', { numeric: true }));
+  const gN = g => String(g.n).replace(/^(Group|Gruppe|Grupo)\s*/i, 'المجموعة ');
+  const sd = g => (g.side === 'a' || g.side === 'away') ? 'a' : 'h';
+  const HL = [];
+  const cards = gr.map(g => {
+    const rk = new Map(g.rows.map((r, i) => [tkey(r.team), i])); const last = g.rows.length - 1;
+    const tbl = h('div', { class: 'kgt' }, g.rows.map(r => h('div', { class: 'kg-r' + (KO6.has(tkey(r.team)) ? ' q' : '') }, h('span', { class: 'kg-k' }, r.rank), crest(r.team, 16), h('span', { class: 'kg-n' }, koTm(r.team)), h('small', { class: 'muted' }, r.gd != null && r.gd !== '' ? (r.gd > 0 ? '+' : '') + r.gd : ''), h('b', null, r.pts == null ? '' : r.pts))));
+    const ms = (g.ms || []).map(t => {
+      const m = t.ms && t.ms[0] && t.ms[0].mo; if (!m) return null; const f = koFt(m) || [0, 0]; const tot = f[0] + f[1], mg = Math.abs(f[0] - f[1]);
+      const reds = (m.cards || []).filter(c => c && (c.type === 'R' || c.type === '2Y'));
+      const B = []; if (tot >= 6) B.push('🔥 ' + tot + ' أهداف'); else if (mg >= 4) B.push('💥 فوز كبير');
+      if (f[0] !== f[1]) { const wk = tkey(f[0] > f[1] ? m.home : m.away), lk = tkey(f[0] > f[1] ? m.away : m.home); if (rk.get(wk) === last && rk.get(lk) === 0 && last >= 2) B.push('😱 مفاجأة: الأخير غلب الأول'); }
+      if (reds.length) B.push('🟥 ' + reds.length);
+      const gl = k => (m.goals || []).filter(q => q && q.p && sd(q) === k).map(q => koAr(q.p.name) + ' ' + minTxt(q) + (q.og ? ' (ع)' : '') + (q.pen ? ' (ج)' : '')).join('، ');
+      const rl = k => reds.filter(c => sd(c) === k).map(c => (c.type === '2Y' ? '🟨🟥 ' : '🟥 ') + koAr((c.p && c.p.name) || '؟') + ' ' + minTxt(c)).join('، ');
+      const box = h('div', { class: 'kgm' + (B.length ? ' odd' : ''), role: 'button', onclick: e => koOpen(t, e.currentTarget) },
+        h('div', { class: 'kgm-m' }, h('div', { class: 'kgm-t' }, crest(m.home, 18), h('b', null, koTm(m.home))), h('span', { class: 'kgm-s' }, h('bdi', { dir: 'rtl' }, f[0] + ' : ' + f[1])), h('div', { class: 'kgm-t a' }, h('b', null, koTm(m.away)), crest(m.away, 18))),
+        (gl('h') || gl('a') || rl('h') || rl('a')) ? h('div', { class: 'kgm-g' }, h('div', null, gl('h'), rl('h') ? h('div', { class: 'kgm-r' }, rl('h')) : null), h('div', null, gl('a'), rl('a') ? h('div', { class: 'kgm-r' }, rl('a')) : null)) : null,
+        B.length ? h('div', { class: 'kgm-b' }, B.join(' · ')) : null);
+      if (B.length) HL.push([gN(g), koTm(m.home) + ' ' + f[0] + '–' + f[1] + ' ' + koTm(m.away), B.join(' · ')]);
+      return box;
+    }).filter(Boolean);
+    return h('div', { class: 'kgv' }, h('div', { class: 'kg-h' }, bdi(gN(g))), tbl, ms.length ? h('div', { class: 'kgms' }, ms) : null);
+  });
+  const css = h('style', null, '.ko .kgw{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ko .kgv{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--surface)}.ko .kgv .kg-h{font-size:15px;margin-bottom:4px}.ko .kgt .kg-r{grid-template-columns:16px 18px 1fr 30px 24px}.ko .kgms{margin-top:6px;display:flex;flex-direction:column;gap:5px}.ko .kgm{border:1px solid var(--surface-2);border-radius:10px;padding:5px 7px;cursor:pointer}.ko .kgm.odd{border-color:#e0a800;background:rgba(255,213,79,.12)}.ko .kgm-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.ko .kgm-t{display:flex;align-items:center;gap:4px;min-width:0;font-size:13px}.ko .kgm-t.a{justify-content:flex-end}.ko .kgm-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ko .kgm-s{font-weight:900;font-variant-numeric:tabular-nums;background:var(--surface-2);border-radius:999px;padding:2px 9px;font-size:14px}.ko .kgm-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;opacity:.8;margin-top:3px;line-height:1.5}.ko .kgm-g>div+div{text-align:end}.ko .kgm-r{color:#b3261e}.ko .kgm-b{font-size:11.5px;font-weight:800;color:#8a6100;margin-top:3px}.ko .kgh{border:2px solid #e0a800;border-radius:14px;padding:8px 10px;margin:0 0 10px;background:rgba(255,213,79,.1)}.ko .kgh div{font-size:13px;padding:2px 0}');
+  const hl = HL.length ? h('div', { class: 'kgh' }, h('b', null, '⭐ الغريب والمميز بالمجموعات (' + HL.length + ')'), HL.map(([g, t, b]) => h('div', null, h('span', { class: 'muted' }, g + ': '), h('b', null, t), ' — ', b))) : null;
+  return h('div', null, css, hl, h('div', { class: 'kgw' }, cards), h('div', { class: 'muted small', style: 'margin-top:6px' }, 'الأخضر = تأهل · 👆 اكبس على أي مباراة بتفتح كاملة'));
 }
 
 // ===== 🏟 جدول «كل النهائيات» بالإحصائيات: البطل والوصيف + الملعب والدولة بدل البيت والضيف =====
