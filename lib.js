@@ -16482,7 +16482,7 @@ async function koBuild(d, prog) {
     i++; if (prog && (i % 3 === 1 || i === L.length)) prog(i, L.length);
     let rec = null; try { rec = (cur && cur.key === x.key) ? cur : await idb.get(x.key); } catch (e) {}
     const dd = rec && rec.data; if (!dd || !dd.matches || !dd.matches.length) continue;
-    const s = koSeason(dd); let gr = []; try { gr = koGroups(dd); koGrpMs(dd, gr); } catch (e) {} let sc = []; try { sc = koTop(dd); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc, nt: (() => { try { return isNTtour(dd); } catch (e) { return false; } })() });
+    const s = koSeason(dd); let gr = []; try { gr = koGroups(dd); koGrpMs(dd, gr); } catch (e) {} let sc = []; try { sc = koTop(dd); } catch (e) {} let p3 = null; try { p3 = koP3(dd); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc, p3, cid: id, nt: (() => { try { return isNTtour(dd); } catch (e) { return false; } })() });
     if (i % 4 === 0) await new Promise(r => setTimeout(r, 0));
   }
   rows.sort((a, b) => b.n - a.n); const o = { sig, rows, at: Date.now() }; KO.cache.set(id, o); return o;
@@ -16587,7 +16587,7 @@ function koBracket(x, nz, qq) {
     const pane = h('div', { class: 'kg-pane' }); const det = h('details', { class: 'kgs', open: '' }, h('summary', null, '📋 المجموعات (' + gr.length + ') · ', h('span', { class: 'muted small' }, 'الأخضر = تأهل للأدوار الإقصائية')), h('div', { class: 'kg-g' }, gr.map(g => { const c = one(g); c.onclick = () => { const was = c.classList.contains('sel'); det.querySelectorAll('.kg.sel').forEach(x => x.classList.remove('sel')); if (was || !(g.ms || []).length) { pane.replaceChildren(); return; } c.classList.add('sel'); pane.replaceChildren(h('div', { class: 'kg-mh' }, '⚽ مباريات ', bdi(String(g.n).replace(/^(Group|Gruppe|Grupo)\s*/i, 'المجموعة ')), h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); c.classList.remove('sel'); pane.replaceChildren(); } }, 'سكّر ✕')), h('div', { class: 'kg-ms' }, g.ms.map(t => { const k = koCard(t, 0); if (qq && !hit(t)) k.classList.add('dim'); return k; }))); try { koPh(pane, false); } catch (e) {} }; return c; })), pane);
     grBox = det;
   }
-  return h('div', null, champ, TS, cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
+  return h('div', null, champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), cols.length ? null : h('div', { class: 'muted small', style: 'margin:4px 2px' }, 'ℹ️ هالنسخة كانت مجموعات بس بدون أدوار إقصائية، فالبطل حسب ترتيب المجموعة الأخيرة.'), grBox, cols.length ? h('div', { class: 'kb' }, cols) : null);
 }
 function koBlock(d) {
   const id = d.meta.id; if (!d.meta || !id) return null;
@@ -16673,6 +16673,30 @@ function thFill(root, d) {
 function thWatch(anchor, d) {
   let tries = 0; const go = () => { const p = anchor.parentNode; if (!p) { if (++tries < 40) setTimeout(go, 150); return; } thFill(p, d); let tm = 0; try { const mo = new MutationObserver(() => { if (!anchor.isConnected) { mo.disconnect(); return; } clearTimeout(tm); tm = setTimeout(() => thFill(p, d), 250); }); mo.observe(p, { childList: true, subtree: true }); } catch (e) {} };
   setTimeout(go, 0);
+}
+// 🏅 المراكز وجوائز البطولة براس كل موسم بالخريطة (طلب المستخدم 22/12). الجوائز من الخبرة = مرجحة
+const KO_AW = {
+  FIWC: { b: { 1930: 'خوسيه ناساتزي', 1934: 'جوزيبي مياتزا', 1938: 'ليونيداس', 1950: 'زيزينيو', 1954: 'فيرينتس بوشكاش', 1958: 'ديدي', 1962: 'غارينشا', 1966: 'بوبي تشارلتون', 1970: 'بيليه', 1974: 'يوهان كرويف', 1978: 'ماريو كيمبس', 1982: 'باولو روسي', 1986: 'دييغو مارادونا', 1990: 'سالفاتوري سكيلاتشي', 1994: 'روماريو', 1998: 'رونالدو', 2002: 'أوليفر كان', 2006: 'زين الدين زيدان', 2010: 'دييغو فورلان', 2014: 'ليونيل ميسي', 2018: 'لوكا مودريتش', 2022: 'ليونيل ميسي' },
+    g: { 1994: 'ميشيل بريدوم', 1998: 'فابيان بارتيز', 2002: 'أوليفر كان', 2006: 'جانلويجي بوفون', 2010: 'إيكر كاسياس', 2014: 'مانويل نوير', 2018: 'تيبو كورتوا', 2022: 'إيميليانو مارتينيز' },
+    y: { 1958: 'بيليه', 1962: 'فلوريان ألبرت', 1966: 'فرانز بيكنباور', 1970: 'تيوفيلو كوبياس', 1974: 'فلاديسلاف جمودا', 1978: 'أنطونيو كابريني', 1982: 'مانويل أموروس', 1986: 'إنزو شيفو', 1990: 'روبرت بروسينيتشكي', 1994: 'مارك أوفرمارس', 1998: 'مايكل أوين', 2002: 'لاندون دونوفان', 2006: 'لوكاس بودولسكي', 2010: 'توماس مولر', 2014: 'بول بوغبا', 2018: 'كيليان مبابي', 2022: 'إنزو فيرنانديز' } },
+  EURO: { b: { 1996: 'ماتياس زامر', 2000: 'زين الدين زيدان', 2004: 'ثيودوروس زاغوراكيس', 2008: 'تشافي', 2012: 'أندريس إنييستا', 2016: 'أنطوان غريزمان', 2020: 'جانلويجي دوناروما', 2024: 'رودري' },
+    y: { 2016: 'ريناتو سانشيز', 2020: 'بيدري', 2024: 'لامين يامال' } }
+};
+function koP3(dd) {
+  const m = (dd.matches || []).find(m => m && m.home && m.away && /third|3rd|3\.\s*platz|spiel um platz 3|tercer|place/i.test(String(m.round || '')) && !/group|gruppe/i.test(String(m.round || '')));
+  if (!m) return null; const t = koTie1(m); if (!t) return null; const p = koPen(m);
+  if (!t.w && p && p[0] !== p[1]) { const hw = p[0] > p[1]; const H = tkey(m.home) === t.W.k ? t.W : t.L, A = H === t.W ? t.L : t.W; t.W = hw ? H : A; t.L = hw ? A : H; t.w = true; }
+  return t.w ? t : null;
+}
+function koPod(x, C) {
+  const F = C[9] && C[9][0]; if (!F || !F.w) return null; const S8 = (C[8] || []).filter(t => t.w);
+  const row = (md, s, lab) => h('div', { class: 'kp-r' }, h('span', { class: 'kp-m' }, md), crest(s.t, 22), h('b', null, koTm(s.t)), lab ? h('small', { class: 'muted' }, lab) : null, s.co ? h('span', { class: 'kp-c' }, h('span', { class: 'ko-phw', 'data-kco': s.co }, '👔'), h('span', null, koAr(s.co))) : null);
+  const R = [row('🥇', F.W), row('🥈', F.L)];
+  const p3 = x.p3; if (p3) { R.push(row('🥉', p3.W), row('4️⃣', p3.L)); } else S8.forEach(t => R.push(row('🥉', t.L, 'نص النهائي')));
+  const yy = +(String(x.y).match(/\d{4}/) || [0])[0]; const A = KO_AW[x.cid] || {}; const aw = [['⚽ أفضل لاعب', A.b], ['🧤 أفضل حارس', A.g], ['🌱 أفضل لاعب شاب', A.y]].map(([l, m]) => m && m[yy] ? h('div', { class: 'kp-a' }, h('span', null, l + ': '), h('b', null, m[yy])) : null).filter(Boolean);
+  return h('div', { class: 'kp' }, h('style', null, '.ko .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 10px}.ko .kp-b{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}.ko .kp-h{font-weight:900;font-size:13px;opacity:.8;margin-bottom:4px}.ko .kp-r{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:14px;flex-wrap:wrap}.ko .kp-r+.kp-r{border-top:1px dashed var(--surface-2)}.ko .kp-m{font-size:18px;width:26px;text-align:center}.ko .kp-c{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;opacity:.8;margin-inline-start:auto}.ko .kp-c .ko-phw,.ko .kp-c .kph{width:24px;height:24px;font-size:12px}.ko .kp-a{padding:4px 0;font-size:14px}.ko .kp-a+.kp-a{border-top:1px dashed var(--surface-2)}'),
+    h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🏅 المراكز ومدربينهم'), R),
+    aw.length ? h('div', { class: 'kp-b' }, h('div', { class: 'kp-h' }, '🎖 جوائز البطولة ', h('small', { class: 'muted' }, '(مرجحة)')), aw) : null);
 }
 
 // ===== 🏟 جدول «كل النهائيات» بالإحصائيات: البطل والوصيف + الملعب والدولة بدل البيت والضيف =====

@@ -759,5 +759,9 @@ rep("  if(R.length>1&&R[0].y>R[R.length-1].y)R.reverse();","  if(R.length>1&&R[0
 rep("function carvParse(j){","function cvSY(s){const m=String(s||'').match(/^(\\d{2})\\//);if(!m)return 0;let v=2000+(+m[1]);if(v>new Date().getFullYear()+1)v-=100;return v}\nfunction carvParse(j){")
 rep("if(c&&!force&&!(c.src==='wiki'&&!c.v2)&&","if(c&&!force&&!(c.src==='wiki'&&!c.v2)&&!(c.st||[]).some(x=>x.y>new Date().getFullYear()+1)&&")
 
+# الخريطة: المراكز (مع مباراة المركز الثالث) ومدربينهم + جوائز البطولة (طلب المستخدم 22/12)
+rep("rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc,","let p3 = null; try { p3 = koP3(dd); } catch (e) {} rows.push({ key: x.key, y: koYear(dd.meta), n: +dd.meta.season || 0, R: s, gr, sc, p3, cid: id,")
+rep("champ, TS, cols.length ? null :","champ, TS, (() => { try { return koPod(x, C); } catch (e) { return null; } })(), cols.length ? null :")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
