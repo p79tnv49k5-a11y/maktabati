@@ -4638,11 +4638,11 @@ const gnE=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const GN_LAB={h:'المستضيف',n:'عدد الفرق',f:'النهائي',c:'مدرب البطل',s:'الهداف',w:'البطل',r:'الوصيف'};
 // كل نسخة ← أسطر (نوع، نص) بنفس ترتيب القصة
 function gnLines(s){const L=[];const lab=Object.assign({},GN_LAB,s.lab||{});const add=(k,t)=>{t=String(t==null?'':t).trim();if(t)L.push([k,t])};
-  add('hk',s.hk);['h','n','w','r','f','c','s'].forEach(k=>{if(s[k]!=null&&typeof s[k]!=='object')add('i',lab[k]+': '+s[k])});if(s.vn)add('i','🏟 النهائي: '+s.vn);
+  add('hk',s.hk);['h','n','w','r','f','c','s'].forEach(k=>{if(s[k]!=null&&typeof s[k]!=='object')add('i',lab[k]+': '+s[k])});if(s.vn&&!L.some(l=>/🏟/.test(l[1])))add('i','🏟 النهائي: '+s.vn);
   if(s.kw)add('kw','🔑 '+(Array.isArray(s.kw)?s.kw.join(' · '):s.kw));add('st',s.st);
   (s.fx||[]).forEach(t=>add('fx',typeof t==='string'?t:t&&t.t));(s.ev||[]).forEach(e=>add('ev',typeof e==='string'?e:e&&e.t));(s.ln||[]).forEach(t=>add('ln',typeof t==='string'?t:t&&t.t));
   (s.qa||[]).forEach(q=>{if(Array.isArray(q))add('qa',q[0]+'\n'+q[1])});return L}
-function gnAll(){const keys=Object.keys(EDST).sort((a,b)=>{const i=HSORD.indexOf(a),j=HSORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});const out=[];
+function gnAll(){const TOP=['FIWC','EURO','CL','COPA','EL','KLUB','AFCN','AFAC','ARCP','GULF'];const rk=k=>{const t=TOP.indexOf(k);if(t>=0)return t;const i=HSORD.indexOf(k);return 20+(i<0?99:i)};const keys=Object.keys(EDST).sort((a,b)=>rk(a)-rk(b));const out=[];
   keys.forEach(k=>{const C=EDST[k];const ys=Object.keys(C.ed||{}).map(Number).sort((a,b)=>a-b);const E=[];ys.forEach(y=>{const s=edByYear(y).find(o=>o.k===k);if(!s)return;let st=false;try{st=edStar(s)}catch(e){}E.push({id:k+'|'+y,t:s.compName+' '+s.yl,st,L:gnLines(s)})});if(E.length)out.push({k,name:C.name,E})});return out}
 function gnHtml(comps,title,upd){const blk=([k,t])=>{const x=gnE(t);if(k==='hk')return '<p class="hk">'+x+'</p>';if(k==='i')return '<div class="i">'+x+'</div>';if(k==='kw')return '<p class="kw">'+x+'</p>';if(k==='st')return '<p class="st">'+x+'</p>';if(k==='qa'){const [q,a]=String(t).split('\n');return '<div class="qa"><b>❓ '+gnE(q)+'</b><br>✅ '+gnE(a)+'</div>'}return '<li class="'+k+'">'+x+'</li>'};
   const sec=L=>{let o='',ul='';L.forEach(l=>{if(/^(fx|ev|ln)$/.test(l[0])){ul+=blk(l)}else{if(ul){o+='<ul>'+ul+'</ul>';ul=''}o+=blk(l)}});if(ul)o+='<ul>'+ul+'</ul>';return o};
