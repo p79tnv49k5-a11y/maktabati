@@ -768,5 +768,10 @@ rep("if (!by.has(k)) by.set(k, { p: g.p, mins: [] });\nby.get(k).mins.push(minTx
 "if (!by.has(k)) by.set(k, { p: g.p, mins: [], as: [] });\nby.get(k).mins.push(minTxt(g) + (g.pen ? ' (ج)' : '') + (g.og ? ' (ع)' : ''));\nif (g.a && g.a.name && !by.get(k).as.includes(g.a.name)) by.get(k).as.push(g.a.name);\n});\nconst RC = (m.cards || []).filter(c => c && (c.type === 'R' || c.type === '2Y') && ((c.side === 'a' || c.side === 'away') ? 'a' : 'h') === side).map(c => h('p', { style: 'color:#b3261e' }, c.type === '2Y' ? '🟨🟥 ' : '🟥 ', h('span', { 'data-pid': c.p && /^\\d+$/.test(String(c.p.id || '')) ? String(c.p.id) : null }, bdi((c.p && c.p.name) || '؟')), ' ', h('span', { class: 'm' }, minTxt(c)), c.type === '2Y' ? h('small', { class: 'muted' }, ' (إنذار ثاني)') : null));\nreturn Array.from(by.values()).map(r => h('p', null, h('span', { html: ICON_GOAL }), h('span', { 'data-pid': String(pkey(r.p)) }, bdi(r.p.name)), ' ', h('span', { class: 'm' }, r.mins.join('  ')), r.as.length ? h('small', { class: 'muted', style: 'display:block;padding-inline-start:22px;font-size:12px' }, '🅰️ ', bdi(r.as.join('، '))) : null)).concat(RC);")
 rep("const hasG = m.goals.length > 0;","const hasG = m.goals.length > 0 || (m.cards || []).some(c => c && (c.type === 'R' || c.type === '2Y'));")
 
+# 📓 نقل المكتبة لـGoodNotes (gn.js) — طلب المستخدم 23/12
+_gn=open('mod/gn.js' if __import__('os').path.exists('mod/gn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'gn.js'),encoding='utf8').read()
+rep("window.__TMED={rec:(k,b)=>recView(k,b),",_gn+"\nwindow.__TMED={gn:()=>gnOpen(),rec:(k,b)=>recView(k,b),")
+rep("'📖 مكتبة القصص'):null,","'📖 مكتبة القصص'):null,window.__TMED?el('button',{onclick:()=>{try{window.__TMED.gn()}catch(e){}}},'📓 انقل لـGoodNotes'):null,")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
