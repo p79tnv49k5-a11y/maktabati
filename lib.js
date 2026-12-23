@@ -15438,7 +15438,7 @@ const hasG = m.goals.length > 0 || (m.cards || []).some(c => c && (c.type === 'R
 const head = h('button', { class: 'mhead', 'aria-expanded': open.has(id) ? 'true' : 'false', onclick: () => { open.has(id) ? open.delete(id) : open.add(id); render(); } },
 m._badge ? h('div', { class: 'mbadge' + (/😱/.test(m._badge) ? ' up' : '') }, m._badge) : null,
 m._mdTag ? h('div', { class: 'muted small' }, m._mdTag) : null,
-h('div', { class: 'mmeta' }, h('span', { dir: 'ltr' }, [dateLabel(m), m.time].filter(Boolean).join(' · ')), h('span', null, m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 1) : null)),
+h('div', { class: 'mmeta' }, h('span', { dir: 'ltr' }, [dateLabel(m), m.time].filter(Boolean).join(' · ')), h('span', null, m.stadium ? bdi(stvT(m.stadium.name)) : '', m.stadium ? xStadBtn(m.stadium.name, 1) : null)),
 h('div', { class: 'mrow' },
 h('div', { class: 'tm' }, crest(m.home), h('span', { class: 'n' }, tname(m.home), xHst(m.home), coachTag(m, 'home'))),
 played ? h('div', { class: 'score' }, h('span', null, x + ' : ' + y), m.score.ht || pen ? h('small', null, [m.score.ht ? `HT ${m.score.ht[0]}:${m.score.ht[1]}` : '', pen].filter(Boolean).join('  ')) : null)
@@ -15457,7 +15457,7 @@ return h('div', { class: 'ev' }, h('div', { class: 'L' }, side === 'h' ? node : 
 function matchDetail(m, id) {
 const box = h('div', { class: 'mdet' });
 const info = [];
-if (m.stadium) info.push(h('span', null, 'الملعب: ', h('b', null, bdi(m.stadium.name)), ' ', xStadBtn(m.stadium.name)));
+if (m.stadium) info.push(h('span', null, 'الملعب: ', h('b', null, bdi(stvT(m.stadium.name))), ' ', xStadBtn(m.stadium.name)));
 if (m.attendance) info.push(h('span', null, 'الحضور: ', h('b', { class: 'num' }, m.attendance)));
 if (m.referee) info.push(h('span', null, 'الحكم: ', h('b', null, bdi(m.referee))));
 if (m.round) info.push(h('span', null, 'الدور: ', h('b', null, bdi(m.round))));
@@ -16001,7 +16001,7 @@ function x30db(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-30')}ca
 async function xkv(k,v){const d=await x30db();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res(undefined)})}finally{d.close()}}
 const xStK=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9؀-ۿ]+/g,' ').trim();
 const xAr=n=>{try{return arNameOf(n)||n}catch(e){return n}};
-const xStAr=n=>{try{return stadAr(n)||n}catch(e){return n}};
+const xStAr=n=>{try{return stvT(n,1)||stadAr(n)||n}catch(e){try{return stadAr(n)||n}catch(e2){return n}}};
 let XSTC=null;
 async function xStadClubs(){if(!XSTC)XSTC=(await xkv('stadClub'))||{};return XSTC}
 async function xFetchStadClubs(say){const M=Object.assign({},await xStadClubs());let n0=Object.keys(M).length;
@@ -16457,6 +16457,338 @@ function achBtn(d, getRoot) { if (!achSeasons(d)) return null; const msg = h('sp
     finally { achBusy = null; b.textContent = '🏆 ألقاب الموسم لكل اللاعبين'; achPaint(APP, d); } };
   setTimeout(() => { const r = getRoot(b); if (r) achPaint(r, d); }, 0);
   return [b, msg]; }
+/* 🏟 أسماء الملاعب بالعربي + علم البلد + المدينة (طلب المستخدم 23/12) — المفتاح جزء من اسم ترانسفيرماركت بدون تشكيل */
+const STV_L = `lusail|استاد لوسيل|لوسيل|qa
+al bayt|استاد البيت|الخور|qa
+khalifa international|استاد خليفة الدولي|الدوحة|qa
+education city|استاد المدينة التعليمية|الريان|qa
+al thumama|استاد الثمامة|الدوحة|qa
+ahmad bin ali|استاد أحمد بن علي|الريان|qa
+al janoub|استاد الجنوب|الوكرة|qa
+stadium 974|استاد 974|الدوحة|qa
+ras abu aboud|استاد 974|الدوحة|qa
+jassim bin hamad|استاد جاسم بن حمد|الدوحة|qa
+abdullah bin khalifa|استاد عبدالله بن خليفة|الدوحة|qa
+luzhniki|لوجنيكي|موسكو|ru
+krestovsky|استاد سان بطرسبرغ|سان بطرسبرغ|ru
+saint petersburg stadium|استاد سان بطرسبرغ|سان بطرسبرغ|ru
+gazprom arena|استاد سان بطرسبرغ|سان بطرسبرغ|ru
+fisht|استاد فيشت|سوتشي|ru
+kazan arena|كازان أرينا|كازان|ru
+otkritie|أوتكريتي أرينا|موسكو|ru
+spartak stadium|أوتكريتي أرينا|موسكو|ru
+rostov arena|روستوف أرينا|روستوف|ru
+samara arena|سامارا أرينا|سامارا|ru
+nizhny novgorod|استاد نيجني نوفغورود|نيجني نوفغورود|ru
+ekaterinburg arena|إيكاتيرينبرغ أرينا|إيكاتيرينبرغ|ru
+central stadium ekaterinburg|إيكاتيرينبرغ أرينا|إيكاتيرينبرغ|ru
+mordovia arena|موردوفيا أرينا|سارانسك|ru
+volgograd arena|فولغوغراد أرينا|فولغوغراد|ru
+kaliningrad|استاد كالينينغراد|كالينينغراد|ru
+maracana|الماراكانا|ريو دي جانيرو|br
+mario filho|الماراكانا|ريو دي جانيرو|br
+mineirao|المينيراو|بيلو هوريزونتي|br
+arena de sao paulo|أرينا كورينثيانز|ساو باولو|br
+arena corinthians|أرينا كورينثيانز|ساو باولو|br
+neo quimica arena|أرينا كورينثيانز|ساو باولو|br
+mane garrincha|استاد ماني غارينشا|برازيليا|br
+arena fonte nova|أرينا فونتي نوفا|سلفادور|br
+castelao|الكاستيلاو|فورتاليزا|br
+beira-rio|بيرا ريو|بورتو أليغري|br
+arena pernambuco|أرينا بيرنامبوكو|ريسيفي|br
+arena da amazonia|أرينا الأمازون|ماناوس|br
+arena pantanal|أرينا بانتانال|كويابا|br
+arena da baixada|أرينا دا بايشادا|كوريتيبا|br
+morumbi|المورومبي|ساو باولو|br
+pacaembu|الباكايمبو|ساو باولو|br
+soccer city|سوكر سيتي|جوهانسبرغ|za
+fnb stadium|سوكر سيتي|جوهانسبرغ|za
+ellis park|إليس بارك|جوهانسبرغ|za
+green point|استاد كيب تاون|كيب تاون|za
+cape town stadium|استاد كيب تاون|كيب تاون|za
+moses mabhida|استاد موزيس مابيدا|ديربان|za
+nelson mandela bay|استاد نيلسون مانديلا باي|بورت إليزابيث|za
+loftus versfeld|لوفتس فيرسفيلد|بريتوريا|za
+royal bafokeng|استاد رويال بافوكينغ|روستنبرغ|za
+peter mokaba|استاد بيتر موكابا|بولوكواني|za
+mbombela|استاد مبومبيلا|نيلسبروت|za
+free state stadium|استاد فري ستيت|بلومفونتين|za
+olympiastadion berlin|الملعب الأولمبي|برلين|de
+olympiastadion munchen|الملعب الأولمبي|ميونخ|de
+olympiastadion munich|الملعب الأولمبي|ميونخ|de
+allianz arena|أليانز أرينا|ميونخ|de
+fussball arena munchen|أليانز أرينا|ميونخ|de
+signal iduna|سيغنال إيدونا بارك|دورتموند|de
+westfalenstadion|سيغنال إيدونا بارك|دورتموند|de
+bvb stadion|سيغنال إيدونا بارك|دورتموند|de
+veltins|فيلتنس أرينا|غيلسنكيرشن|de
+arena aufschalke|فيلتنس أرينا|غيلسنكيرشن|de
+parkstadion|باركشتاديون|غيلسنكيرشن|de
+volksparkstadion|فولكس بارك|هامبورغ|de
+aol arena|فولكس بارك|هامبورغ|de
+deutsche bank park|ملعب فرانكفورت|فرانكفورت|de
+commerzbank-arena|ملعب فرانكفورت|فرانكفورت|de
+waldstadion|ملعب فرانكفورت|فرانكفورت|de
+mercedes-benz arena|مرسيدس بنز أرينا|شتوتغارت|de
+gottlieb-daimler|مرسيدس بنز أرينا|شتوتغارت|de
+neckarstadion|مرسيدس بنز أرينا|شتوتغارت|de
+mhparena|مرسيدس بنز أرينا|شتوتغارت|de
+rheinenergie|راين إنيرجي|كولن|de
+merkur spiel-arena|ميركور شبيل أرينا|دوسلدورف|de
+esprit arena|ميركور شبيل أرينا|دوسلدورف|de
+red bull arena (leipzig)|ريد بول أرينا|لايبزيغ|de
+zentralstadion|ريد بول أرينا|لايبزيغ|de
+borussia-park|بوروسيا بارك|مونشنغلادباخ|de
+bayarena|باي أرينا|ليفركوزن|de
+weserstadion|فيزر شتاديون|بريمن|de
+volkswagen arena|فولكسفاغن أرينا|فولفسبورغ|de
+fritz-walter|فريتز فالتر|كايزرسلاوترن|de
+frankenstadion|ملعب نورنبيرغ|نورنبيرغ|de
+max-morlock|ملعب نورنبيرغ|نورنبيرغ|de
+hdi-arena|ملعب هانوفر|هانوفر|de
+niedersachsenstadion|ملعب هانوفر|هانوفر|de
+heinz von heiden|ملعب هانوفر|هانوفر|de
+wembley|ويمبلي|لندن|gb-eng
+old trafford|أولد ترافورد|مانشستر|gb-eng
+anfield|أنفيلد|ليفربول|gb-eng
+goodison|غوديسون بارك|ليفربول|gb-eng
+stamford bridge|ستامفورد بريدج|لندن|gb-eng
+emirates stadium|ملعب الإمارات|لندن|gb-eng
+highbury|هايبري|لندن|gb-eng
+etihad|ملعب الاتحاد|مانشستر|gb-eng
+city of manchester|ملعب الاتحاد|مانشستر|gb-eng
+maine road|مين رود|مانشستر|gb-eng
+tottenham hotspur stadium|ملعب توتنهام|لندن|gb-eng
+white hart lane|وايت هارت لين|لندن|gb-eng
+london stadium|ملعب لندن|لندن|gb-eng
+upton park|أبتون بارك|لندن|gb-eng
+boleyn ground|أبتون بارك|لندن|gb-eng
+villa park|فيلا بارك|برمنغهام|gb-eng
+st james' park|سانت جيمس بارك|نيوكاسل|gb-eng
+st. james' park|سانت جيمس بارك|نيوكاسل|gb-eng
+hillsborough|هيلزبره|شيفيلد|gb-eng
+elland road|إيلاند رود|ليدز|gb-eng
+molineux|مولينيو|ولفرهامبتون|gb-eng
+selhurst|سيلهرست بارك|لندن|gb-eng
+craven cottage|كرافن كوتيج|لندن|gb-eng
+king power|كينغ باور|ليستر|gb-eng
+amex|ملعب أميكس|برايتون|gb-eng
+city ground|سيتي غراوند|نوتنغهام|gb-eng
+hampden|هامبدن بارك|غلاسكو|gb-sct
+celtic park|سلتيك بارك|غلاسكو|gb-sct
+ibrox|إيبروكس|غلاسكو|gb-sct
+millennium stadium|ملعب الألفية|كارديف|gb-wls
+principality stadium|ملعب الألفية|كارديف|gb-wls
+stade de france|ستاد دو فرانس|سان دوني (باريس)|fr
+parc des princes|حديقة الأمراء|باريس|fr
+velodrome|الفيلودروم|مرسيليا|fr
+orange velodrome|الفيلودروم|مرسيليا|fr
+groupama stadium|ملعب ليون|ليون|fr
+parc olympique lyonnais|ملعب ليون|ليون|fr
+stade de gerland|جيرلان|ليون|fr
+stade de lyon|ملعب ليون|ليون|fr
+matmut atlantique|ملعب بوردو|بوردو|fr
+stade de bordeaux|ملعب بوردو|بوردو|fr
+parc lescure|بارك ليسكور|بوردو|fr
+pierre-mauroy|ملعب بيير موروا|ليل|fr
+stade de nice|أليانز ريفييرا|نيس|fr
+allianz riviera|أليانز ريفييرا|نيس|fr
+geoffroy-guichard|جوفروا غيشار|سانت إتيان|fr
+stade felix-bollaert|بولارت|لانس|fr
+bollaert|بولارت|لانس|fr
+stade louis ii|ستاد لويس الثاني|موناكو|mc
+stadium municipal toulouse|ملعب تولوز|تولوز|fr
+la beaujoire|لا بوجوار|نانت|fr
+colombes|ستاد كولومب|باريس|fr
+santiago bernabeu|سانتياغو برنابيو|مدريد|es
+bernabeu|سانتياغو برنابيو|مدريد|es
+camp nou|كامب نو|برشلونة|es
+spotify camp nou|كامب نو|برشلونة|es
+nou camp|كامب نو|برشلونة|es
+estadi olimpic lluis companys|الملعب الأولمبي (مونتجويك)|برشلونة|es
+montjuic|الملعب الأولمبي (مونتجويك)|برشلونة|es
+civitas metropolitano|ميتروبوليتانو|مدريد|es
+riyadh air metropolitano|ميتروبوليتانو|مدريد|es
+wanda|ميتروبوليتانو|مدريد|es
+vicente calderon|فيسنتي كالديرون|مدريد|es
+mestalla|المستايا|فالنسيا|es
+ramon sanchez-pizjuan|رامون سانشيز بيزخوان|إشبيلية|es
+sanchez-pizjuan|رامون سانشيز بيزخوان|إشبيلية|es
+la cartuja|لا كارتوخا|إشبيلية|es
+estadio de la cartuja|لا كارتوخا|إشبيلية|es
+benito villamarin|بينيتو فيامارين|إشبيلية|es
+san mames|سان ماميس|بلباو|es
+anoeta|أنويتا|سان سيباستيان|es
+reale arena|أنويتا|سان سيباستيان|es
+riazor|رياثور|لا كورونيا|es
+la ceramica|لا سيراميكا|فياريال|es
+el madrigal|لا سيراميكا|فياريال|es
+balaidos|بالايدوس|فيغو|es
+mendizorroza|منديثوروثا|فيتوريا|es
+san siro|سان سيرو|ميلانو|it
+giuseppe meazza|سان سيرو|ميلانو|it
+stadio olimpico|الملعب الأولمبي|روما|it
+stadio olimpico grande torino|ملعب أولمبيكو غراندي تورينو|تورينو|it
+olimpico di roma|الملعب الأولمبي|روما|it
+allianz stadium|ملعب يوفنتوس|تورينو|it
+juventus stadium|ملعب يوفنتوس|تورينو|it
+delle alpi|ديلي ألبي|تورينو|it
+stadio san nicola|سان نيكولا|باري|it
+san paolo|سان باولو (مارادونا)|نابولي|it
+diego armando maradona|ملعب مارادونا|نابولي|it
+artemio franchi|أرتيميو فرانكي|فلورنسا|it
+luigi ferraris|لويجي فيراريس|جنوة|it
+marc'antonio bentegodi|بينتيغودي|فيرونا|it
+bentegodi|بينتيغودي|فيرونا|it
+renato dall'ara|رينادو دالارا|بولونيا|it
+gewiss|ملعب أتالانتا|بيرغامو|it
+estadio da luz|ملعب النور|لشبونة|pt
+estadio do sport lisboa e benfica|ملعب النور|لشبونة|pt
+jose alvalade|جوزيه ألفالادي|لشبونة|pt
+estadio do dragao|ملعب التنين|بورتو|pt
+dragao|ملعب التنين|بورتو|pt
+das antas|داس أنتاس|بورتو|pt
+jamor|الملعب الوطني (جامور)|لشبونة|pt
+johan cruijff|يوهان كرويف أرينا|أمستردام|nl
+amsterdam arena|يوهان كرويف أرينا|أمستردام|nl
+de kuip|دي كويب|روتردام|nl
+feijenoord|دي كويب|روتردام|nl
+philips stadion|فيليبس شتاديون|آيندهوفن|nl
+olympisch stadion amsterdam|الملعب الأولمبي|أمستردام|nl
+king baudouin|الملك بودوان|بروكسل|be
+koning boudewijn|الملك بودوان|بروكسل|be
+heysel|هيسل|بروكسل|be
+ernst happel|إرنست هابل|فيينا|at
+prater|إرنست هابل|فيينا|at
+wals-siezenheim|ريد بول أرينا|سالزبورغ|at
+st. jakob|سانت ياكوب بارك|بازل|ch
+wankdorf|فانكدورف|برن|ch
+stade de suisse|فانكدورف|برن|ch
+letzigrund|ليتسيغروند|زيورخ|ch
+parken|باركن|كوبنهاغن|dk
+friends arena|فريندز أرينا|ستوكهولم|se
+strawberry arena|فريندز أرينا|ستوكهولم|se
+rasunda|راسوندا|ستوكهولم|se
+ullevi|أوليفي|غوتنبرغ|se
+nya ullevi|أوليفي|غوتنبرغ|se
+national stadium warsaw|الملعب الوطني|وارسو|pl
+stadion narodowy|الملعب الوطني|وارسو|pl
+pge narodowy|الملعب الوطني|وارسو|pl
+arena gdansk|أرينا غدانسك|غدانسك|pl
+polsat plus arena gdansk|أرينا غدانسك|غدانسك|pl
+stadion miejski (wroclaw)|ملعب فروتسواف|فروتسواف|pl
+tarczynski arena|ملعب فروتسواف|فروتسواف|pl
+olimpiyskiy|الملعب الأولمبي|كييف|ua
+nsk olimpiyskyi|الملعب الأولمبي|كييف|ua
+donbass arena|دونباس أرينا|دونيتسك|ua
+ataturk olimpiyat|ملعب أتاتورك الأولمبي|إسطنبول|tr
+olimpiyat stadi|ملعب أتاتورك الأولمبي|إسطنبول|tr
+ali sami yen|علي سامي يان|إسطنبول|tr
+rams park|علي سامي يان|إسطنبول|tr
+sukru saracoglu|شكري سراج أوغلو|إسطنبول|tr
+vodafone park|فودافون بارك|إسطنبول|tr
+besiktas park|فودافون بارك|إسطنبول|tr
+tupras|فودافون بارك|إسطنبول|tr
+karaiskakis|كارايسكاكيس|بيرايوس|gr
+olympic stadium athens|الملعب الأولمبي|أثينا|gr
+spyros louis|الملعب الأولمبي|أثينا|gr
+oaka|الملعب الأولمبي|أثينا|gr
+puskas arena|بوشكاش أرينا|بودابست|hu
+nepstadion|ملعب بوشكاش|بودابست|hu
+national arena bucharest|الأرينا الوطنية|بوخارست|ro
+arena nationala|الأرينا الوطنية|بوخارست|ro
+rajko mitic|راييكو ميتيتش (ماراكانا)|بلغراد|rs
+crvena zvezda|راييكو ميتيتش (ماراكانا)|بلغراد|rs
+maksimir|ماكسيمير|زغرب|hr
+fortuna arena|فورتونا أرينا|براغ|cz
+eden arena|فورتونا أرينا|براغ|cz
+olympic stadium baku|الملعب الأولمبي|باكو|az
+baku olympic|الملعب الأولمبي|باكو|az
+tofiq bahramov|توفيق بهراموف|باكو|az
+aviva stadium|أفيفا|دبلن|ie
+lansdowne road|أفيفا|دبلن|ie
+windsor park|ويندسور بارك|بلفاست|gb-nir
+georgios karaiskakis|كارايسكاكيس|بيرايوس|gr
+estadio azteca|استاد أزتيكا|مكسيكو سيتي|mx
+azteca|استاد أزتيكا|مكسيكو سيتي|mx
+estadio banorte|استاد أزتيكا|مكسيكو سيتي|mx
+estadio jalisco|استاد خاليسكو|غوادالاخارا|mx
+estadio akron|استاد أكرون|غوادالاخارا|mx
+estadio bbva|استاد بي بي في إيه|مونتيري|mx
+metlife|ملعب ميتلايف|نيوجيرسي (نيويورك)|us
+giants stadium|جاينتس ستاديوم|نيوجيرسي|us
+rose bowl|روز بول|باسادينا (لوس أنجلوس)|us
+sofi stadium|ملعب سوفاي|لوس أنجلوس|us
+at&t stadium|ملعب إيه تي آند تي|دالاس|us
+cotton bowl|كوتون بول|دالاس|us
+mercedes-benz stadium|مرسيدس بنز ستاديوم|أتلانتا|us
+hard rock stadium|هارد روك|ميامي|us
+nrg stadium|إن آر جي|هيوستن|us
+arrowhead|أروهيد|كانساس سيتي|us
+lincoln financial|لينكولن فاينانشال فيلد|فيلادلفيا|us
+lumen field|لومن فيلد|سياتل|us
+levi's stadium|ليفايز ستاديوم|سانتا كلارا|us
+gillette stadium|جيليت|بوسطن|us
+foxborough|جيليت|بوسطن|us
+soldier field|سولجر فيلد|شيكاغو|us
+pontiac silverdome|بونتياك سيلفردوم|ديترويت|us
+citrus bowl|سيتروس بول|أورلاندو|us
+rfk stadium|آر إف كيه|واشنطن|us
+stanford stadium|ستانفورد|كاليفورنيا|us
+bmo field|بي إم أو فيلد|تورونتو|ca
+bc place|بي سي بليس|فانكوفر|ca
+antonio vespucio liberti|المونومنتال|بوينس آيرس|ar
+mas monumental|المونومنتال|بوينس آيرس|ar
+la bombonera|البومبونيرا|بوينس آيرس|ar
+alberto j. armando|البومبونيرا|بوينس آيرس|ar
+estadio centenario|سنتيناريو|مونتيفيديو|uy
+estadio nacional de chile|الملعب الوطني|سانتياغو|cl
+nacional julio martinez|الملعب الوطني|سانتياغو|cl
+yokohama|ملعب يوكوهاما الدولي|يوكوهاما|jp
+saitama stadium|ملعب سايتاما|سايتاما|jp
+seoul world cup|ملعب سيول لكأس العالم|سيول|kr
+daegu|ملعب دايغو|دايغو|kr
+king fahd|استاد الملك فهد الدولي|الرياض|sa
+king abdullah sports city|مدينة الملك عبدالله (الجوهرة)|جدة|sa
+al-jawhara|مدينة الملك عبدالله (الجوهرة)|جدة|sa
+kingdom arena|المملكة أرينا|الرياض|sa
+mrsool park|مرسول بارك|الرياض|sa
+al-awwal park|الأول بارك|الرياض|sa
+prince faisal bin fahd|استاد الأمير فيصل بن فهد|الرياض|sa
+zayed sports city|مدينة زايد الرياضية|أبوظبي|ae
+hazza bin zayed|استاد هزاع بن زايد|العين|ae
+mohammed bin zayed|استاد محمد بن زايد|أبوظبي|ae
+al maktoum|استاد آل مكتوم|دبي|ae
+cairo international|استاد القاهرة الدولي|القاهرة|eg
+borg el arab|استاد برج العرب|الإسكندرية|eg
+grand stade de tanger|ملعب طنجة الكبير|طنجة|ma
+ibn batouta|ملعب طنجة الكبير|طنجة|ma
+prince moulay abdellah|مجمع الأمير مولاي عبدالله|الرباط|ma
+moulay abdellah|مجمع الأمير مولاي عبدالله|الرباط|ma
+mohammed v|مركب محمد الخامس|الدار البيضاء|ma
+grand stade de marrakech|ملعب مراكش الكبير|مراكش|ma
+grand stade d'agadir|ملعب أدرار|أكادير|ma
+stade de rades|ملعب رادس|تونس|tn
+hammadi agrebi|ملعب رادس|تونس|tn
+5 juillet|ملعب 5 جويلية|الجزائر|dz
+nelson mandela (baraki)|ملعب نيلسون مانديلا|الجزائر|dz
+amman international|استاد عمّان الدولي|عمّان|jo
+king abdullah ii|استاد الملك عبدالله الثاني|عمّان|jo
+jaber al-ahmad|استاد جابر الأحمد الدولي|الكويت|kw
+basra international|استاد البصرة الدولي|البصرة|iq
+basra sports city|مدينة البصرة الرياضية|البصرة|iq
+sultan qaboos|مجمع السلطان قابوس|مسقط|om
+bahrain national|الاستاد الوطني|الرفاع|bh
+azadi|استاد آزادي|طهران|ir
+camille chamoun|مدينة كميل شمعون الرياضية|بيروت|lb`;
+const STV = STV_L.split('\n').map(l => l.split('|')).filter(a => a.length === 4).sort((a, b) => b[0].length - a[0].length);
+const stvNz = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ç/g, 'c');
+const stvFl = c => { c = String(c || ''); if (c === 'gb-eng') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (c === 'gb-sct') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; if (c === 'gb-wls') return '🏴\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}'; if (c === 'gb-nir') return '🇬🇧'; if (!/^[a-z]{2}$/.test(c)) return ''; return String.fromCodePoint(...[...c.toUpperCase()].map(x => 0x1F1A5 + x.charCodeAt(0))); };
+const STVC = new Map();
+function stvOf(n) { n = String(n || '').trim(); if (!n) return null; if (STVC.has(n)) return STVC.get(n); const lo = stvNz(n); let r = null; const hit = STV.find(a => { let i = lo.indexOf(a[0]); while (i >= 0) { const b = lo[i - 1] || ' ', e = lo[i + a[0].length] || ' '; if (!/[a-z0-9]/.test(b) && !/[a-z0-9]/.test(e)) return true; i = lo.indexOf(a[0], i + 1); } return false; }); if (hit) r = { n: hit[1], c: hit[2], f: stvFl(hit[3]) }; else if (/[\u0600-\u06ff]/.test(n)) r = { n, c: '', f: '' }; else { let a = ''; try { a = (typeof arNameOf === 'function' && arNameOf(n)) || ''; } catch (e) {} if (!/[\u0600-\u06ff]/.test(a) || /[A-Za-z]/.test(a)) { try { a = (typeof stadAr === 'function' && stadAr(n)) || ''; } catch (e) { a = ''; } } r = { n: /[\u0600-\u06ff]/.test(a) ? a : n, c: '', f: '' }; } STVC.set(n, r); return r; }
+// النص الجاهز: «🇶🇦 استاد لوسيل — لوسيل»
+function stvT(n, noCity) { const o = stvOf(n); if (!o) return ''; return (o.f ? o.f + ' ' : '') + o.n + (o.c && !noCity ? ' — ' + o.c : ''); }
+try { window.__TMSTV = stvT; } catch (e) {}
 // ===== 👔 مدربين الأدوار الإقصائية عبر المواسم (النهائي، نص النهائي، ربع النهائي، دور 16) =====
 // بينحقن جوّا عارض البطولات قبل viewStats. بيقرا كل مواسم نفس البطولة المحفوظة بالمكتبة (idb.get) ويبني:
 // لكل موسم ولكل دور: الطرفين، مدرب كل طرف (من تشكيلة المباراة)، النتيجة (أو المجموع)، ومين تأهل/فاز.
@@ -16563,7 +16895,7 @@ function koTie0(t, onlyW) {
 function koLegs(t) {
   const L = (t.ms || []).filter(m => m.f); if (!L.length) return null;
   const dd = s => { const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + '/' + +m[2] + '/' + m[1] : String(s || ''); };
-  return h('div', { class: 'ko-legs' }, L.map((m, i) => h('div', null, h('span', { class: 'ko-ln' }, L.length > 1 ? (i === 0 ? 'ذهاب' : i === 1 ? 'إياب' : 'إعادة') : '⚽'), ' ', bdi(koTm(m.h)), ' ', h('b', null, m.f[0] + '–' + m.f[1]), ' ', bdi(koTm(m.a)), m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.x ? ' (تمديد)' : '', h('span', { class: 'muted' }, ' · ' + dd(m.d)), m.st ? h('span', { class: 'muted' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, m.st)) : null)));
+  return h('div', { class: 'ko-legs' }, L.map((m, i) => h('div', null, h('span', { class: 'ko-ln' }, L.length > 1 ? (i === 0 ? 'ذهاب' : i === 1 ? 'إياب' : 'إعادة') : '⚽'), ' ', bdi(koTm(m.h)), ' ', h('b', null, m.f[0] + '–' + m.f[1]), ' ', bdi(koTm(m.a)), m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.x ? ' (تمديد)' : '', h('span', { class: 'muted' }, ' · ' + dd(m.d)), m.st ? h('span', { class: 'muted' }, ' · 🏟 ', h('bdi', null, stvT(m.st))) : null)));
 }
 // 🗺 خريطة الموسم: دور 16 ← ربع ← نص ← النهائي، كل مواجهة فيها المدربين بصورهم والمسجلين والأسيست
 function koOrder(x) {
@@ -16623,7 +16955,7 @@ function koBracket(x, nz, qq) {
   const C = koOrder(x); const lab = { 5: 'دور الـ32', 6: 'دور الـ16', 7: 'ربع النهائي', 8: 'نص النهائي', 9: '🏆 النهائي' };
   const hit = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
   const cols = [5, 6, 7, 8, 9].filter(r => C[r].length).map(r => h('div', { class: 'kb-col r' + r + (C[r].length > 8 ? ' many' : '') }, h('div', { class: 'kb-h' }, lab[r] + (C[r].length > 8 ? ' (' + C[r].length + ')' : '')), h('div', { class: 'kb-l' }, C[r].map(t => { const c = koCard(t, r); if (!hit(t)) c.classList.add('dim'); return c; }))));
-  const F = C[9][0]; const TS = (x.sc || []).length ? h('div', { class: 'kb-ch kb-ts' }, h('style', null, '.kb-ts{flex-wrap:wrap;gap:4px;align-items:center}.kb-tph{display:inline-flex;width:34px;height:34px;border-radius:50%;overflow:hidden;vertical-align:middle;background:var(--surface-2,#eef2f0)}.kb-tph img{width:100%;height:100%;object-fit:cover;object-position:top}.kb-ch .ko-phw img{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle}'), '👟 الهداف' + (x.sc.length > 1 ? 'ين' : '') + ': ', ...x.sc.map((o, i) => { let fl = ''; if (!x.nt) { try { const np = (NATP.P || {})[o.id]; const n = np && np.n; fl = n ? (flagFor({ name: String(n).split(/[,،/]/)[0].trim() }) || '') : ''; } catch (e) {} } return h('span', { class: 'kb-tsp' }, i ? ' · ' : '', o.id ? h('span', { class: 'kb-tph', 'data-pid': o.id, 'data-full': o.name }) : null, fl ? h('span', null, fl + ' ') : null, h('b', { class: 'cvn', 'data-cvp': o.k, 'data-full': o.name }, bdi(koAr(o.name) || o.name)), ' ', crest(o.t, 18), h('span', { class: 'muted small' }, ' ' + koTm(o.t) + ' · ' + (o.n === 1 ? 'هدف' : o.n === 2 ? 'هدفين' : o.n + (o.n <= 10 ? ' أهداف' : ' هدف')))); })) : null; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ', h('span', { class: 'ko-phw', 'data-kco': F.W.co }, '👔'), ' ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, F.st)) : null) : null;
+  const F = C[9][0]; const TS = (x.sc || []).length ? h('div', { class: 'kb-ch kb-ts' }, h('style', null, '.kb-ts{flex-wrap:wrap;gap:4px;align-items:center}.kb-tph{display:inline-flex;width:34px;height:34px;border-radius:50%;overflow:hidden;vertical-align:middle;background:var(--surface-2,#eef2f0)}.kb-tph img{width:100%;height:100%;object-fit:cover;object-position:top}.kb-ch .ko-phw img{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle}'), '👟 الهداف' + (x.sc.length > 1 ? 'ين' : '') + ': ', ...x.sc.map((o, i) => { let fl = ''; if (!x.nt) { try { const np = (NATP.P || {})[o.id]; const n = np && np.n; fl = n ? (flagFor({ name: String(n).split(/[,،/]/)[0].trim() }) || '') : ''; } catch (e) {} } return h('span', { class: 'kb-tsp' }, i ? ' · ' : '', o.id ? h('span', { class: 'kb-tph', 'data-pid': o.id, 'data-full': o.name }) : null, fl ? h('span', null, fl + ' ') : null, h('b', { class: 'cvn', 'data-cvp': o.k, 'data-full': o.name }, bdi(koAr(o.name) || o.name)), ' ', crest(o.t, 18), h('span', { class: 'muted small' }, ' ' + koTm(o.t) + ' · ' + (o.n === 1 ? 'هدف' : o.n === 2 ? 'هدفين' : o.n + (o.n <= 10 ? ' أهداف' : ' هدف')))); })) : null; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ', h('span', { class: 'ko-phw', 'data-kco': F.W.co }, '👔'), ' ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', null, stvT(F.st))) : null) : null;
   const KO6 = new Set(); [5, 6, 7, 8, 9].forEach(r => (C[r] || []).forEach(t => { KO6.add(t.W.k); KO6.add(t.L.k); }));
   const gr = (x.gr || []).filter(g => g.rows.length >= 2).slice().sort((a, b) => String(a.n).localeCompare(String(b.n), 'en', { numeric: true }));
   let grBox = null;
@@ -16671,7 +17003,7 @@ function koBlock(d) {
           out.push(h('div', { class: 'ko-sh', 'data-k': x.key }, x.y), slot); return; }
         const hitT = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
         const count = t => { nT++; [[t.W, 1], [t.L, 0]].forEach(([s, w]) => { if (!s.co) return; const c = cnt.get(s.co) || { n: 0, w: 0 }; c.n++; if (w && t.w) c.w++; cnt.set(s.co, c); }); };
-        const stT = st => st ? h('span', { class: 'kc-st' }, '🏟 ', h('bdi', { dir: 'ltr' }, st)) : null;
+        const stT = st => st ? h('span', { class: 'kc-st' }, '🏟 ', h('bdi', null, stvT(st))) : null;
         if (!S.r) { const any = []; [5, 6, 7, 8, 9].forEach(r => { const g2 = x.R[r]; if (!g2 || g2.grp) return; const T2 = g2.ties.filter(hitT); if (!T2.length) return; any.push(h('div', { class: 'kc-r' + (r === 9 ? ' f' : '') }, h('span', null, (KOC_R.find(z => z[0] === r) || [0, ''])[1]), r === 9 ? stT(T2[0].st) : null)); T2.forEach(t => { count(t); any.push(koMini(t, false)); }); }); if (any.length) out.push(h('div', { class: 'kc-s' }, h('div', { class: 'kc-y' }, x.y), ...any)); return; }
         const g = x.R[S.r]; if (g.grp) { if (!qq && !S.onlyW) out.push(h('div', { class: 'kc-s' }, h('div', { class: 'kc-y' }, x.y), h('div', { class: 'muted small' }, 'ما في مباراة نهائي بهالنسخة (الدور الأخير كان مجموعة)'))); return; }
         const T = g.ties.filter(hitT); if (!T.length) return;

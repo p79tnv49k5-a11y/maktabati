@@ -103,7 +103,7 @@ function koTie0(t, onlyW) {
 function koLegs(t) {
   const L = (t.ms || []).filter(m => m.f); if (!L.length) return null;
   const dd = s => { const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + '/' + +m[2] + '/' + m[1] : String(s || ''); };
-  return h('div', { class: 'ko-legs' }, L.map((m, i) => h('div', null, h('span', { class: 'ko-ln' }, L.length > 1 ? (i === 0 ? 'ذهاب' : i === 1 ? 'إياب' : 'إعادة') : '⚽'), ' ', bdi(koTm(m.h)), ' ', h('b', null, m.f[0] + '–' + m.f[1]), ' ', bdi(koTm(m.a)), m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.x ? ' (تمديد)' : '', h('span', { class: 'muted' }, ' · ' + dd(m.d)), m.st ? h('span', { class: 'muted' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, m.st)) : null)));
+  return h('div', { class: 'ko-legs' }, L.map((m, i) => h('div', null, h('span', { class: 'ko-ln' }, L.length > 1 ? (i === 0 ? 'ذهاب' : i === 1 ? 'إياب' : 'إعادة') : '⚽'), ' ', bdi(koTm(m.h)), ' ', h('b', null, m.f[0] + '–' + m.f[1]), ' ', bdi(koTm(m.a)), m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.x ? ' (تمديد)' : '', h('span', { class: 'muted' }, ' · ' + dd(m.d)), m.st ? h('span', { class: 'muted' }, ' · 🏟 ', h('bdi', null, stvT(m.st))) : null)));
 }
 // 🗺 خريطة الموسم: دور 16 ← ربع ← نص ← النهائي، كل مواجهة فيها المدربين بصورهم والمسجلين والأسيست
 function koOrder(x) {
@@ -162,7 +162,7 @@ function koBracket(x, nz, qq) {
   const C = koOrder(x); const lab = { 5: 'دور الـ32', 6: 'دور الـ16', 7: 'ربع النهائي', 8: 'نص النهائي', 9: '🏆 النهائي' };
   const hit = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
   const cols = [5, 6, 7, 8, 9].filter(r => C[r].length).map(r => h('div', { class: 'kb-col r' + r + (C[r].length > 8 ? ' many' : '') }, h('div', { class: 'kb-h' }, lab[r] + (C[r].length > 8 ? ' (' + C[r].length + ')' : '')), h('div', { class: 'kb-l' }, C[r].map(t => { const c = koCard(t, r); if (!hit(t)) c.classList.add('dim'); return c; }))));
-  const F = C[9][0]; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', { dir: 'ltr' }, F.st)) : null) : null;
+  const F = C[9][0]; const champ = F && F.w ? h('div', { class: 'kb-ch' }, '🏆 ', crest(F.W.t, 26), h('b', null, koTm(F.W.t)), F.W.co ? h('span', { class: 'muted small' }, ' · ' + koAr(F.W.co)) : null, F.st ? h('span', { class: 'muted small' }, ' · 🏟 ', h('bdi', null, stvT(F.st))) : null) : null;
   const KO6 = new Set(); [5, 6, 7, 8, 9].forEach(r => (C[r] || []).forEach(t => { KO6.add(t.W.k); KO6.add(t.L.k); }));
   const gr = (x.gr || []).filter(g => g.rows.length >= 2).slice().sort((a, b) => String(a.n).localeCompare(String(b.n), 'en', { numeric: true }));
   let grBox = null;
@@ -210,7 +210,7 @@ function koBlock(d) {
           out.push(h('div', { class: 'ko-sh', 'data-k': x.key }, x.y), slot); return; }
         const hitT = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
         const count = t => { nT++; [[t.W, 1], [t.L, 0]].forEach(([s, w]) => { if (!s.co) return; const c = cnt.get(s.co) || { n: 0, w: 0 }; c.n++; if (w && t.w) c.w++; cnt.set(s.co, c); }); };
-        const stT = st => st ? h('span', { class: 'kc-st' }, '🏟 ', h('bdi', { dir: 'ltr' }, st)) : null;
+        const stT = st => st ? h('span', { class: 'kc-st' }, '🏟 ', h('bdi', null, stvT(st))) : null;
         if (!S.r) { const any = []; [5, 6, 7, 8, 9].forEach(r => { const g2 = x.R[r]; if (!g2 || g2.grp) return; const T2 = g2.ties.filter(hitT); if (!T2.length) return; any.push(h('div', { class: 'kc-r' + (r === 9 ? ' f' : '') }, h('span', null, (KOC_R.find(z => z[0] === r) || [0, ''])[1]), r === 9 ? stT(T2[0].st) : null)); T2.forEach(t => { count(t); any.push(koMini(t, false)); }); }); if (any.length) out.push(h('div', { class: 'kc-s' }, h('div', { class: 'kc-y' }, x.y), ...any)); return; }
         const g = x.R[S.r]; if (g.grp) { if (!qq && !S.onlyW) out.push(h('div', { class: 'kc-s' }, h('div', { class: 'kc-y' }, x.y), h('div', { class: 'muted small' }, 'ما في مباراة نهائي بهالنسخة (الدور الأخير كان مجموعة)'))); return; }
         const T = g.ties.filter(hitT); if (!T.length) return;

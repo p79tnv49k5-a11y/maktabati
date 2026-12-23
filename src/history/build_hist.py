@@ -483,7 +483,8 @@ rep("if (col < 0) for (let c = W - 1; c >= 0 && col < 0; c--) if (R.filter(o => 
 rep("o.kind === 'team' ? h('b', null, o.name) : h('b', { 'data-full': o.name }, o.name), o.nat ? h('small', null, (flagFor({ name: o.nat }) || '') + ' ' + o.nat) : null)","(() => { const A1 = n => { let a = ''; try { a = arNameOf(n) || autoAr(n) || ''; } catch (e) {} return /[\\u0600-\\u06ff]/.test(a) ? a : n; }; return h('b', { title: o.name }, A1(o.name)); })(), o.nat ? h('small', null, (flagFor({ name: o.nat }) || '') + ' ' + ((() => { let a = ''; try { a = arNameOf(o.nat) || ''; } catch (e) {} return /[\\u0600-\\u06ff]/.test(a) ? a : o.nat; })())) : null)")
 # ===== 👔 مدربين الأدوار الإقصائية عبر المواسم (koc.js) — طلب المستخدم 17/12 =====
 _ko=open('mod/koc.js' if __import__('os').path.exists('mod/koc.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'koc.js'),encoding='utf8').read()
-rep("function viewStats(d) {\nconst hn = ",_ko+"\nfunction viewStats(d) {\nconst hn = ")
+_stv=open('mod/stv.js' if __import__('os').path.exists('mod/stv.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'stv.js'),encoding='utf8').read()
+rep("function viewStats(d) {\nconst hn = ",_stv+_ko+"\nfunction viewStats(d) {\nconst hn = ")
 rep("if (!d.stats.length) return [HB, hn || h('div'","const KB = koBlock(d);\nif (!d.stats.length) return [HB, KB, hn || h('div'")
 rep("return [HB, hn,\nh('div', { class: 'statchips' }, chips),","return [HB, KB, hn,\nh('div', { class: 'statchips' }, chips),")
 _fv=open('mod/fin_venue.js' if __import__('os').path.exists('mod/fin_venue.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'fin_venue.js'),encoding='utf8').read()
@@ -773,5 +774,8 @@ _gn=open('mod/gn.js' if __import__('os').path.exists('mod/gn.js') else __import_
 rep("window.__TMED={rec:(k,b)=>recView(k,b),",_gn+"\nwindow.__TMED={gn:o=>gnOpen(o),rec:(k,b)=>recView(k,b),")
 rep("'📖 مكتبة القصص'):null,","'📖 مكتبة القصص'):null,window.__TMED?el('button',{onclick:()=>{const er=e=>{HOST.style.display='';alert('GoodNotes: '+(e&&e.message||e))};try{Promise.resolve(window.__TMED.gn({onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})).catch(er)}catch(e){er(e)}}},'📓 انقل لـGoodNotes'):null,")
 
+# 🏟 الملعب بالعربي + العلم + المدينة بكرت المباراة وتفاصيلها (23/12)
+rep("h('b', null, bdi(m.stadium.name)), ' ', xStadBtn(m.stadium.name)","h('b', null, bdi(stvT(m.stadium.name))), ' ', xStadBtn(m.stadium.name)")
+rep("m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 1)","m.stadium ? bdi(stvT(m.stadium.name)) : '', m.stadium ? xStadBtn(m.stadium.name, 1)")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

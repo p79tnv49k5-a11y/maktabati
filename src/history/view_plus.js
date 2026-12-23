@@ -6,7 +6,7 @@ function x30db(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-30')}ca
 async function xkv(k,v){const d=await x30db();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>res(undefined)})}finally{d.close()}}
 const xStK=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9؀-ۿ]+/g,' ').trim();
 const xAr=n=>{try{return arNameOf(n)||n}catch(e){return n}};
-const xStAr=n=>{try{return stadAr(n)||n}catch(e){return n}};
+const xStAr=n=>{try{return stvT(n,1)||stadAr(n)||n}catch(e){try{return stadAr(n)||n}catch(e2){return n}}};
 let XSTC=null;
 async function xStadClubs(){if(!XSTC)XSTC=(await xkv('stadClub'))||{};return XSTC}
 async function xFetchStadClubs(say){const M=Object.assign({},await xStadClubs());let n0=Object.keys(M).length;
