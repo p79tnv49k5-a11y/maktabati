@@ -734,7 +734,7 @@ rep("champ, cols.length ? null :","champ, TS, cols.length ? null :")
 rep("koPh(list, false);","koPh(list, false); try { photoFill(list); } catch (e) {}")
 
 # كروت الخريطة والمجموعات: اسم الملعب (طلب المستخدم 21/12)
-rep("tag ? h('div', { class: 'kb-tag' }, tag) : null);","tag ? h('div', { class: 'kb-tag' }, tag) : null, !two && t.ms && t.ms[0] && t.ms[0].st ? h('div', { class: 'muted small', style: 'margin-top:4px' }, '🏟 ', h('bdi', { dir: 'ltr' }, t.ms[0].st)) : null);")
+rep("tag ? h('div', { class: 'kb-tag' }, tag) : null);","tag ? h('div', { class: 'kb-tag' }, tag) : null, !two && t.ms && t.ms[0] && t.ms[0].st ? h('div', { class: 'muted small', style: 'margin-top:4px' }, '🏟 ', h('bdi', null, stvT(t.ms[0].st))) : null);")
 rep("m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),","m.st ? h('small', { class: 'muted' }, '🏟 ', h('bdi', null, stvT(m.st)), ' · ') : null, m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),")
 
 # القارئ: كل خط من اليمين للشمال (الظهير اليمين أول) — طلب المستخدم 21/12
