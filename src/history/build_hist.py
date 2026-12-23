@@ -782,5 +782,29 @@ rep("m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 
 rep("h('div', { class: 'edg' }, fact('🏟'","...(smBox(s) || []), h('div', { class: 'edg' }, fact('🏟'")
 # 🗺 خريطة الموسم بالعمود الجانبي (23/12)
 rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { const sm = koSideMap(cur.data, cur.key); if (sm) LIBSIDE.append(sm); } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
+# 🗓 «بنفس الفترة» بكروت أرشيف الجوائز نفسها (23/12): نفس شكل الكرت، مرتّب فردي ← قاري/عالمي ← إنجلترا والدوريات الخمس
+_ai=s.find("const it=items[a.id][y],med=");assert _ai>0
+_ae=s.find("sh+=bd+'</div>'}",_ai);assert _ae>0
+_body=s[_ai+len("const it=items[a.id][y],"):_ae].replace("sh+=bd;continue}","return bd}")
+assert "continue" not in _body,_body[:200]
+_card="function awCard1(a,it,ph,inf,nm){const team=a.grp!=='ind';const "+_body+"return bd+'</div>'}\n"
+_same=r"""const AWS_G=[['🏅 الجوائز الفردية',['bdo','fwp','best','uefa','caf','shoe','bdcoach','bcoach','ucoach']],['🌍 البطولات القارية والعالمية',['wc','euro','unl','copa','afcon','asia','arab','gold','conf','cl','el','ecl','cwc','usc','cwc25','fic','cwc2','ic','lib','sud','rec','accl','cafcc','cafsc','aclc','afccup','ccc','ofcl']],['🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} إنجلترا والدوريات الخمس',['pl','fac','efl','ch','ll','sa','bl','l1']]];
+window.__TMAWSAME=async(Y,skip)=>{Y=+Y;const d=await new Promise(res=>{try{const q=indexedDB.open('tmAwardsCollect');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});if(!d||!d.objectStoreNames.contains('c'))return null;
+  const get=k=>new Promise(res=>{try{const g=d.transaction('c').objectStore('c').get(k);g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)}catch(e){res(null)}});
+  const ph=(src,cls,n)=>src?'<img class="im '+cls+'" loading="lazy" referrerpolicy="no-referrer" src="'+esc(src)+'" alt="">':'<span class="im ini '+cls+'">'+esc(String(n||'').slice(0,1))+'</span>';
+  const inf=p=>{const k=[];if(p.n)k.push(esc(p.n));if(p.c)k.push((p.cl?ph(p.cl,'cl'):'')+esc(p.c));return k.length?'<div class="inf">'+k.join(' · ')+'</div>':''};const nm=p=>esc(p.a||p.e);
+  const byId={};AW.forEach(a=>byId[a.id]=a);const out=[];let n=0;
+  for(const [gt,ids] of AWS_G){let h='';if(gt.includes('الفردية')){const hd=await get('bdo|'+(Y-1));if(hd&&hd.l&&hd.l.length&&byId.bdo){const it=Object.assign({},hd,{s:'🌟 حامل الكرة الذهبية وقتها — '+(hd.s||Y-1),l:hd.l.slice(0,1),x:[]});h+=awCard1(byId.bdo,it,ph,inf,nm);n++}}
+    for(const id of ids){if(id===skip||!byId[id])continue;const it=await get(id+'|'+Y);if(!it||it.err||!it.l||!it.l.length)continue;const a=byId[id];const t=String(a.t||id).replace(/\s*—.*$/,'');h+=awCard1(a,Object.assign({},it,{s:t+' · '+(it.s||Y)}),ph,inf,nm);n++}
+    if(h)out.push('<details class="sec" open><summary>'+esc(gt)+'</summary><div class="grid">'+h+'</div></details>')}
+  try{d.close()}catch(e){}if(!n)return null;return {n,html:out.join(''),css:archCSS('').replace(/:root/g,'.aw')}};
+"""
+_ci=s.find("function archCSS(P){");_ce=s.find("\n",_ci) if s.find("\nfunction",_ci)<0 else s.find("\nfunction",_ci)
+_css=s[_ci:s.find("}",s.find(".join('\\n')}",_ci))+1]
+assert _css.endswith(".join('\\n')}"),_css[-60:]
+_same=_same.replace("AW.forEach(a=>byId[a.id]=a);","Object.keys(AWT).forEach(id=>byId[id]={id,t:AWT[id],grp:AWS_G[0][1].includes(id)?'ind':'cup'});")
+_pre="const esc=t=>String(t==null?'':t).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n"
+_blk="(function(){"+_pre+_css.replace("function archCSS(","function archCSS(")+"\n"+_card+_same+"})();\n"
+rep("window.__TMED={gn:o=>gnOpen(o),",_blk+"window.__TMED={gn:o=>gnOpen(o),")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

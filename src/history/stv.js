@@ -339,7 +339,11 @@ function smBox(s) { const f = window.__TMEDSAME; if (typeof f !== 'function' || 
   const card = (ic, t, kids, cls) => h('div', { class: 'smr' + (cls ? ' ' + cls : '') }, h('div', { class: 'smt' }, h('span', { class: 'smi' }, ic), h('small', null, t)), ...kids.filter(Boolean));
   const body = h('div', null, h('div', { class: 'muted small' }, '⏳ بجيب من الأرشيف…'));
   const d = h('details', { class: 'smb', open: op ? '' : null, ontoggle: e => { try { localStorage.setItem('tmSmOpen', e.currentTarget.open ? '1' : '0'); } catch (x) {} } }, h('summary', null, '🗓 بنفس الفترة', h('span', { class: 'muted small' }, ' · الجوائز الفردية وأبطال الموسم')), body);
-  Promise.resolve().then(() => f(s.comp || s.k, s.year)).then(R => {
+  const SK = { FIWC: 'wc', EURO: 'euro', CL: 'cl', EL: 'el', COPA: 'copa', AFCN: 'afcon', AFAC: 'asia', GB1: 'pl', ES1: 'll', IT1: 'sa', L1: 'bl', FR1: 'l1', USC: 'usc', KLUB: 'cwc2', LIB: 'lib', CAFCL: 'accl', AFCL: 'aclc', CWC: 'cwc', IC: 'ic', FAC: 'fac', CGB: 'efl', ARAB: 'arab', GOLD: 'gold' };
+  const A = window.__TMAWSAME;
+  Promise.resolve().then(() => typeof A === 'function' ? A(s.year, SK[s.comp || s.k] || '') : null).catch(() => null).then(X => {
+    if (X && X.html) { const st = h('style', null, X.css + '.smaw.aw{background:transparent;padding:4px 0 6px;max-width:none}.smaw .sec>summary{font-size:15px;padding:8px 10px;margin:6px 0}.smaw .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.smaw .card{padding:10px}.smaw .ct{font-size:15px}'); const w = h('div', { class: 'aw smaw' }); w.innerHTML = X.html; body.replaceChildren(st, w, h('div', { class: 'muted small', style: 'margin-top:4px' }, 'من أرشيف الجوائز عندك (' + X.n + ' كرت). اللي مش مجموع بالأرشيف ما بيطلع هون.')); return 'done'; }
+    return f(s.comp || s.k, s.year); }).then(R => { if (R === 'done') return;
     if (!R || (!R.L.length && !R.A.length && !(R.RK || []).length)) { d.remove(); return; }
     const ind = (R.RK || []).map(r => card(r.ic, r.t, r.L.map((p, i) => line(r.L.length > 1 ? md[i] : '👑', p && Object.assign({ pp: 1 }, p))), 'sma'));
     const ind0 = R.A.map(o => card(o.ic, o.t, [h('b', null, o.v)], 'sma'));
