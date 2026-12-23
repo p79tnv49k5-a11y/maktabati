@@ -350,3 +350,14 @@ function koAwArch(x, yy) {
   if (!KO_AWDB) KO_AWDB = new Promise(res => { try { const q = indexedDB.open('tmAwardsCollect', 1); q.onupgradeneeded = () => { try { q.result.createObjectStore('c'); } catch (e) {} }; q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } });
   return KO_AWDB.then(d => d ? new Promise(res => { try { const g = d.transaction('c').objectStore('c').get(aid + '|' + y); g.onsuccess = () => { const o = g.result; if (!o || !o.x || !o.x.length) return res(null); res(o.x.filter(z => z && z[1]).map(([l, p]) => [l, (p.a || p.e || '') + (p.x || '')])); }; g.onerror = () => res(null); } catch (e) { res(null); } }) : null);
 }
+// 🗺 خريطة الموسم المفتوح بالعمود الجانبي (تحت قائمة البطولات) — طلب المستخدم 23/12: النهائي فوق ← نص ← ربع ← 16
+function koSideMap(d, key) {
+  if (!d || !d.meta || !d.meta.id) return null;
+  const box = h('div', { class: 'ko ksm' }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم'), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
+  let st = null; try { const kb = koBlock(d); st = kb && kb.querySelector('style'); st = st ? st.cloneNode(true) : null; } catch (e) {}
+  const css = h('style', null, '.ksm{margin-top:10px;border-top:2px solid var(--line);padding-top:8px}.ksm-h{font-weight:900;font-size:15px;padding:2px 4px 6px;color:var(--accent)}.ksm.ko .kb{flex-direction:column-reverse!important;overflow:visible!important;gap:8px!important;padding:2px 0 8px!important}.ksm.ko .kb-col{flex:none!important;width:100%!important;min-width:0!important}.ksm.ko .kb-l{gap:6px!important}.ksm.ko .kb-c::before,.ksm.ko .kb-c::after{display:none!important}.ksm.ko .kb-col.many .kb-gs,.ksm.ko .kb-col.many .kb-co{display:block!important}.ksm.ko .kb-c{font-size:13px!important}.ksm.ko .kb-g{font-size:12px!important}.ksm.ko .kb-h{font-size:14px!important}.ksm.ko details.kgs{display:none}.ksm.ko .kb-ch{font-size:13px!important;flex-wrap:wrap;padding:6px 8px!important}.ksm.ko .kb-ch b{font-size:14px!important}.ksm.ko .kb-tph{width:22px!important;height:22px!important}.ksm.ko .kb-ts *{font-size:12.5px}');
+  box.prepend(css); if (st) box.prepend(st);
+  koBuild(d).then(o => { const x = o.rows.find(r => r.key === key); const has = x && [5, 6, 7, 8, 9].some(r => x.R[r] && x.R[r].ties); if (!has) { box.remove(); return; }
+    const m = box.querySelector('.muted.small'); const el = koBracket(x); if (m) m.replaceWith(el); else box.append(el); try { koPh(box, false); } catch (e) {} }).catch(() => box.remove());
+  return box;
+}

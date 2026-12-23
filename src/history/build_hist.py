@@ -771,11 +771,16 @@ rep("const hasG = m.goals.length > 0;","const hasG = m.goals.length > 0 || (m.ca
 
 # 📓 نقل المكتبة لـGoodNotes (gn.js) — طلب المستخدم 23/12
 _gn=open('mod/gn.js' if __import__('os').path.exists('mod/gn.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'gn.js'),encoding='utf8').read()
-rep("window.__TMED={rec:(k,b)=>recView(k,b),",_gn+"\nwindow.__TMED={gn:o=>gnOpen(o),rec:(k,b)=>recView(k,b),")
+_sm=open('mod/same.js' if __import__('os').path.exists('mod/same.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'same.js'),encoding='utf8').read()
+rep("window.__TMED={rec:(k,b)=>recView(k,b),",_sm+_gn+"\nwindow.__TMED={gn:o=>gnOpen(o),rec:(k,b)=>recView(k,b),")
 rep("'📖 مكتبة القصص'):null,","'📖 مكتبة القصص'):null,window.__TMED?el('button',{onclick:()=>{const er=e=>{HOST.style.display='';alert('GoodNotes: '+(e&&e.message||e))};try{Promise.resolve(window.__TMED.gn({onGo:()=>{HOST.style.display='none'},onBack:()=>{HOST.style.display=''}})).catch(er)}catch(e){er(e)}}},'📓 انقل لـGoodNotes'):null,")
 
 # 🏟 الملعب بالعربي + العلم + المدينة بكرت المباراة وتفاصيلها (23/12)
 rep("h('b', null, bdi(m.stadium.name)), ' ', xStadBtn(m.stadium.name)","h('b', null, bdi(stvT(m.stadium.name))), ' ', xStadBtn(m.stadium.name)")
 rep("m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 1)","m.stadium ? bdi(stvT(m.stadium.name)) : '', m.stadium ? xStadBtn(m.stadium.name, 1)")
+# 🗓 «بنفس الفترة» فوق القصة (23/12)
+rep("h('div', { class: 'edg' }, fact('🏟'","...(smBox(s) || []), h('div', { class: 'edg' }, fact('🏟'")
+# 🗺 خريطة الموسم بالعمود الجانبي (23/12)
+rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { const sm = koSideMap(cur.data, cur.key); if (sm) LIBSIDE.append(sm); } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

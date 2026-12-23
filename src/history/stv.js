@@ -330,3 +330,10 @@ function stvOf(n) { n = String(n || '').trim(); if (!n) return null; if (STVC.ha
 // النص الجاهز: «🇶🇦 استاد لوسيل — لوسيل»
 function stvT(n, noCity) { const o = stvOf(n); if (!o) return ''; return (o.f ? o.f + ' ' : '') + o.n + (o.c && !noCity ? ' — ' + o.c : ''); }
 try { window.__TMSTV = stvT; } catch (e) {}
+/* 🗓 صندوق «بنفس الفترة» فوق القصة (البيانات من __TMEDSAME) */
+function smBox(s) { const f = window.__TMEDSAME; if (typeof f !== 'function' || !s || !s.year) return null; let R = null; try { R = f(s.comp || s.k, s.year); } catch (e) { return null; } if (!R || (!R.L.length && !R.A.length)) return null;
+  let op = true; try { op = localStorage.getItem('tmSmOpen') !== '0'; } catch (e) {}
+  const row = o => h('div', { class: 'smr' }, h('span', { class: 'smi' }, o.ic), h('span', null, h('small', null, o.t), h('b', null, o.v)));
+  const d = h('details', { class: 'smb', open: op ? '' : null, ontoggle: e => { try { localStorage.setItem('tmSmOpen', e.currentTarget.open ? '1' : '0'); } catch (x) {} } }, h('summary', null, '🗓 بنفس الفترة', h('span', { class: 'muted small' }, ' · الجوائز الفردية وأبطال الموسم')),
+    R.A.length ? h('div', { class: 'smg sma' }, R.A.map(row)) : null, R.L.length ? h('div', { class: 'smg' }, R.L.map(row)) : null, h('div', { class: 'muted small', style: 'margin-top:4px' }, 'الجوائز من خبرتي = مرجحة.'));
+  return [h('style', null, '.smb{margin:8px 0;border:1px solid #e6d8a8;background:#fffaf0;border-radius:12px;padding:6px 10px}.smb summary{font-weight:800;cursor:pointer;padding:4px 0}.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:6px}.sma .smr{background:#fff3c9}.smr{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #efe3bd;border-radius:10px;padding:6px 8px}.smr small{display:block;color:#7a6a3a;font-size:12px}.smr b{font-size:14.5px;line-height:1.35}.smi{font-size:18px;line-height:1.2}'), d]; }
