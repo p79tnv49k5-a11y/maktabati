@@ -330,10 +330,20 @@ function stvOf(n) { n = String(n || '').trim(); if (!n) return null; if (STVC.ha
 // النص الجاهز: «🇶🇦 استاد لوسيل — لوسيل»
 function stvT(n, noCity) { const o = stvOf(n); if (!o) return ''; return (o.f ? o.f + ' ' : '') + o.n + (o.c && !noCity ? ' — ' + o.c : ''); }
 try { window.__TMSTV = stvT; } catch (e) {}
-/* 🗓 صندوق «بنفس الفترة» فوق القصة (البيانات من __TMEDSAME) */
-function smBox(s) { const f = window.__TMEDSAME; if (typeof f !== 'function' || !s || !s.year) return null; let R = null; try { R = f(s.comp || s.k, s.year); } catch (e) { return null; } if (!R || (!R.L.length && !R.A.length)) return null;
+/* 🗓 صندوق «بنفس الفترة» فوق القصة (البيانات من __TMEDSAME: أرشيف الجوائز أول، وإلا المكتبة والخبرة) */
+function smBox(s) { const f = window.__TMEDSAME; if (typeof f !== 'function' || !s || !s.year) return null;
   let op = true; try { op = localStorage.getItem('tmSmOpen') !== '0'; } catch (e) {}
-  const row = o => h('div', { class: 'smr' }, h('span', { class: 'smi' }, o.ic), h('span', null, h('small', null, o.t), h('b', null, o.v)));
-  const d = h('details', { class: 'smb', open: op ? '' : null, ontoggle: e => { try { localStorage.setItem('tmSmOpen', e.currentTarget.open ? '1' : '0'); } catch (x) {} } }, h('summary', null, '🗓 بنفس الفترة', h('span', { class: 'muted small' }, ' · الجوائز الفردية وأبطال الموسم')),
-    R.A.length ? h('div', { class: 'smg sma' }, R.A.map(row)) : null, R.L.length ? h('div', { class: 'smg' }, R.L.map(row)) : null, h('div', { class: 'muted small', style: 'margin-top:4px' }, 'الجوائز من خبرتي = مرجحة.'));
-  return [h('style', null, '.smb{margin:8px 0;border:1px solid #e6d8a8;background:#fffaf0;border-radius:12px;padding:6px 10px}.smb summary{font-weight:800;cursor:pointer;padding:4px 0}.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:6px}.sma .smr{background:#fff3c9}.smr{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #efe3bd;border-radius:10px;padding:6px 8px}.smr small{display:block;color:#7a6a3a;font-size:12px}.smr b{font-size:14.5px;line-height:1.35}.smi{font-size:18px;line-height:1.2}'), d]; }
+  const im = (u, r) => u ? h('img', { src: u, class: 'smim' + (r ? ' r' : ''), loading: 'lazy', onerror: e => e.currentTarget.remove() }) : null;
+  const md = ['🥇', '🥈', '🥉'];
+  const line = (m, p, extra) => p ? h('div', { class: 'sml' }, h('span', null, m), im(p.i, p.pp), h('b', null, p.n), p.cl && !extra ? h('span', { class: 'muted small' }, ' (' + p.cl + ')') : null, extra || null) : null;
+  const card = (ic, t, kids, cls) => h('div', { class: 'smr' + (cls ? ' ' + cls : '') }, h('div', { class: 'smt' }, h('span', { class: 'smi' }, ic), h('small', null, t)), ...kids.filter(Boolean));
+  const body = h('div', null, h('div', { class: 'muted small' }, '⏳ بجيب من الأرشيف…'));
+  const d = h('details', { class: 'smb', open: op ? '' : null, ontoggle: e => { try { localStorage.setItem('tmSmOpen', e.currentTarget.open ? '1' : '0'); } catch (x) {} } }, h('summary', null, '🗓 بنفس الفترة', h('span', { class: 'muted small' }, ' · الجوائز الفردية وأبطال الموسم')), body);
+  Promise.resolve().then(() => f(s.comp || s.k, s.year)).then(R => {
+    if (!R || (!R.L.length && !R.A.length && !(R.RK || []).length)) { d.remove(); return; }
+    const ind = (R.RK || []).map(r => card(r.ic, r.t, r.L.map((p, i) => line(r.L.length > 1 ? md[i] : '👑', p && Object.assign({ pp: 1 }, p))), 'sma'));
+    const ind0 = R.A.map(o => card(o.ic, o.t, [h('b', null, o.v)], 'sma'));
+    const cps = R.L.map(o => card(o.ic, o.t, o.W ? [line('🥇', o.W, o.W.co ? h('span', { class: 'muted small' }, ' · 👔 ' + o.W.co) : null), line('🥈', o.Ru, h('span'))] : [h('div', { class: 'sml' }, h('span', null, '🥇'), h('b', null, String(o.v).split(' · ')[0]), o.co ? h('span', { class: 'muted small' }, ' · 👔 ' + o.co) : null), o.ru ? h('div', { class: 'sml' }, h('span', null, '🥈'), h('span', null, o.ru)) : null]));
+    body.replaceChildren(ind.length || ind0.length ? h('div', { class: 'smg' }, ...ind, ...ind0) : '', cps.length ? h('div', { class: 'smg' }, ...cps) : '', h('div', { class: 'muted small', style: 'margin-top:4px' }, (R.RK || []).length ? 'الجوائز والأبطال من أرشيف الجوائز عندك؛ اللي مش بالأرشيف من المكتبة أو خبرتي (مرجحة).' : 'الجوائز من خبرتي = مرجحة. اجمع أرشيف الجوائز عشان تطلع المراكز والصور.'));
+  }).catch(() => d.remove());
+  return [h('style', null, '.smb{margin:8px 0;border:1px solid #e6d8a8;background:#fffaf0;border-radius:12px;padding:6px 10px}.smb summary{font-weight:800;cursor:pointer;padding:4px 0}.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:6px}.sma{background:#fff3c9!important}.smr{background:#fff;border:1px solid #efe3bd;border-radius:10px;padding:6px 8px}.smt{display:flex;gap:6px;align-items:center;margin-bottom:3px}.smt small{color:#7a6a3a;font-size:12.5px}.smi{font-size:17px}.sml{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14.5px;line-height:1.5;margin:2px 0}.smim{width:24px;height:24px;object-fit:contain;border-radius:4px;background:#fff}.smim.r{border-radius:50%;object-fit:cover}'), d]; }

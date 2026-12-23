@@ -4638,15 +4638,30 @@ const SM_X={UNL:{n:'دوري الأمم الأوروبية',e:{2019:['البرت
  UECL:{n:'دوري المؤتمر الأوروبي',e:{2022:['روما','جوزيه مورينيو','روما 1–0 فينورد'],2023:['وست هام','ديفيد مويس','وست هام 2–1 فيورنتينا'],2024:['أولمبياكوس','خوسيه لويس منديليبار','أولمبياكوس 1–0 فيورنتينا (تمديد)'],2025:['تشيلسي','إنزو ماريسكا','تشيلسي 4–1 ريال بيتيس']}}};
 const SM_ORD=[['FIWC','🌍'],['EURO','🇪🇺'],['UNL','🇪🇺'],['COPA','🌎'],['AFCN','🌍'],['AFAC','🌏'],['CL','⭐'],['EL','🟠'],['UECL','🟢'],['KLUB','🌐'],['USC','🛡'],['GB1','🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'],['ES1','🇪🇸'],['IT1','🇮🇹'],['L1','🇩🇪'],['FR1','🇫🇷']];
 function smWin(s){if(!s)return '';if(s.w)return String(s.w).replace(/^البطل:\s*/,'');const f=String(s.f||'');const m=f.match(/^(.+?)\s+\d+\s*[–-]\s*\d+\s+(.+?)(?:\s+—|\s*\(|$)/);if(!m)return f.split(' — ')[0];const pm=f.match(/فاز(?:ت)?\s+(.+?)\s+\d+\s*[–-]\s*\d+\s*بالترجيح/);const sc=f.match(/^(.+?)\s+(\d+)\s*[–-]\s*(\d+)\s+(.+?)(?:\s+—|\s*\(|$)/);if(sc&&+sc[2]!==+sc[3])return +sc[2]>+sc[3]?sc[1]:sc[4];if(pm&&sc){if(sc[1].startsWith(pm[1]))return sc[1];if(sc[4].startsWith(pm[1]))return sc[4];return pm[1]}return m[1]}
+function smLose(s,w){if(!s)return '';if(s.r)return String(s.r).replace(/^الوصيف:\s*/,'').trim();const sc=String(s.f||'').match(/^(.+?)\s+(\d+)\s*[–-]\s*(\d+)\s+(.+?)(?:\s+—|\s*\(|$)/);if(!sc||!w)return '';const cl=t=>t.replace(/\s+(بالتمديد|بعد التمديد|بعد|بالترجيح|بالأشواط).*$/,'').replace(/[،,].*$/,'').trim();if(cl(sc[1])===w)return cl(sc[4]);if(cl(sc[4])===w)return cl(sc[1]);return ''}
 function smSame(k,y){y=+y;const L=[];const E=typeof edByYear==='function'?edByYear(y):[];const by={};E.forEach(s=>{by[s.k]=s});
-  SM_ORD.forEach(([c,ic])=>{if(c===k)return;let t='',v='',co='';const X=SM_X[c];if(X){const e=X.e[y];if(!e)return;t=X.n+' '+y;v=e[0];co=e[1]}else{const s=by[c];if(!s)return;t=(s.compName||c)+' '+(s.yl||y);v=String(smWin(s)||'').replace(/^البطل:\s*/,'').trim();co=s.c||''}if(!v)return;L.push({ic,t,v:v+(co?' · 👔 '+co:'')})});
+  SM_ORD.forEach(([c,ic])=>{if(c===k)return;let t='',v='',co='';const X=SM_X[c];if(X){const e=X.e[y];if(!e)return;t=X.n+' '+y;v=e[0];co=e[1]}else{const s=by[c];if(!s)return;t=(s.compName||c)+' '+(s.yl||y);v=String(smWin(s)||'').replace(/^البطل:\s*/,'').trim();co=s.c||''}if(!v)return;L.push({c,ic,t,co,v:v+(co?' · 👔 '+co:''),ru:(X?(X.e[y][2]?smLose({f:X.e[y][2]},v):''):smLose(by[c],v))})});
   const A=[];const hold=SM_BDOR[y-1],nx=SM_BDOR[y],fifa=SM_FIFA[y-1]||(y-1>=2010&&y-1<=2015?'':''),gs=SM_GS[y];
   if(hold&&hold!=='—')A.push({ic:'🌟',t:'حامل الكرة الذهبية وقتها',v:hold+' (كرة '+(y-1)+')'});else if(y-1===2020)A.push({ic:'🌟',t:'حامل الكرة الذهبية وقتها',v:'ليونيل ميسي (كرة 2019، وكرة 2020 انلغت)'});
   if(nx)A.push({ic:'🏅',t:'الكرة الذهبية '+y,v:nx==='—'?'انلغت (كورونا)':nx});
   if(SM_FIFA[y-1])A.push({ic:'🏆',t:'أفضل لاعب بالفيفا وقتها',v:SM_FIFA[y-1]+' ('+(y-1)+')'});
   if(gs)A.push({ic:'👟',t:'الحذاء الذهبي '+(y-1)+'/'+String(y).slice(2),v:gs});
   return {L,A}}
-try{window.__TMEDSAME=smSame}catch(e){}
+// من أرشيف الجوائز (tmAwardsCollect عبر histData): البطل والوصيف بشعاراتهم، والجوائز الفردية بمراكزها 1–3 وصورها
+const SM_AID={FIWC:'wc',EURO:'euro',UNL:'unl',COPA:'copa',AFCN:'afcon',AFAC:'asia',CL:'cl',EL:'el',UECL:'ecl',KLUB:['cwc25','cwc2'],USC:'usc',GB1:'pl',ES1:'ll',IT1:'sa',L1:'bl',FR1:'l1'};
+async function smSameA(k,y){y=+y;const R=smSame(k,y);let D=null;try{D=typeof histData==='function'?await histData():null}catch(e){}if(!D||!D.aw||!D.aw.length)return R;
+  const img=u=>{u=String(u||'');return (D.img&&D.img[u])||u};const P=w=>w&&w.n?{n:w.n,i:img(w.i),co:w.co||'',cl:w.cl||w.c||''}:null;
+  const get=(id,yy)=>D.aw.find(a=>a.id===id&&+a.y===+yy);
+  const O={};SM_ORD.forEach(([c])=>{const ids=[].concat(SM_AID[c]||[]);for(const id of ids){const a=get(id,y);if(a&&a.L&&a.L[0]){O[c]=a;break}}});
+  R.L=R.L.map(o=>{const a=O[o.c];if(!a)return o;const W=P(a.L[0]),Ru=P(a.L[1]);return Object.assign({},o,{W,Ru,v:W.n+(W.co?' · 👔 '+W.co:(o.co?' · 👔 '+o.co:''))})});
+  SM_ORD.forEach(([c,ic])=>{if(c===k||R.L.some(o=>o.c===c)||!O[c])return;const a=O[c];const W=P(a.L[0]),Ru=P(a.L[1]);R.L.push({c,ic,t:(String(a.t||c).replace(/\s*\(.*$/,''))+' '+(a.s||y),W,Ru,v:W.n+(W.co?' · 👔 '+W.co:'')})});
+  R.L.sort((p,q)=>SM_ORD.findIndex(z=>z[0]===p.c)-SM_ORD.findIndex(z=>z[0]===q.c));
+  const ind=[['bdo','🏅','الكرة الذهبية'],['fwp','🌐','أفضل لاعب بالفيفا'],['best','🌐','ذا بيست (فيفا)'],['uefa','⭐','أفضل لاعب بأوروبا'],['shoe','👟','الحذاء الذهبي'],['bdcoach','🧑‍🏫','أفضل مدرب (الكرة الذهبية)']];
+  const RK=[];const hold=get('bdo',y-1);if(hold&&hold.L[0])RK.push({ic:'🌟',t:'حامل الكرة الذهبية وقتها (كرة '+(hold.s||y-1)+')',L:hold.L.slice(0,1).map(P)});
+  ind.forEach(([id,ic,t])=>{const a=get(id,y);if(a&&a.L&&a.L[0])RK.push({ic,t:t+' '+(a.s||y),L:a.L.slice(0,3).map(P).filter(Boolean)})});
+  if(RK.length){R.RK=RK;R.A=R.A.filter(o=>!(/الكرة الذهبية|الحذاء|الفيفا/.test(o.t)&&RK.some(r=>r.t.includes(o.t.includes('الحذاء')?'الحذاء':o.t.includes('الفيفا')?'الفيفا':'الكرة الذهبية'))))}
+  return R}
+try{window.__TMEDSAME=smSameA}catch(e){}
 // 📓 نقل المكتبة لـGoodNotes (طلب المستخدم 23/12): PDF لكل القصص (كل نسخة بصفحة)، والمكتبة بتتذكّر شو انتقل،
 // و«الجديد بس» بيطلع صفحات تحديث بس (ولا صفحة قديمة بتتبدّل، فخربشته بـGoodNotes بتضل).
 let GNDB=null;function gnDb(){if(!GNDB)GNDB=new Promise(res=>{try{const q=indexedDB.open('mkGn',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});return GNDB}
@@ -16808,13 +16823,23 @@ function stvOf(n) { n = String(n || '').trim(); if (!n) return null; if (STVC.ha
 // النص الجاهز: «🇶🇦 استاد لوسيل — لوسيل»
 function stvT(n, noCity) { const o = stvOf(n); if (!o) return ''; return (o.f ? o.f + ' ' : '') + o.n + (o.c && !noCity ? ' — ' + o.c : ''); }
 try { window.__TMSTV = stvT; } catch (e) {}
-/* 🗓 صندوق «بنفس الفترة» فوق القصة (البيانات من __TMEDSAME) */
-function smBox(s) { const f = window.__TMEDSAME; if (typeof f !== 'function' || !s || !s.year) return null; let R = null; try { R = f(s.comp || s.k, s.year); } catch (e) { return null; } if (!R || (!R.L.length && !R.A.length)) return null;
+/* 🗓 صندوق «بنفس الفترة» فوق القصة (البيانات من __TMEDSAME: أرشيف الجوائز أول، وإلا المكتبة والخبرة) */
+function smBox(s) { const f = window.__TMEDSAME; if (typeof f !== 'function' || !s || !s.year) return null;
   let op = true; try { op = localStorage.getItem('tmSmOpen') !== '0'; } catch (e) {}
-  const row = o => h('div', { class: 'smr' }, h('span', { class: 'smi' }, o.ic), h('span', null, h('small', null, o.t), h('b', null, o.v)));
-  const d = h('details', { class: 'smb', open: op ? '' : null, ontoggle: e => { try { localStorage.setItem('tmSmOpen', e.currentTarget.open ? '1' : '0'); } catch (x) {} } }, h('summary', null, '🗓 بنفس الفترة', h('span', { class: 'muted small' }, ' · الجوائز الفردية وأبطال الموسم')),
-    R.A.length ? h('div', { class: 'smg sma' }, R.A.map(row)) : null, R.L.length ? h('div', { class: 'smg' }, R.L.map(row)) : null, h('div', { class: 'muted small', style: 'margin-top:4px' }, 'الجوائز من خبرتي = مرجحة.'));
-  return [h('style', null, '.smb{margin:8px 0;border:1px solid #e6d8a8;background:#fffaf0;border-radius:12px;padding:6px 10px}.smb summary{font-weight:800;cursor:pointer;padding:4px 0}.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:6px}.sma .smr{background:#fff3c9}.smr{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #efe3bd;border-radius:10px;padding:6px 8px}.smr small{display:block;color:#7a6a3a;font-size:12px}.smr b{font-size:14.5px;line-height:1.35}.smi{font-size:18px;line-height:1.2}'), d]; }
+  const im = (u, r) => u ? h('img', { src: u, class: 'smim' + (r ? ' r' : ''), loading: 'lazy', onerror: e => e.currentTarget.remove() }) : null;
+  const md = ['🥇', '🥈', '🥉'];
+  const line = (m, p, extra) => p ? h('div', { class: 'sml' }, h('span', null, m), im(p.i, p.pp), h('b', null, p.n), p.cl && !extra ? h('span', { class: 'muted small' }, ' (' + p.cl + ')') : null, extra || null) : null;
+  const card = (ic, t, kids, cls) => h('div', { class: 'smr' + (cls ? ' ' + cls : '') }, h('div', { class: 'smt' }, h('span', { class: 'smi' }, ic), h('small', null, t)), ...kids.filter(Boolean));
+  const body = h('div', null, h('div', { class: 'muted small' }, '⏳ بجيب من الأرشيف…'));
+  const d = h('details', { class: 'smb', open: op ? '' : null, ontoggle: e => { try { localStorage.setItem('tmSmOpen', e.currentTarget.open ? '1' : '0'); } catch (x) {} } }, h('summary', null, '🗓 بنفس الفترة', h('span', { class: 'muted small' }, ' · الجوائز الفردية وأبطال الموسم')), body);
+  Promise.resolve().then(() => f(s.comp || s.k, s.year)).then(R => {
+    if (!R || (!R.L.length && !R.A.length && !(R.RK || []).length)) { d.remove(); return; }
+    const ind = (R.RK || []).map(r => card(r.ic, r.t, r.L.map((p, i) => line(r.L.length > 1 ? md[i] : '👑', p && Object.assign({ pp: 1 }, p))), 'sma'));
+    const ind0 = R.A.map(o => card(o.ic, o.t, [h('b', null, o.v)], 'sma'));
+    const cps = R.L.map(o => card(o.ic, o.t, o.W ? [line('🥇', o.W, o.W.co ? h('span', { class: 'muted small' }, ' · 👔 ' + o.W.co) : null), line('🥈', o.Ru, h('span'))] : [h('div', { class: 'sml' }, h('span', null, '🥇'), h('b', null, String(o.v).split(' · ')[0]), o.co ? h('span', { class: 'muted small' }, ' · 👔 ' + o.co) : null), o.ru ? h('div', { class: 'sml' }, h('span', null, '🥈'), h('span', null, o.ru)) : null]));
+    body.replaceChildren(ind.length || ind0.length ? h('div', { class: 'smg' }, ...ind, ...ind0) : '', cps.length ? h('div', { class: 'smg' }, ...cps) : '', h('div', { class: 'muted small', style: 'margin-top:4px' }, (R.RK || []).length ? 'الجوائز والأبطال من أرشيف الجوائز عندك؛ اللي مش بالأرشيف من المكتبة أو خبرتي (مرجحة).' : 'الجوائز من خبرتي = مرجحة. اجمع أرشيف الجوائز عشان تطلع المراكز والصور.'));
+  }).catch(() => d.remove());
+  return [h('style', null, '.smb{margin:8px 0;border:1px solid #e6d8a8;background:#fffaf0;border-radius:12px;padding:6px 10px}.smb summary{font-weight:800;cursor:pointer;padding:4px 0}.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:6px}.sma{background:#fff3c9!important}.smr{background:#fff;border:1px solid #efe3bd;border-radius:10px;padding:6px 8px}.smt{display:flex;gap:6px;align-items:center;margin-bottom:3px}.smt small{color:#7a6a3a;font-size:12.5px}.smi{font-size:17px}.sml{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14.5px;line-height:1.5;margin:2px 0}.smim{width:24px;height:24px;object-fit:contain;border-radius:4px;background:#fff}.smim.r{border-radius:50%;object-fit:cover}'), d]; }
 // ===== 👔 مدربين الأدوار الإقصائية عبر المواسم (النهائي، نص النهائي، ربع النهائي، دور 16) =====
 // بينحقن جوّا عارض البطولات قبل viewStats. بيقرا كل مواسم نفس البطولة المحفوظة بالمكتبة (idb.get) ويبني:
 // لكل موسم ولكل دور: الطرفين، مدرب كل طرف (من تشكيلة المباراة)، النتيجة (أو المجموع)، ومين تأهل/فاز.

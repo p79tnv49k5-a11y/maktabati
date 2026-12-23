@@ -8,12 +8,27 @@ const SM_X={UNL:{n:'دوري الأمم الأوروبية',e:{2019:['البرت
  UECL:{n:'دوري المؤتمر الأوروبي',e:{2022:['روما','جوزيه مورينيو','روما 1–0 فينورد'],2023:['وست هام','ديفيد مويس','وست هام 2–1 فيورنتينا'],2024:['أولمبياكوس','خوسيه لويس منديليبار','أولمبياكوس 1–0 فيورنتينا (تمديد)'],2025:['تشيلسي','إنزو ماريسكا','تشيلسي 4–1 ريال بيتيس']}}};
 const SM_ORD=[['FIWC','🌍'],['EURO','🇪🇺'],['UNL','🇪🇺'],['COPA','🌎'],['AFCN','🌍'],['AFAC','🌏'],['CL','⭐'],['EL','🟠'],['UECL','🟢'],['KLUB','🌐'],['USC','🛡'],['GB1','🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'],['ES1','🇪🇸'],['IT1','🇮🇹'],['L1','🇩🇪'],['FR1','🇫🇷']];
 function smWin(s){if(!s)return '';if(s.w)return String(s.w).replace(/^البطل:\s*/,'');const f=String(s.f||'');const m=f.match(/^(.+?)\s+\d+\s*[–-]\s*\d+\s+(.+?)(?:\s+—|\s*\(|$)/);if(!m)return f.split(' — ')[0];const pm=f.match(/فاز(?:ت)?\s+(.+?)\s+\d+\s*[–-]\s*\d+\s*بالترجيح/);const sc=f.match(/^(.+?)\s+(\d+)\s*[–-]\s*(\d+)\s+(.+?)(?:\s+—|\s*\(|$)/);if(sc&&+sc[2]!==+sc[3])return +sc[2]>+sc[3]?sc[1]:sc[4];if(pm&&sc){if(sc[1].startsWith(pm[1]))return sc[1];if(sc[4].startsWith(pm[1]))return sc[4];return pm[1]}return m[1]}
+function smLose(s,w){if(!s)return '';if(s.r)return String(s.r).replace(/^الوصيف:\s*/,'').trim();const sc=String(s.f||'').match(/^(.+?)\s+(\d+)\s*[–-]\s*(\d+)\s+(.+?)(?:\s+—|\s*\(|$)/);if(!sc||!w)return '';const cl=t=>t.replace(/\s+(بالتمديد|بعد التمديد|بعد|بالترجيح|بالأشواط).*$/,'').replace(/[،,].*$/,'').trim();if(cl(sc[1])===w)return cl(sc[4]);if(cl(sc[4])===w)return cl(sc[1]);return ''}
 function smSame(k,y){y=+y;const L=[];const E=typeof edByYear==='function'?edByYear(y):[];const by={};E.forEach(s=>{by[s.k]=s});
-  SM_ORD.forEach(([c,ic])=>{if(c===k)return;let t='',v='',co='';const X=SM_X[c];if(X){const e=X.e[y];if(!e)return;t=X.n+' '+y;v=e[0];co=e[1]}else{const s=by[c];if(!s)return;t=(s.compName||c)+' '+(s.yl||y);v=String(smWin(s)||'').replace(/^البطل:\s*/,'').trim();co=s.c||''}if(!v)return;L.push({ic,t,v:v+(co?' · 👔 '+co:'')})});
+  SM_ORD.forEach(([c,ic])=>{if(c===k)return;let t='',v='',co='';const X=SM_X[c];if(X){const e=X.e[y];if(!e)return;t=X.n+' '+y;v=e[0];co=e[1]}else{const s=by[c];if(!s)return;t=(s.compName||c)+' '+(s.yl||y);v=String(smWin(s)||'').replace(/^البطل:\s*/,'').trim();co=s.c||''}if(!v)return;L.push({c,ic,t,co,v:v+(co?' · 👔 '+co:''),ru:(X?(X.e[y][2]?smLose({f:X.e[y][2]},v):''):smLose(by[c],v))})});
   const A=[];const hold=SM_BDOR[y-1],nx=SM_BDOR[y],fifa=SM_FIFA[y-1]||(y-1>=2010&&y-1<=2015?'':''),gs=SM_GS[y];
   if(hold&&hold!=='—')A.push({ic:'🌟',t:'حامل الكرة الذهبية وقتها',v:hold+' (كرة '+(y-1)+')'});else if(y-1===2020)A.push({ic:'🌟',t:'حامل الكرة الذهبية وقتها',v:'ليونيل ميسي (كرة 2019، وكرة 2020 انلغت)'});
   if(nx)A.push({ic:'🏅',t:'الكرة الذهبية '+y,v:nx==='—'?'انلغت (كورونا)':nx});
   if(SM_FIFA[y-1])A.push({ic:'🏆',t:'أفضل لاعب بالفيفا وقتها',v:SM_FIFA[y-1]+' ('+(y-1)+')'});
   if(gs)A.push({ic:'👟',t:'الحذاء الذهبي '+(y-1)+'/'+String(y).slice(2),v:gs});
   return {L,A}}
-try{window.__TMEDSAME=smSame}catch(e){}
+// من أرشيف الجوائز (tmAwardsCollect عبر histData): البطل والوصيف بشعاراتهم، والجوائز الفردية بمراكزها 1–3 وصورها
+const SM_AID={FIWC:'wc',EURO:'euro',UNL:'unl',COPA:'copa',AFCN:'afcon',AFAC:'asia',CL:'cl',EL:'el',UECL:'ecl',KLUB:['cwc25','cwc2'],USC:'usc',GB1:'pl',ES1:'ll',IT1:'sa',L1:'bl',FR1:'l1'};
+async function smSameA(k,y){y=+y;const R=smSame(k,y);let D=null;try{D=typeof histData==='function'?await histData():null}catch(e){}if(!D||!D.aw||!D.aw.length)return R;
+  const img=u=>{u=String(u||'');return (D.img&&D.img[u])||u};const P=w=>w&&w.n?{n:w.n,i:img(w.i),co:w.co||'',cl:w.cl||w.c||''}:null;
+  const get=(id,yy)=>D.aw.find(a=>a.id===id&&+a.y===+yy);
+  const O={};SM_ORD.forEach(([c])=>{const ids=[].concat(SM_AID[c]||[]);for(const id of ids){const a=get(id,y);if(a&&a.L&&a.L[0]){O[c]=a;break}}});
+  R.L=R.L.map(o=>{const a=O[o.c];if(!a)return o;const W=P(a.L[0]),Ru=P(a.L[1]);return Object.assign({},o,{W,Ru,v:W.n+(W.co?' · 👔 '+W.co:(o.co?' · 👔 '+o.co:''))})});
+  SM_ORD.forEach(([c,ic])=>{if(c===k||R.L.some(o=>o.c===c)||!O[c])return;const a=O[c];const W=P(a.L[0]),Ru=P(a.L[1]);R.L.push({c,ic,t:(String(a.t||c).replace(/\s*\(.*$/,''))+' '+(a.s||y),W,Ru,v:W.n+(W.co?' · 👔 '+W.co:'')})});
+  R.L.sort((p,q)=>SM_ORD.findIndex(z=>z[0]===p.c)-SM_ORD.findIndex(z=>z[0]===q.c));
+  const ind=[['bdo','🏅','الكرة الذهبية'],['fwp','🌐','أفضل لاعب بالفيفا'],['best','🌐','ذا بيست (فيفا)'],['uefa','⭐','أفضل لاعب بأوروبا'],['shoe','👟','الحذاء الذهبي'],['bdcoach','🧑‍🏫','أفضل مدرب (الكرة الذهبية)']];
+  const RK=[];const hold=get('bdo',y-1);if(hold&&hold.L[0])RK.push({ic:'🌟',t:'حامل الكرة الذهبية وقتها (كرة '+(hold.s||y-1)+')',L:hold.L.slice(0,1).map(P)});
+  ind.forEach(([id,ic,t])=>{const a=get(id,y);if(a&&a.L&&a.L[0])RK.push({ic,t:t+' '+(a.s||y),L:a.L.slice(0,3).map(P).filter(Boolean)})});
+  if(RK.length){R.RK=RK;R.A=R.A.filter(o=>!(/الكرة الذهبية|الحذاء|الفيفا/.test(o.t)&&RK.some(r=>r.t.includes(o.t.includes('الحذاء')?'الحذاء':o.t.includes('الفيفا')?'الفيفا':'الكرة الذهبية'))))}
+  return R}
+try{window.__TMEDSAME=smSameA}catch(e){}
