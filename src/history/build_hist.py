@@ -735,7 +735,7 @@ rep("koPh(list, false);","koPh(list, false); try { photoFill(list); } catch (e) 
 
 # كروت الخريطة والمجموعات: اسم الملعب (طلب المستخدم 21/12)
 rep("tag ? h('div', { class: 'kb-tag' }, tag) : null);","tag ? h('div', { class: 'kb-tag' }, tag) : null, !two && t.ms && t.ms[0] && t.ms[0].st ? h('div', { class: 'muted small', style: 'margin-top:4px' }, '🏟 ', h('bdi', { dir: 'ltr' }, t.ms[0].st)) : null);")
-rep("m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),","m.st ? h('small', { class: 'muted' }, '🏟 ', h('bdi', { dir: 'ltr' }, m.st), ' · ') : null, m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),")
+rep("m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),","m.st ? h('small', { class: 'muted' }, '🏟 ', h('bdi', null, stvT(m.st)), ' · ') : null, m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),")
 
 # القارئ: كل خط من اليمين للشمال (الظهير اليمين أول) — طلب المستخدم 21/12
 rep("function luLines(T) {","function luLines(T) { const G0 = luLines0(T); const sd = p => { const q = String(p.pos || '').toLowerCase(); if (q) { const s = /right|rechts|derech/.test(q) ? 0 : /left|links|izquier/.test(q) ? 2 : 1; const v = /defensive|defensiv/.test(q) ? 0 : /attacking|offensiv|second|hängend/.test(q) ? 2 : 1; return s * 10 + v; } return p.xy ? 100 - (+p.xy[0] || 0) : null; }; return G0.map((g, i) => { if (i === 0 || g.length < 2 || g.some(p => sd(p) == null)) return g; const ix = new Map(g.map((p, j) => [p, j])); return g.slice().sort((a, b) => sd(a) - sd(b) || ix.get(a) - ix.get(b)); }); }\nfunction luLines0(T) {")
