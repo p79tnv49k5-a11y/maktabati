@@ -13,7 +13,7 @@ const ago=t=>{if(!t)return '';const m=Math.max(1,Math.round((Date.now()-t)/6e4))
 /* ---- تصليحات الأسماء تبعتك ---- */
 let UC={},wrapped=0;
 async function applyFix(){const P=(await kv('arFixUser'))||{},C=(await kv('clubFixUser'))||{};const F=window.__TMARFIX=window.__TMARFIX||{};for(const k in P)if(P[k]&&P[k].v)F[k]=P[k].v;UC={};for(const k in C)if(C[k]&&C[k].v)UC[k]=C[k].v;
-  if(!wrapped&&typeof window.__CLUBAR==='function'){const o=window.__CLUBAR;window.__CLUBAR=function(n){return (n&&UC[n])||o.apply(this,arguments)};wrapped=1}}
+  if(!wrapped&&typeof window.__CLUBAR==='function'){const o=window.__CLUBAR;const w=window.__CLUBAR=function(n){return (n&&UC[n])||o.apply(this,arguments)};w.key=o.key;w.has=o.has;wrapped=1}window.__TMUCF=UC}
 async function saveFix(kind,en,ar){const key=kind==='club'?'clubFixUser':'arFixUser';const M=(await kv(key))||{};M[en]={v:ar,at:Date.now()};await kv(key,M);await applyFix()}
 try{applyFix()}catch(e){}
 /* حالة الاسم: ok = في إله عربي معروف، auto = تحويل حرفي، en = إنجليزي */

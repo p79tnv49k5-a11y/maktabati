@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','l_tops_old.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','nametok.js','l_tops_old.js','wc_rec.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -138,6 +138,20 @@ rep("if (ARN[key] && !(TOK && TOK[p])) return ARN[key];","if (ARN[key]) return A
 rep("if (/^al-/i.test(p)) return 'ال' + tr(p.slice(3), TOK).replace(/^ال/, '');","if (/^[ae]l-/i.test(p)) return 'ال' + tr(p.slice(3), TOK).replace(/^ال/, '');",4)
 _pre=r"""const parts = String(name).trim().replace(/\b(?:abd[\s-]?[ae]l|abdul|abdal|abder|abd)[\s-]+([a-z]+)/gi, (m0, b) => ARN['abdel' + b.toLowerCase()] ? 'abdel' + b.toLowerCase() : m0).replace(/\b[ae]l[\s-]+([a-z]+)/gi, (m0, b) => ARN[b.toLowerCase()] ? 'al-' + b : m0).split(/\s+/);"""
 rep("const parts = String(name).trim().split(/\\s+/);",_pre,4)
+
+# ===== 🔤 nametok.js: القاموس وقواعد اللفظ الجديدة بيغلبوا التحويل الحرفي بالأدوات الأربعة =====
+rep("function clubKey(n){const f=window.__CLUBAR||","function clubKey(n){const f=window.__CLUBAR0||window.__CLUBAR||")
+rep("const key=n=>{const a=window.__CLUBAR&&window.__CLUBAR(n);return a?'a:'+a:''},kz=n=>{const f=window.__CLUBAR&&window.__CLUBAR.key;","const key=n=>{const f0=window.__CLUBAR0||window.__CLUBAR,a=f0&&f0(n);return a?'a:'+a:''},kz=n=>{const f=window.__CLUBAR&&window.__CLUBAR.key;")
+# قاموس الأجزاء القديم كان قالب الأسماء الكورية (Park ← جين-سيوب، Lee ← جي-هيوك) وJ. ← جونيور
+BADT=r"/^(?:J|Zet|La|Ka|Sa|Ibr|Al-Sha)\.$|^(?:Lee|Park|Cho|Jo|Seol|Eom|Bae|Song|Hong|Yang|Baek|Oh|Kim|Son|Hwang)$|^(?:Gi|Tae|Jin|Wi|Young|Bum|Dong|Gue|Hee|Heung|Hyeon|Hyun|In|Jae|Ji|Jun|Kang|Min|Moon|Myung|Seung)-/"
+rep("if(i>0)AR_BUILTIN[l.slice(0,i)]=","if(i>0&&!"+BADT+".test(l.slice(0,i)))AR_BUILTIN[l.slice(0,i)]=",3)
+rep("if (i > 0) AR_BUILTIN[l.slice(0, i)] =","if (i > 0 && !"+BADT+".test(l.slice(0, i))) AR_BUILTIN[l.slice(0, i)] =")
+rep("[/^(field)$/i, 'فيلد']","[/^(field)$/i, 'فيلد'], [/^(road)$/i, 'رود'], [/^(lane)$/i, 'لين'], [/^(street)$/i, 'ستريت'], [/^(gate)$/i, 'غيت'], [/^(center|centre)$/i, 'سنتر']")
+rep("const key = p.toLowerCase();","const key = p.toLowerCase(); if (window.__TMTK) { const r = window.__TMTK(p); if (r) return r; }",4)
+rep("function word(o) {","function word(o) {\n    if (window.__TMWORD) { try { const r = window.__TMWORD(o); if (r) return r; } catch (e) {} }",4)
+rep("if (p.indexOf('-') > 0) return p.split('-').map(x => TOK && TOK[x] || word(x)).join('-');","if (p.indexOf('-') > 0) return p.split('-').map(x => (window.__TMTK && window.__TMTK(x)) || ARN[x.toLowerCase()] || TOK && TOK[x] || word(x)).join(' ');",4)
+rep("(m0, b) => ARN[b.toLowerCase()] ? 'al-' + b : m0)","(m0, b) => (/^a/i.test(m0) || ARN[b.toLowerCase()] || (window.__TMTKA && window.__TMTKA(b))) ? 'al-' + b : m0)",4)
+rep("const t = AR_BUILTIN[w[i]]; if (!t) return '';","const t = (window.__TMTK && window.__TMTK(w[i])) || AR_BUILTIN[w[i]]; if (!t) return '';")
 
 # ===== 🗂 المكتبة: عمود جانبي للبطولات مرتّب حسب القارة (بدل القائمة المنسدلة على الشاشات العريضة) =====
 rep("function libNav() {","let LIBSIDE = null; const LSOPEN = { all: null, c: new Set(), q: '' }; const sq0 = () => !!(LSOPEN.q || '').trim();\nfunction libNav() {")
@@ -873,7 +887,7 @@ _n=s.count("setInterval(()=>{left--;");assert _n>=2,_n
 s=s.replace("setInterval(()=>{left--;","setInterval(()=>{if(window.__TMHOLD)return;left--;")
 rep("const T0=Date.now(),D=ST.tmr*1000;timer=setInterval(()=>{const r=","let T0=Date.now();const D=ST.tmr*1000;timer=setInterval(()=>{if(window.__TMHOLD){T0+=100;return}const r=")
 rep("const T0=Date.now(),Dm=ST.tmr*1000;tb.style.width='100%';timer=setInterval(()=>{const r=","let T0=Date.now();const Dm=ST.tmr*1000;tb.style.width='100%';timer=setInterval(()=>{if(window.__TMHOLD){T0+=100;return}const r=")
-rep("try{window.__TMAUTOAR=n=>autoAr(n);","try{window.__TMARV=()=>Object.values(AR_BUILTIN);window.__TMAUTOAR=n=>autoAr(n);")
+rep("try{window.__TMAUTOAR=n=>autoAr(n);","try{window.__TMARTEAM=n=>{try{return arTeam(n)||''}catch(e){return ''}};window.__TMARV=()=>Object.values(AR_BUILTIN);window.__TMAUTOAR=n=>autoAr(n);")
 # كل سؤال ظاهر إله رقم (data-q30) عشان 🛟 تعرف شو السؤال وتخفيه
 rep("function qH(q){return H('div',{class:'qq'},","function qRef(q,el){try{el.dataset.q30=q.i;const M=window.__TMQR=window.__TMQR||new Map();M.set(String(q.i),{q:String(q.q||''),a:q.L&&q.L.length?q.L.join('، ').slice(0,300):String(q.a||'').slice(0,300),c:q.c||'',d:q.d||'',src:'🎯 تحدي 30',bad:v=>{ST.bad=ST.bad||{};if(!v)delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist()}});if(M.size>500)M.delete(M.keys().next().value)}catch(e){}return el}\nfunction qH(q){return qRef(q,H('div',{class:'qq'},")
 rep("H('span',null,'مواجهة مميزة')):null,rich(q.q))}","H('span',null,'مواجهة مميزة')):null,rich(q.q)))}")

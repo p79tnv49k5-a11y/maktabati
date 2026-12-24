@@ -1,5 +1,55 @@
 /* 🏟 أسماء الملاعب بالعربي + علم البلد + المدينة (طلب المستخدم 23/12) — المفتاح جزء من اسم ترانسفيرماركت بدون تشكيل */
-const STV_L = `lusail|استاد لوسيل|لوسيل|qa
+const STV_L = `ewood park|إيوود بارك|بلاكبيرن|gb-eng
+vicarage road|فيكاريج رود|واتفورد|gb-eng
+carrow road|كارو رود|نوريتش|gb-eng
+kenilworth road|كينيلوورث رود|لوتون|gb-eng
+the hawthorns|ذا هوثورنز|ويست بروميتش|gb-eng
+the valley|ذا فالي|لندن (تشارلتون)|gb-eng
+ashton gate|آشتون غيت|بريستول|gb-eng
+meadow lane|ميدو لين|نوتنغهام|gb-eng
+filbert street|فيلبرت ستريت|ليستر|gb-eng
+roker park|روكر بارك|سندرلاند|gb-eng
+ayresome park|إيرسوم بارك|ميدلسبره|gb-eng
+bramall lane|برامال لين|شيفيلد|gb-eng
+portman road|بورتمان رود|إيبسويتش|gb-eng
+fratton park|فراتون بارك|بورتسموث|gb-eng
+turf moor|تيرف مور|بيرنلي|gb-eng
+deepdale|ديبديل|بريستون|gb-eng
+bloomfield road|بلومفيلد رود|بلاكبول|gb-eng
+gresty road|غريستي رود|كرو|gb-eng
+prenton park|برينتون بارك|تشيشاير (ترانمير)|gb-eng
+adams park|آدامز بارك|ويكومب|gb-eng
+roots hall|روتس هول|ساوثيند|gb-eng
+vale park|فيل بارك|ستوك|gb-eng
+edgeley park|إيدجلي بارك|ستوكبورت|gb-eng
+home park|هوم بارك|بليموث|gb-eng
+griffin park|غريفين بارك|لندن (برينتفورد)|gb-eng
+pride park|برايد بارك|ديربي|gb-eng
+oakwell|أوكويل|بارنسلي|gb-eng
+st. mary|سانت ميري|ساوثهامبتون|gb-eng
+the dell|ذا ديل|ساوثهامبتون|gb-eng
+tynecastle|تاينكاسل|إدنبرة|gb-sct
+easter road|إيستر رود|إدنبرة|gb-sct
+pittodrie|بيتودري|أبردين|gb-sct
+geoffroy|جيفروي غيشار|سانت إتيان|fr
+geneve|استاد جنيف|جنيف|ch
+hardturm|هاردتورم|زيورخ|ch
+rheinstadion|راين ستاديون|دوسلدورف|de
+bokelberg|بوكلبيرغ|مونشنغلادباخ|de
+bielefelder alm|ألم|بيليفيلد|de
+marcello melani|مارتشيلو ميلاني|بيستويا|it
+renato dall|ريناتو دالارا|بولونيا|it
+ennio tardini|إنيو تارديني|بارما|it
+via del mare|فيا ديل ماري|ليتشي|it
+balgarska armi|بالغارسكا أرميا|صوفيا|bg
+poljud|بوليود|سبليت|hr
+idraetsparken|إدرايتسباركن|كوبنهاغن|dk
+ullevaal|أوليفول|أوسلو|no
+cuauhtemoc|كواوتيموك|بويبلا|mx
+gigante de arroyito|خيغانتي دي أرويتو|روساريو|ar
+gran parque central|باركي سنترال|مونتيفيديو|uy
+defensores del chaco|ديفينسوريس ديل تشاكو|أسونسيون|py
+lusail|استاد لوسيل|لوسيل|qa
 al bayt|استاد البيت|الخور|qa
 khalifa international|استاد خليفة الدولي|الدوحة|qa
 education city|استاد المدينة التعليمية|الريان|qa
