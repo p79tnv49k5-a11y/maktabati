@@ -863,5 +863,9 @@ s=_re.sub(r'grade\(q\.i,(ok|true|false)\)',r'grade(q.i,\1,q)',s)
 # 🔎 زر البحث صار «بكل المكتبة» (24/12)
 rep("'🔎 دوّر على لاعب'):null","'🔎 دوّر بكل المكتبة'):null")
 
+# 🚀 شريط البداية (تدرّب، راجع، دوّر، اجمع) + 🩺 فحص المكتبة فوق التبويبات (24/12)
+rep("el('button',{onclick:close},'إغلاق ✕')),tabs);\n    const body=el('div',{class:'body'});","el('button',{onclick:close},'إغلاق ✕')),window.__TMSTART?window.__TMSTART({hide:()=>{HOST.style.display='none'},show:()=>{if(HOST){HOST.style.display='';home()}},q30:()=>{tool='q30';try{localStorage.setItem('tmMyLibTool1',tool)}catch(e){}if(HOST){HOST.style.display='';home()}}}):null,tabs);\n    const body=el('div',{class:'body'});")
+s=s+'\n'+open('mod/health.js',encoding='utf8').read()
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

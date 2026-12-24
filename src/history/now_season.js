@@ -58,7 +58,8 @@ const nwAC=n=>{if(!n)return '';const r=nwTry([window.__CLUBAR,window.__TMARN],n)
 const nwB=x=>/^[\u0600-\u06FF]/.test(x)?'ب'+x:'بـ'+x,nwLm=x=>/^ال/.test(x)?'ل'+x.slice(1):/^[\u0600-\u06FF]/.test(x)?'ل'+x:'لـ'+x;
 const nwG=n=>n+' '+(n===1?'هدف':n===2?'هدفين':n<=10?'أهداف':'هدف');
 const nwDF=dd=>{const m=String(dd||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?(+m[3])+'/'+(+m[2]):''};
-const nwAgo=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<60?'قبل '+Math.max(1,m)+' دقيقة':m<1440?'قبل '+Math.round(m/60)+' ساعة':'قبل '+Math.round(m/1440)+' يوم'};
+const nwPl=(n,a,b,c)=>n===1?a:n===2?b:n<=10?n+' '+c:n+' '+a;
+const nwAgo=t=>{if(!t)return '';const m=Math.max(1,Math.round((Date.now()-t)/6e4));return 'قبل '+(m<60?nwPl(m,'دقيقة','دقيقتين','دقايق'):m<1440?nwPl(Math.round(m/60),'ساعة','ساعتين','ساعات'):nwPl(Math.round(m/1440),'يوم','يومين','أيام'))};
 const NW_ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرين'];
 const nwLogo=id=>'https://img.a.transfermarkt.technology/wappen/tiny/'+id+'.png';
 let NWST=null;
@@ -82,7 +83,7 @@ async function nwRun(say,st){const fresh=(o,ms)=>o&&Date.now()-(o.at||0)<ms;cons
   if(!fresh(CLT,7*NW_D)){say('⏳ 🏆 الأندية اللي بالأبطال');const L=await net(async()=>nwTeams(await nwDoc('/x/teilnehmer/pokalwettbewerb/CL/saison_id/'+sidOf('CL'))));if(L){CLT={at:Date.now(),sid:sidOf('CL'),L};await tnKv('nowCLT',CLT)}if(st.stop||st.err)return}
   const T=CLT.L||[];for(let i=0;i<T.length;i++){if(st.stop||st.err)break;await club('CL',T[i],i,T.length,'🏆')}await flush();if(st.stop||st.err)return;
   await trs('s',7*NW_D,'انتقالات الصيف')}
-function nwOpen(onBack){let host=document.getElementById('tm-nowseason');if(host)host.remove();host=document.createElement('div');host.id='tm-nowseason';host.style.cssText='position:fixed;inset:0;z-index:2147483646';document.documentElement.appendChild(host);const R=host.attachShadow({mode:'open'});
+function nwOpen(onBack,opt){let host=document.getElementById('tm-nowseason');if(host)host.remove();host=document.createElement('div');host.id='tm-nowseason';host.style.cssText='position:fixed;inset:0;z-index:2147483646';document.documentElement.appendChild(host);const R=host.attachShadow({mode:'open'});
   const E=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const x in a){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e[x]=a[x];else if(a[x]!=null)e.setAttribute(x,a[x])}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:String(c))});return e};
   const st=E('style');st.textContent=':host{all:initial}*{box-sizing:border-box}.w{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f6f5;color:#16221c;font:16px/1.6 -apple-system,system-ui,"Segoe UI",Tahoma,sans-serif;direction:rtl}'
    +'.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#14532d,#1f6b46);color:#fff;padding:10px 12px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.top h1{font-size:19px;margin:0;flex:1;min-width:150px}'
@@ -179,5 +180,5 @@ function nwOpen(onBack){let host=document.getElementById('tm-nowseason');if(host
     try{if(!/transfermarkt\./i.test(location.host))throw Error('لازم تكون على موقع ترانسفيرماركت');await nwRun(say,NWST);if(!NWST.err)say(NWST.stop?'⏹ وقفت — «🔄 حدّث» بيكمّل من وين وقف':'✅ خلص ⏱ '+Math.round((Date.now()-t0)/1000)+' ثانية')}catch(e){say('⚠️ '+(e&&e.message||e),'e')}
     NWST=null;runB.disabled=false;stopB.style.display='none';if(host.isConnected)draw()};
   runB.onclick=run;stopB.onclick=()=>{if(NWST)NWST.stop=true;say('⏹ بوقّف بعد الصفحة الحالية')};
-  draw()}
+  draw().then(()=>{if(opt&&opt.run&&host.isConnected)run()})}
 try{window.__TMNOW=nwOpen}catch(e){}
