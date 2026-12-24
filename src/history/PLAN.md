@@ -63,6 +63,13 @@ Thursday order: 1) Arabic lineup names 2) logos 3) completeness rec lines (hat-t
 - Tests (Playwright Chromium, iPhone/iPad emulation): src/history/tests/*.js. Serve page via route
   https://www.transfermarkt.com/** (needed: some modules only run on TM host) and addScriptTag out.js.
 - Ship: build -> node --check -> cp to lib.js -> commit+push -> publish artifact (index.html + lib.js) to the artifact URL.
+- 2026-12-24 study helpers (all inside the tournaments tab):
+  now_season.js (⚡ current season: window.__TMNOW, injected into the top_now closure; kv nowClub/nowCoachCh/nowTr/nowCLT/nowRank/nowSeen),
+  miss.js (📝 one mistakes notebook: window.__TMMISS {add,hit,done,list,due}, page __TMMISSOPEN, kv missBook, steps 1/3/7 days;
+  fed by Q30 grade, sq.js, learn.js and ⚡), search_all.js (🔎 search the whole library, inside top_now after now_season; uses __TMED.ix/lab),
+  health.js (🩺 page __TMHEALTH: stale data, Arabic-name check with manual fixes kv arFixUser/clubFixUser, notebook duplicates;
+  plus the start strip __TMSTART: train / review / search / collect, injected above the tabs by a rep in build_hist.py).
+  Tests: tests/t_now.js, t_miss.js, t_search.js, t_health.js.
 
 ## How stories were made (method)
 Quick (WC/CL/EURO style): write from knowledge, simple dialect, ev items with level; r:'p'; no links invented; only well-known facts.
