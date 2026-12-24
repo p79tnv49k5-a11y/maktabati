@@ -782,6 +782,7 @@ rep("m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 
 rep("h('div', { class: 'edg' }, fact('🏟'","...(smBox(s) || []), h('div', { class: 'edg' }, fact('🏟'")
 # 🗺 خريطة الموسم بالعمود الجانبي (23/12)
 rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (cur && tab === 'matches') { try { koLayout(app, cur.data, cur.key); } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
+rep("Array.from(app.childNodes).filter(n => n !== LIBSIDE).forEach(n => mw.appendChild(n)); app.append(mw);","const kf = Array.from(app.children).filter(n => n.classList.contains('kfull')); Array.from(app.childNodes).filter(n => n !== LIBSIDE && !kf.includes(n)).forEach(n => mw.appendChild(n)); app.append(mw, ...kf);")
 # 🗓 «بنفس الفترة» بكروت أرشيف الجوائز نفسها (23/12): نفس شكل الكرت، مرتّب فردي ← قاري/عالمي ← إنجلترا والدوريات الخمس
 _ai=s.find("const it=items[a.id][y],med=");assert _ai>0
 _ae=s.find("sh+=bd+'</div>'}",_ai);assert _ae>0
