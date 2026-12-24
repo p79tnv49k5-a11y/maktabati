@@ -834,5 +834,15 @@ _o='Afghanistan:أفغانستان;'
 assert s.count(_o)>=1
 s=s.replace(_o,_X+_o)
 
+# الهداف والصانع بالجوائز: ترانسفيرماركت أول (الاسم والصورة والنادي)، ويكيبيديا احتياط بس (طلب المستخدم 24/12)
+rep("const ph=r.ph?{source:String(r.ph).replace('/portrait/small/','/portrait/header/')}:null;pl.push(p?{...p,thumbnail:p.thumbnail||ph,_rc:r.club,_rcAr:r.club,_pid:r.pid}:{title:r.name,arLabel:ar,thumbnail:ph,club:r.club,_rc:r.club,_rcAr:r.club,_tm:1,_pid:r.pid})","const ph=r.ph?{source:String(r.ph).replace('/portrait/small/','/portrait/header/')}:null;let ca=r.club;try{ca=(window.__CLUBAR&&window.__CLUBAR(r.club))||r.club}catch(e){}let pa='';try{pa=p?(arName(p)||p.arLabel||''):''}catch(e){}pl.push(p?{...p,arLabel:ar||pa,langlinks:null,thumbnail:ph||p.thumbnail,_cl:null,club:ca,clubEn:'',_rc:r.club,_rcAr:ca,_pid:r.pid}:{title:r.name,arLabel:ar,thumbnail:ph,club:ca,_rc:r.club,_rcAr:ca,_tm:1,_pid:r.pid})")
+# المواسم اللي انجمعت بالقواعد القديمة (فيها «ويكيبيديا كاتبة») بتنعاد مع «🆕 جمّع الجديد بس»
+rep("if(!flat[a.id+'|'+y]||(mode==='new'&&y===last))jobs.push([a,y])","if(!flat[a.id+'|'+y]||(mode==='new'&&y===last)||(mode==='new'&&JSON.stringify(flat[a.id+'|'+y]).indexOf('ويكيبيديا كاتبة')>=0))jobs.push([a,y])")
+# وبالعرض (الأداة + الأرشيف المحفوظ بالمكتبة): شيل «(ويكيبيديا كاتبة …)»
+_o="function wireFilter(rootEl){const inp=rootEl.querySelector('.flt');"
+assert s.count(_o)>=1
+s=s.replace(_o,"function wireFilter(rootEl){try{const tw=(rootEl.ownerDocument||document).createTreeWalker(rootEl,4);let tn;while(tn=tw.nextNode())if(tn.nodeValue.indexOf('ويكيبيديا كاتبة')>=0)tn.nodeValue=tn.nodeValue.replace(/\\s*\\(ويكيبيديا كاتبة[^)]*\\)/g,'')}catch(e){}const inp=rootEl.querySelector('.flt');")
+rep("function card(a,y,res,wait){const c0=card0(a,y,res,wait);","function card(a,y,res,wait){const c0=card0(a,y,res,wait);try{const tw=document.createTreeWalker(c0,4);let tn;while(tn=tw.nextNode())if(tn.nodeValue.indexOf('ويكيبيديا كاتبة')>=0)tn.nodeValue=tn.nodeValue.replace(/\\s*\\(ويكيبيديا كاتبة[^)]*\\)/g,'')}catch(e){}")
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
