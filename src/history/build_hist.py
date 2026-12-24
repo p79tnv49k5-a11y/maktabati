@@ -849,9 +849,15 @@ s=s.replace(_o,"function wireFilter(rootEl){try{const tw=(rootEl.ownerDocument||
 rep("function card(a,y,res,wait){const c0=card0(a,y,res,wait);","function card(a,y,res,wait){const c0=card0(a,y,res,wait);try{const tw=document.createTreeWalker(c0,4);let tn;while(tn=tw.nextNode())if(tn.nodeValue.indexOf('ويكيبيديا كاتبة')>=0)tn.nodeValue=tn.nodeValue.replace(/\\s*\\(ويكيبيديا كاتبة[^)]*\\)/g,'')}catch(e){}")
 
 # زر «⚡ الموسم الحالي» بتبويب البطولات قبل 📈 (24/12)
-rep("window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null","window.__TMNOW?el('button',{class:'p',onclick:()=>{HOST.style.display='none';window.__TMNOW(()=>{HOST.style.display=''})}},'⚡ الموسم الحالي'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null")
+rep("window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null","window.__TMNOW?el('button',{class:'p',onclick:()=>{HOST.style.display='none';window.__TMNOW(()=>{HOST.style.display=''})}},'⚡ الموسم الحالي'):null,window.__TMMISSOPEN?el('button',{onclick:()=>{HOST.style.display='none';window.__TMMISSOPEN(()=>{HOST.style.display=''})}},'📝 دفتر الأغلاط'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null")
 # 📝 دفتر الأغلاط الموحّد (miss.js) — بيتسجّل فيه الغلط من كل المدرّبين
 s=s+'\n'+open('mod/miss.js',encoding='utf8').read()
+
+# 📝 تحدي 30: كل «ما عرفتها» بيروح لدفتر الأغلاط الموحّد (grade بياخذ السؤال نفسه) (24/12)
+rep("function grade(id,ok){","function grade(id,ok,q){try{if(q&&window.__TMMISSQ){const tx=z=>{try{const d=document.createElement('div');d.append(typeof rich==='function'?rich(z):String(z||''));return d.textContent.replace(/\\s+/g,' ').trim()}catch(e){return String(z||'')}};window.__TMMISSQ('q30:'+id,ok,()=>({q:tx(q.q),a:q.L&&q.L.length?(q.L.length+' اسم: '+q.L.slice(0,12).map(tx).join('، ')+(q.L.length>12?'…':'')):(q.sg&&q.sg.G?q.sg.G.map(g=>tx('⟦'+g.p+'⟧')+(g.m?' ('+g.m+')':'')).join('، '):tx(q.a)),x:q.x?tx(q.x):'',k:(typeof DM!=='undefined'&&DM&&DM[q.d]&&DM[q.d].name)||''}))}}catch(e){}")
+import re as _re
+_n=len(_re.findall(r'grade\(q\.i,(ok|true|false)\)',s));assert _n>=8,_n
+s=_re.sub(r'grade\(q\.i,(ok|true|false)\)',r'grade(q.i,\1,q)',s)
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

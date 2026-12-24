@@ -369,7 +369,7 @@ function lnOpen(onBack,start){let host=document.getElementById('tm-learn');if(ho
       card.replaceChildren(E('div',{class:'mut'},(first[cur.i+'|'+cur.y]!=null?'🔁 مرة ثانية: ':'')+Math.min(n+1,tot)+' / '+tot),E('div',{class:'bar'},E('i',{style:'width:'+Math.round(n/tot*100)+'%'})),E('div',{class:'big'},cur.p),E('div',{class:'mut'},'قولها بصوت أو براسك قبل ما تكشف.'),E('div',{class:'row',style:'margin-top:10px'},rv,E('span',{class:'kb'},'(مسافة)')))};
     const reveal=()=>{if(shown)return;shown=true;const y=E('button',{class:'g',onclick:()=>mark(true)},'✅ عرفتها');const n=E('button',{class:'r',onclick:()=>mark(false)},'❌ ما عرفتها');
       card.lastChild.replaceWith(E('div',null,E('div',{class:'ans'},cur.a),E('div',{class:'row'},y,n,E('span',{class:'kb'},'(J = عرفتها · K = ما عرفتها)'))))};
-    const mark=v=>{const key=cur.i+'|'+cur.y;if(first[key]==null)first[key]=v;if(!v)again.push(cur);idx++;draw()};
+    const mark=v=>{const key=cur.i+'|'+cur.y;if(first[key]==null){first[key]=v;try{const M=window.__TMMISS,tx=z=>typeof z==='string'?z:(z&&z.textContent)||'';if(M){if(v)M.hit('ln:'+u.id+':'+key,true);else M.add('ln:'+u.id+':'+key,{q:tx(cur.p),a:tx(cur.a),src:'🧠 مسار الحفظ',k:u.name||''})}}catch(e){}}if(!v)again.push(cur);idx++;draw()};
     keyH=e=>{if(!shown&&(e.code==='Space'||e.code==='Enter')){reveal();return true}if(shown&&(e.code==='KeyJ'||e.code==='Digit1'||e.code==='Enter')){mark(true);return true}if(shown&&(e.code==='KeyK'||e.code==='Digit2')){mark(false);return true}};
     const finish=async()=>{keyH=null;const ks=Object.keys(first);const good=ks.filter(k=>first[k]).length;const pct=ks.length?Math.round(good/ks.length*100):0;
       /* الغلط بينحفظ لكل نسخة: مفتاح العنصر|السنة */const r=lnGrade(L.u[u.id],pct,ks.filter(k=>!first[k]));
