@@ -812,5 +812,10 @@ _same=_same.replace("AW.forEach(a=>byId[a.id]=a);","Object.keys(AWT).forEach(id=
 _pre="const esc=t=>String(t==null?'':t).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n"
 _blk="(function(){"+_pre+_css.replace("function archCSS(","function archCSS(")+"\n"+_card+_same+"})();\n"
 rep("window.__TMED={gn:o=>gnOpen(o),",_blk+"window.__TMED={gn:o=>gnOpen(o),")
+# 🎛 فلاتر النهائيات (24/12): ستايل الكروت على الآيفون (.fnside tr display:grid!important) كان يغلب style.display=none، فما كان ولا فلتر يخفي صفوف
+_o=".fnside tr.fnsub{display:block!important;padding:6px 10px}"
+assert s.count(_o)>=1
+s=s.replace(_o,_o+'.fnside tr.fnp[style*="none"],.fnside tr.fnsub[style*="none"],.fnside tr.fnhide{display:none!important}')
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
