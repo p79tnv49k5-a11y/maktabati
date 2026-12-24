@@ -351,10 +351,11 @@ function koAwArch(x, yy) {
   return KO_AWDB.then(d => d ? new Promise(res => { try { const g = d.transaction('c').objectStore('c').get(aid + '|' + y); g.onsuccess = () => { const o = g.result; if (!o || !o.x || !o.x.length) return res(null); res(o.x.filter(z => z && z[1]).map(([l, p]) => [l, (p.a || p.e || '') + (p.x || '')])); }; g.onerror = () => res(null); } catch (e) { res(null); } }) : null);
 }
 // 🗺 خريطة الموسم المفتوح بالعمود الجانبي (تحت قائمة البطولات) — طلب المستخدم 23/12، وبترتيب الخريطة الأصلية 24/12: 16 ← ربع ← نص ← النهائي
-function koSideMap(d, key) {
+function koSideMap(d, key, wide) {
   if (!d || !d.meta || !d.meta.id) return null;
   const shb = h('button', { class: 'chip', style: 'font-size:12px;margin-inline-start:6px' }, '📷 صورة كاملة');
-  const box = h('div', { class: 'ko ksm' }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم', shb), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
+  const tgb = h('button', { class: 'chip', style: 'font-size:12px;margin-inline-start:6px', onclick: () => { try { localStorage.setItem('tmMapWide', wide ? '0' : '1'); } catch (e) {} try { render(); } catch (e) {} } }, wide ? '↕️ رجّعها بالجنب' : '↔️ خليها عريضة');
+  const box = h('div', { class: 'ko ' + (wide ? 'kwm card pad' : 'ksm') }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم', shb, tgb), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
   let st = null; try { const kb = koBlock(d); st = kb && kb.querySelector('style'); st = st ? st.cloneNode(true) : null; } catch (e) {}
   const css = h('style', null, '.ksm{margin-top:10px;border-top:2px solid var(--line);padding-top:8px}.ksm-h{font-weight:900;font-size:15px;padding:2px 4px 6px;color:var(--accent)}.ksm.ko .kb{flex-direction:column!important;overflow:visible!important;gap:8px!important;padding:2px 0 8px!important}.ksm.ko .kb-col{flex:none!important;width:100%!important;min-width:0!important}.ksm.ko .kb-l{gap:6px!important}.ksm.ko .kb-c::before,.ksm.ko .kb-c::after{display:none!important}.ksm.ko .kb-col.many .kb-gs,.ksm.ko .kb-col.many .kb-co{display:block!important}.ksm.ko .kb-c{font-size:13px!important}.ksm.ko .kb-g{font-size:12px!important}.ksm.ko .kb-h{font-size:14px!important}.ksm.ko details.kgs{display:none}.ksm.ko .kb-ch{font-size:13px!important;flex-wrap:wrap;padding:6px 8px!important}.ksm.ko .kb-ch b{font-size:14px!important}.ksm.ko .kb-tph{width:22px!important;height:22px!important}.ksm.ko .kb-ts *{font-size:12.5px}');
   box.prepend(css); if (st) box.prepend(st);

@@ -781,7 +781,7 @@ rep("m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 
 # 🗓 «بنفس الفترة» فوق القصة (23/12)
 rep("h('div', { class: 'edg' }, fact('🏟'","...(smBox(s) || []), h('div', { class: 'edg' }, fact('🏟'")
 # 🗺 خريطة الموسم بالعمود الجانبي (23/12)
-rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { const sm = koSideMap(cur.data, cur.key); if (sm) LIBSIDE.append(sm); } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
+rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { let wd = false; try { wd = localStorage.getItem('tmMapWide') === '1'; } catch (e) {} const ed = wd ? app.querySelector('details.edst') : null; const sm = koSideMap(cur.data, cur.key, !!ed); if (sm) { if (ed) ed.before(sm); else LIBSIDE.append(sm); } } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
 # 🗓 «بنفس الفترة» بكروت أرشيف الجوائز نفسها (23/12): نفس شكل الكرت، مرتّب فردي ← قاري/عالمي ← إنجلترا والدوريات الخمس
 _ai=s.find("const it=items[a.id][y],med=");assert _ai>0
 _ae=s.find("sh+=bd+'</div>'}",_ai);assert _ae>0

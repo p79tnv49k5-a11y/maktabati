@@ -17218,10 +17218,11 @@ function koAwArch(x, yy) {
   return KO_AWDB.then(d => d ? new Promise(res => { try { const g = d.transaction('c').objectStore('c').get(aid + '|' + y); g.onsuccess = () => { const o = g.result; if (!o || !o.x || !o.x.length) return res(null); res(o.x.filter(z => z && z[1]).map(([l, p]) => [l, (p.a || p.e || '') + (p.x || '')])); }; g.onerror = () => res(null); } catch (e) { res(null); } }) : null);
 }
 // 🗺 خريطة الموسم المفتوح بالعمود الجانبي (تحت قائمة البطولات) — طلب المستخدم 23/12، وبترتيب الخريطة الأصلية 24/12: 16 ← ربع ← نص ← النهائي
-function koSideMap(d, key) {
+function koSideMap(d, key, wide) {
   if (!d || !d.meta || !d.meta.id) return null;
   const shb = h('button', { class: 'chip', style: 'font-size:12px;margin-inline-start:6px' }, '📷 صورة كاملة');
-  const box = h('div', { class: 'ko ksm' }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم', shb), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
+  const tgb = h('button', { class: 'chip', style: 'font-size:12px;margin-inline-start:6px', onclick: () => { try { localStorage.setItem('tmMapWide', wide ? '0' : '1'); } catch (e) {} try { render(); } catch (e) {} } }, wide ? '↕️ رجّعها بالجنب' : '↔️ خليها عريضة');
+  const box = h('div', { class: 'ko ' + (wide ? 'kwm card pad' : 'ksm') }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم', shb, tgb), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
   let st = null; try { const kb = koBlock(d); st = kb && kb.querySelector('style'); st = st ? st.cloneNode(true) : null; } catch (e) {}
   const css = h('style', null, '.ksm{margin-top:10px;border-top:2px solid var(--line);padding-top:8px}.ksm-h{font-weight:900;font-size:15px;padding:2px 4px 6px;color:var(--accent)}.ksm.ko .kb{flex-direction:column!important;overflow:visible!important;gap:8px!important;padding:2px 0 8px!important}.ksm.ko .kb-col{flex:none!important;width:100%!important;min-width:0!important}.ksm.ko .kb-l{gap:6px!important}.ksm.ko .kb-c::before,.ksm.ko .kb-c::after{display:none!important}.ksm.ko .kb-col.many .kb-gs,.ksm.ko .kb-col.many .kb-co{display:block!important}.ksm.ko .kb-c{font-size:13px!important}.ksm.ko .kb-g{font-size:12px!important}.ksm.ko .kb-h{font-size:14px!important}.ksm.ko details.kgs{display:none}.ksm.ko .kb-ch{font-size:13px!important;flex-wrap:wrap;padding:6px 8px!important}.ksm.ko .kb-ch b{font-size:14px!important}.ksm.ko .kb-tph{width:22px!important;height:22px!important}.ksm.ko .kb-ts *{font-size:12.5px}');
   box.prepend(css); if (st) box.prepend(st);
@@ -18064,7 +18065,7 @@ if (mc && mc.n && mc.bad / mc.n > .25 && d.matches.some(m => m.goals.some(g => g
 let v; try { v = { matches: viewMatches, groups: viewGroups, scorers: viewScorers, stats: viewStats, stadiums: viewStadiums, quiz: viewQuiz, finals: xFinView, tcar: d0 => [tcBlock(d0)] }[tab](d) || []; } catch (e) { let ec = null; try { ec = edCard(d); } catch (e2) {} v = [h('section', { class: 'card pad', style: 'border:2px solid #e0a800' }, h('b', null, '⚠️ صار خطأ بعرض هالموسم'), h('div', { class: 'muted small', dir: 'ltr' }, String(e && (e.stack || e.message) || e).slice(0, 400)), h('div', { class: 'muted small' }, 'صوّر هاي الرسالة وابعتها، وجرّب «الأحدث» أو موسم ثاني.')), ec]; try { console.error(e); } catch (e3) {} }
 app.append(...v.filter(Boolean));
 const act = $('#rchips .chip[aria-pressed="true"]'); if (act) { try { const rc = act.parentElement; if (rc && rc.scrollWidth > rc.clientWidth) { const ar = act.getBoundingClientRect(), pr = rc.getBoundingClientRect(); rc.scrollLeft += (ar.left + ar.width / 2) - (pr.left + pr.width / 2); } } catch (e) {} }
-if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { const sm = koSideMap(cur.data, cur.key); if (sm) LIBSIDE.append(sm); } catch (e) {} }
+if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { let wd = false; try { wd = localStorage.getItem('tmMapWide') === '1'; } catch (e) {} const ed = wd ? app.querySelector('details.edst') : null; const sm = koSideMap(cur.data, cur.key, !!ed); if (sm) { if (ed) ed.before(sm); else LIBSIDE.append(sm); } } catch (e) {} }
 if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' }); Array.from(app.childNodes).filter(n => n !== LIBSIDE).forEach(n => mw.appendChild(n)); app.append(mw); try { const tp = $('.top'); app.style.setProperty('--toph', ((tp && tp.offsetHeight) || 0) + 8 + 'px'); } catch (e) {} }
 applyAr();
 try { natFill(app); } catch (e) {} try { starFill(app); } catch (e) {} try { achPaint(app, d); window.__TMACHREPAINT = () => { try { if (cur) achPaint($('#app'), cur.data); } catch (e) {} }; } catch (e) {}
