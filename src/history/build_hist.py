@@ -241,6 +241,10 @@ rep("h('span', { class: 'n' }, tname(m.away), coachTag(m, 'away'))","h('span', {
 rep("tmc(crest(r.team, 26), h('span', null, tname(r.team)))","tmc(crest(r.team, 26), h('span', null, tname(r.team), xHst(r.team)))")
 # ===== 📈 هدافين وصنّاع الموسم (top_now.js) + زر بتبويب البطولات =====
 _tn=open('mod/top_now.js' if __import__('os').path.exists('mod/top_now.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'top_now.js'),encoding='utf8').read()
+# ⚡ الموسم الحالي (now_season.js) جوّا نفس إغلاق top_now (24/12)
+_ns=open('mod/now_season.js' if __import__('os').path.exists('mod/now_season.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'now_season.js'),encoding='utf8').read()
+assert _tn.count("try{window.__TMPSEARCH=psOpen}catch(e){}")==1
+_tn=_tn.replace("try{window.__TMPSEARCH=psOpen}catch(e){}",_ns+"\ntry{window.__TMPSEARCH=psOpen}catch(e){}")
 rep("async function fullBackup(say,opt){opt=opt||{};",_tn+"\nasync function fullBackup(say,opt){opt=opt||{};")
 rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null,window.__TMPSEARCH?el('button',{onclick:()=>{HOST.style.display='none';window.__TMPSEARCH(()=>{HOST.style.display=''})}},'🔎 دوّر على لاعب'):null")
 # ===== «حدّث الأسئلة» ما يسكّر الصفحة بالآخر: كل خطوة متعلّمة، الحفظ على دفعات بدون ما نمسح البنك القديم أول =====
@@ -843,6 +847,11 @@ _o="function wireFilter(rootEl){const inp=rootEl.querySelector('.flt');"
 assert s.count(_o)>=1
 s=s.replace(_o,"function wireFilter(rootEl){try{const tw=(rootEl.ownerDocument||document).createTreeWalker(rootEl,4);let tn;while(tn=tw.nextNode())if(tn.nodeValue.indexOf('ويكيبيديا كاتبة')>=0)tn.nodeValue=tn.nodeValue.replace(/\\s*\\(ويكيبيديا كاتبة[^)]*\\)/g,'')}catch(e){}const inp=rootEl.querySelector('.flt');")
 rep("function card(a,y,res,wait){const c0=card0(a,y,res,wait);","function card(a,y,res,wait){const c0=card0(a,y,res,wait);try{const tw=document.createTreeWalker(c0,4);let tn;while(tn=tw.nextNode())if(tn.nodeValue.indexOf('ويكيبيديا كاتبة')>=0)tn.nodeValue=tn.nodeValue.replace(/\\s*\\(ويكيبيديا كاتبة[^)]*\\)/g,'')}catch(e){}")
+
+# زر «⚡ الموسم الحالي» بتبويب البطولات قبل 📈 (24/12)
+rep("window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null","window.__TMNOW?el('button',{class:'p',onclick:()=>{HOST.style.display='none';window.__TMNOW(()=>{HOST.style.display=''})}},'⚡ الموسم الحالي'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null")
+# 📝 دفتر الأغلاط الموحّد (miss.js) — بيتسجّل فيه الغلط من كل المدرّبين
+s=s+'\n'+open('mod/miss.js',encoding='utf8').read()
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
