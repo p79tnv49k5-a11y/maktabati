@@ -82,7 +82,7 @@ function sqView(d) {
   if (SQ.key !== (cur && cur.key)) { const b = sqDeck(d); SQ.deck = b; SQ.key = cur && cur.key; SQ.i = 0; SQ.show = 0; SQ.ok = SQ.bad = SQ.streak = 0; SQ.ord = null; SQ.ext = null; SQ.y = ''; }
   const B = SQ.deck; if (!B.C) return [h('section', { class: 'card pad muted' }, 'لسا ما في قصص مكتوبة لهالبطولة. الاختبار بيشتغل على البطولات اللي إلها قصص بالمكتبة (كأس العالم، اليورو، الأبطال، الأوروبي، كوبا، أمم أفريقيا، الدوريات الخمس…).')];
   if (!SQ.ext && SQ.extKey !== SQ.key) { SQ.extKey = SQ.key; sqExtra(d).then(x => { SQ.ext = x; SQ.ord = null; if (tab === 'quiz') render(); }).catch(() => { SQ.ext = []; }); }
-  const all = B.Q.concat(SQ.ext || []);
+  const all = B.Q.concat(SQ.ext || []).filter(q => !(window.__TMQHID && window.__TMQHID(q.q)));
   const W = new Set(((sqStore()[K0] || {}).w) || []);
   const rng = (() => { try { return (JSON.parse(localStorage.getItem('tmSQr1') || '{}') || {})[K0] || [0, 0]; } catch (e) { return [0, 0]; } })(); SQ.y0 = rng[0] || 0; SQ.y1 = rng[1] || 0;
   const setR = (a, b) => { try { const o = JSON.parse(localStorage.getItem('tmSQr1') || '{}') || {}; o[K0] = [a, b]; localStorage.setItem('tmSQr1', JSON.stringify(o)); } catch (e) {} SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); };
@@ -123,7 +123,8 @@ function sqView(d) {
   const grade = ok => { sqMark(K, q.id, ok); try { const M = window.__TMMISS, nm = (B.C && (B.C.short || B.C.name)) || ''; if (M) { if (ok) M.hit('sq:' + K + ':' + q.id, true); else M.add('sq:' + K + ':' + q.id, { q: [nm, q.yl].filter(Boolean).join(' ') + ' · ' + q.q, a: q.a, src: '🧠 اختبار البطولة', k: K }); } } catch (e) {} if (ok) { SQ.ok++; SQ.streak++; SQ.best = Math.max(SQ.best, SQ.streak); } else { SQ.bad++; SQ.streak = 0; } if (SQ.i < L.length - 1) go(1); else { SQ.show = 2; render(); } };
   let cov = null; if (q.y) { try { const s0 = B.C.ed[q.y]; cov = s0 && window.__TMCOVER ? window.__TMCOVER(Object.assign({}, s0, { comp: B.K, year: q.y })) : null; } catch (e) {} }
   if (SQ.show === 2) return [css, h('div', { class: 'sq' }, bar, h('section', { class: 'card pad', style: 'text-align:center' }, h('div', { style: 'font-size:44px' }, '🏁'), h('div', { style: 'font-size:26px;font-weight:900' }, SQ.ok + ' ✅ · ' + SQ.bad + ' ❌'), h('div', { class: 'muted' }, 'أطول سلسلة صح: 🔥 ' + SQ.best), h('div', { class: 'row', style: 'justify-content:center;margin-top:12px' }, h('button', { class: 'btn pri', onclick: () => { SQ.i = 0; SQ.show = 0; SQ.ok = SQ.bad = SQ.streak = 0; SQ.ord = null; render(); } }, '🔄 من الأول'), W.size ? h('button', { class: 'btn', onclick: () => { SQ.wrongOnly = 1; SQ.i = 0; SQ.show = 0; SQ.ord = null; render(); } }, '🔁 راجع أغلاطي') : null)))];
-  const card = h('div', { class: 'sq-card' },
+  try { (window.__TMQR = window.__TMQR || new Map()).set('sq:' + K + ':' + q.id, { q: q.q, a: q.a, c: [(B.C.short || B.C.name || ''), q.yl].filter(Boolean).join(' '), src: '🧠 اختبار البطولة' }); } catch (e) {}
+  const card = h('div', { class: 'sq-card', 'data-q30': 'sq:' + K + ':' + q.id },
     h('div', { class: 'sq-top' }, h('span', { class: 'sq-y' }, q.yl || '📊'), h('span', { class: 'sq-k' }, q.kind === 'st' ? '📖 من القصة' : '📊 أرقام'), W.has(q.id) ? h('span', { class: 'sq-k' }, '🔁 غلطت فيه قبل') : null, h('span', { class: 'spacer' }), SQ.tmr && !SQ.show ? tmEl : null),
     SQ.show ? cov : null, q.hk && SQ.show ? h('div', { class: 'muted small' }, bdi(q.hk)) : null,
     h('div', { class: 'sq-q' }, bdi(q.q)),
@@ -132,7 +133,7 @@ function sqView(d) {
     SQ.show ? h('div', { class: 'sq-act' }, h('button', { class: 'sq-ok', onclick: () => grade(1) }, '✅ عرفتها'), h('button', { class: 'sq-no', onclick: () => grade(0) }, '❌ ما عرفتها'))
       : h('div', { class: 'sq-act' }, h('button', { class: 'btn pri', style: 'grid-column:1/-1', onclick: () => { SQ.show = 1; render(); } }, '👁 الجواب')),
     h('div', { class: 'muted small sq-kb' }, '⌨️ → التالي · ← السابق · مسافة أو Enter الجواب · Enter أو ] أو 1 عرفتها · \\ أو 2 ما عرفتها · H تلميح'));
-  if (SQ.tmr && !SQ.show) { let t = 15; tmEl.textContent = '⏱ ' + t; SQ.timer = setInterval(() => { t--; tmEl.textContent = '⏱ ' + t; if (t <= 0 || !tmEl.isConnected) { clearInterval(SQ.timer); SQ.timer = null; if (tmEl.isConnected) { SQ.show = 1; render(); } } }, 1000); }
+  if (SQ.tmr && !SQ.show) { let t = 15; tmEl.textContent = '⏱ ' + t; SQ.timer = setInterval(() => { if (window.__TMHOLD) return; t--; tmEl.textContent = '⏱ ' + t; if (t <= 0 || !tmEl.isConnected) { clearInterval(SQ.timer); SQ.timer = null; if (tmEl.isConnected) { SQ.show = 1; render(); } } }, 1000); }
   const nav = h('div', { class: 'sq-nav' }, h('button', { class: 'btn', disabled: SQ.i >= L.length - 1, onclick: () => go(1) }, 'التالي ➡️'),
     (q.kw || []).length && !SQ.show && !SQ.hint ? h('button', { class: 'btn', onclick: () => { SQ.hint = 1; render(); } }, '💡 تلميح') : null,
     RD && RD.play ? h('button', { class: 'btn', title: 'بيقرا السؤال وجوابه، ومن هون لآخر الأسئلة', onclick: () => RD.play(L.slice(SQ.i).flatMap(x => [{ t: x.q }, { t: 'الجواب: ' + x.a }]), { title: '🧠 ' + (B.C.short || B.C.name || '') }) }, '🎧') : null,

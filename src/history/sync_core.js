@@ -24,6 +24,7 @@ async function syGH(path,opt){opt=opt||{};const h={Authorization:'Bearer '+SY.tk
     if(r.status>=500&&t<5){await syZz(t*3000);continue}
     if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const E=new Error(r.status===401?'المفتاح غلط أو انتهى — حط مفتاح جديد':'GitHub '+r.status+(m?': '+m:''));E.status=r.status;throw E}
     return opt.raw?await r.blob():(r.status===204?null:await r.json())}}
+try{window.__TMSY={gh:syGH,tk:()=>SY.tk(),load:()=>SY.load(),repo:SY.repo}}catch(e){}
 async function syHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function syGzText(blob){return await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 async function syBlobHash(blob){const t=await syGzText(blob);return syHash(t.slice(t.indexOf('\n')+1))}

@@ -12,7 +12,7 @@ async function startSim(){const all=(await pool(null,{})).filter(q=>q.k==='b'&&!
   const {Q,rest,DM}=simPick(all);const S=stage('🎬 حلقة تحدي 30');let i=0,timer=null;const R=[];const T=+(ST.simT||SIM_T);
   const pN=H('span',{class:'pill'}),pS=H('span',{class:'pill'});S.pills.append(pS,pN);
   const upd=()=>{pN.textContent=(i+1)+'/'+Q.length;pS.textContent='✅ '+R.filter(r=>r.ok).length;S.prog.style.width=(R.length*100/Q.length)+'%'};
-  function show(){clearInterval(timer);if(i>=Q.length)return finish();upd();const q=Q[i];const d=DM[q.d];let shown=false;const T0=Date.now();
+  function show(){clearInterval(timer);if(i>=Q.length)return finish();upd();const q=Q[i];const d=DM[q.d];let shown=false;let T0=Date.now();
     const tb=H('i');const tm=H('div',{class:'tmr'},tb);const sec=H('b',{class:'simsec'},String(T));const rev=H('button',{class:'one go'},'👁 الجواب');const area=H('div');
     const meh=H('button',{class:'simmeh',title:'سؤال سطحي: شيله وما تجيبلي زيه كثير'},'👎 سطحي');
     meh.onclick=()=>{clearInterval(timer);ST.meh=ST.meh||{};ST.meh[q.i]={at:Date.now(),c:q.c||''};persist();const j=rest.findIndex(x=>!isMeh(x.i)&&(DM[x.d]&&d?DM[x.d].name===d.name:true));const nq=j>=0?rest.splice(j,1)[0]:rest.shift();if(nq)Q[i]=nq;else Q.splice(i,1);toast(S.P,'👎 انشال. بنقلل من هالنوع');show()};
@@ -21,7 +21,7 @@ async function startSim(){const all=(await pool(null,{})).filter(q=>q.k==='b'&&!
       if(late){rc(area,ans,H('div',{class:'acts'},H('button',{class:'one go',onclick:()=>next(false,ms,1)},'التالي ◀')));return}
       const ok=H('button',{class:'ok'},'✅ عرفتها'),no=H('button',{class:'no'},'❌ ما عرفتها');rc(area,ans,H('div',{class:'acts'},ok,no));ok.onclick=()=>next(true,ms);no.onclick=()=>next(false,ms)};
     rev.onclick=()=>reveal(false);
-    timer=setInterval(()=>{const el=(Date.now()-T0)/1000,r=Math.max(0,1-el/T);tb.style.width=(r*100)+'%';sec.textContent=String(Math.ceil(T-el>0?T-el:0));if(r<=0)reveal(true)},100);
+    timer=setInterval(()=>{if(window.__TMHOLD){T0+=100;return}const el=(Date.now()-T0)/1000,r=Math.max(0,1-el/T);tb.style.width=(r*100)+'%';sec.textContent=String(Math.ceil(T-el>0?T-el:0));if(r<=0)reveal(true)},100);
     S.setKeys(e=>{if((e.key===' '||e.key==='Enter')&&!shown){e.preventDefault();reveal(false)}})}
   function next(ok,ms,late){const q=Q[i];if(!R.some(r=>r.q===q)){grade(q.i,ok);beep(ok);const d=DM[q.d];R.push({q,ok,ms,late:late?1:0,dn:d?d.name:'',dec:simDec(q.y)})}i++;setTimeout(show,180)}
   function finish(){clearInterval(timer);S.prog.style.width='100%';const n=R.length,gd=R.filter(r=>r.ok).length,acc=Math.round(gd*100/Math.max(1,n));const okMs=R.filter(r=>r.ok).map(r=>r.ms);const avg=okMs.length?(okMs.reduce((a,b)=>a+b,0)/okMs.length/1000).toFixed(1):'–',fast=okMs.length?(Math.min(...okMs)/1000).toFixed(1):'–';

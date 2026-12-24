@@ -867,5 +867,19 @@ rep("'🔎 دوّر على لاعب'):null","'🔎 دوّر بكل المكتب�
 rep("el('button',{onclick:close},'إغلاق ✕')),tabs);\n    const body=el('div',{class:'body'});","el('button',{onclick:close},'إغلاق ✕')),window.__TMSTART?window.__TMSTART({hide:()=>{HOST.style.display='none'},show:()=>{if(HOST){HOST.style.display='';home()}},q30:()=>{tool='q30';try{localStorage.setItem('tmMyLibTool1',tool)}catch(e){}if(HOST){HOST.style.display='';home()}}}):null,tabs);\n    const body=el('div',{class:'body'});")
 s=s+'\n'+open('mod/health.js',encoding='utf8').read()
 
+
+# ===== 🛟 ساعدني (help.js، 24/12): اكبس على الغلط، والمؤقت بيوقف لحد ما تخلص =====
+_n=s.count("setInterval(()=>{left--;");assert _n>=2,_n
+s=s.replace("setInterval(()=>{left--;","setInterval(()=>{if(window.__TMHOLD)return;left--;")
+rep("const T0=Date.now(),D=ST.tmr*1000;timer=setInterval(()=>{const r=","let T0=Date.now();const D=ST.tmr*1000;timer=setInterval(()=>{if(window.__TMHOLD){T0+=100;return}const r=")
+rep("const T0=Date.now(),Dm=ST.tmr*1000;tb.style.width='100%';timer=setInterval(()=>{const r=","let T0=Date.now();const Dm=ST.tmr*1000;tb.style.width='100%';timer=setInterval(()=>{if(window.__TMHOLD){T0+=100;return}const r=")
+rep("try{window.__TMAUTOAR=n=>autoAr(n);","try{window.__TMARV=()=>Object.values(AR_BUILTIN);window.__TMAUTOAR=n=>autoAr(n);")
+# كل سؤال ظاهر إله رقم (data-q30) عشان 🛟 تعرف شو السؤال وتخفيه
+rep("function qH(q){return H('div',{class:'qq'},","function qRef(q,el){try{el.dataset.q30=q.i;const M=window.__TMQR=window.__TMQR||new Map();M.set(String(q.i),{q:String(q.q||''),a:q.L&&q.L.length?q.L.join('، ').slice(0,300):String(q.a||'').slice(0,300),c:q.c||'',d:q.d||'',src:'🎯 تحدي 30',bad:v=>{ST.bad=ST.bad||{};if(!v)delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist()}});if(M.size>500)M.delete(M.keys().next().value)}catch(e){}return el}\nfunction qH(q){return qRef(q,H('div',{class:'qq'},")
+rep("H('span',null,'مواجهة مميزة')):null,rich(q.q))}","H('span',null,'مواجهة مميزة')):null,rich(q.q)))}")
+rep("if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};upd();return b}","if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};qRef(q,b);upd();return b}")
+rep("if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\nif (autoC[n] == null) {","if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\ntry{window.__TMANQ&&window.__TMANQ(n)}catch(e){}\nif (autoC[n] == null) {")
+s=s+'\n'+open('mod/notes_done.js',encoding='utf8').read()+'\nwindow.__TMBUILD='+__import__('json').dumps(__import__('time').strftime('%Y-%m-%d %H:%M',__import__('time').gmtime()))+';\n'+open('mod/help.js',encoding='utf8').read()
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

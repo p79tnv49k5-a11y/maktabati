@@ -96,6 +96,7 @@ function startStrip(V){V=V||{};const d=document.createElement('div');d.className
   d.append(st,g,h);
   fresh(false).then(F=>{if(F.due){bR.querySelector('small').textContent=F.due+' مستحق';bR.classList.add('hot')}const bad=F.L.filter(o=>o.lv>0&&o.id!=='miss');const now=F.L.find(o=>o.id==='now');if(now&&now.lv>0)bJ.querySelector('small').textContent='⚡ بدو تحديث';
     h.textContent=bad.length?'🩺 فحص المكتبة: '+(bad.length===1?'شغلة وحدة بدها':bad.length===2?'شغلتين بدهم':bad.length+' شغلات بدها')+' تحديث ('+bad.map(o=>o.ic).join(' ')+') ←':'🩺 فحص المكتبة: كلشي محدّث ✅ ←'}).catch(()=>{});
+  /* 🛟 ملاحظات انصلحت ولسا ما شفتها */try{window.__TMNNEW&&window.__TMNNEW().then(o=>{if(!o.n)return;const b=document.createElement('button');b.className='tmh';b.type='button';b.style.cssText='background:rgba(255,213,74,.95);color:#3b2a00;border-radius:10px;padding:7px 10px;font-weight:800';b.textContent='🛟 انصلحت '+plN(o.n,'ملاحظة وحدة','ملاحظتين','ملاحظات')+' من اللي سجّلتها ←';b.onclick=()=>{o.see();b.remove();window.__TMHELPLIST&&window.__TMHELPLIST()};g.after(b)}).catch(()=>{})}catch(e){}
   return d}
 window.__TMSTART=startStrip;
 })();
