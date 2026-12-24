@@ -824,5 +824,8 @@ var setZ=function(v){zv=Math.max(.8,Math.min(2,Math.round(v*10)/10));D.documentE
 var zb=function(t,d){var b=D.createElement('button');b.type='button';b.className='snz';b.textContent=t;b.title=d>0?'كبّر الكرت':'صغّر الكرت';b.onclick=function(){setZ(zv+d)};return b};fb.insertBefore(zb('🔍+',.1),fb.firstChild);fb.insertBefore(zb('🔍−',-.1),fb.firstChild);
 var stopP=function(e){try{e.preventDefault()}catch(x){}};['gesturestart','gesturechange'].forEach(function(t){D.addEventListener(t,stopP,{passive:false})});D.addEventListener('touchmove',function(e){if((e.touches&&e.touches.length>1)||(e.scale&&e.scale!==1))stopP(e)},{passive:false})}catch(e){}""")
 
+# 📷 لقطة كاملة لأي أداة (24/12)
+s=s+'\n'+open('mod/shot.js',encoding='utf8').read()
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
