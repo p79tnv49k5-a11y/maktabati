@@ -734,7 +734,7 @@ rep("champ, cols.length ? null :","champ, TS, cols.length ? null :")
 rep("koPh(list, false);","koPh(list, false); try { photoFill(list); } catch (e) {}")
 
 # كروت الخريطة والمجموعات: اسم الملعب (طلب المستخدم 21/12)
-rep("tag ? h('div', { class: 'kb-tag' }, tag) : null);","tag ? h('div', { class: 'kb-tag' }, tag) : null, !two && t.ms && t.ms[0] && t.ms[0].st ? h('div', { class: 'muted small', style: 'margin-top:4px' }, '🏟 ', h('bdi', null, stvT(t.ms[0].st))) : null);")
+rep("tag ? h('div', { class: 'kb-tag' }, tag) : null, (t.pen","tag ? h('div', { class: 'kb-tag' }, tag) : null, !two && t.ms && t.ms[0] && t.ms[0].st ? h('div', { class: 'muted small kb-st', style: 'margin-top:4px' }, '🏟 ', h('bdi', null, stvT(t.ms[0].st))) : null, (t.pen")
 rep("m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),","m.st ? h('small', { class: 'muted' }, '🏟 ', h('bdi', null, stvT(m.st)), ' · ') : null, m.d ? h('small', { class: 'muted' }, String(m.d).slice(0, 10)) : null),")
 
 # القارئ: كل خط من اليمين للشمال (الظهير اليمين أول) — طلب المستخدم 21/12
@@ -781,7 +781,7 @@ rep("m.stadium ? bdi(m.stadium.name) : '', m.stadium ? xStadBtn(m.stadium.name, 
 # 🗓 «بنفس الفترة» فوق القصة (23/12)
 rep("h('div', { class: 'edg' }, fact('🏟'","...(smBox(s) || []), h('div', { class: 'edg' }, fact('🏟'")
 # 🗺 خريطة الموسم بالعمود الجانبي (23/12)
-rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (LIBSIDE && app.contains(LIBSIDE) && cur) { try { let wd = false; try { wd = localStorage.getItem('tmMapWide') === '1'; } catch (e) {} const ed = wd ? app.querySelector('details.edst') : null; const sm = koSideMap(cur.data, cur.key, !!ed); if (sm) { if (ed) ed.before(sm); else LIBSIDE.append(sm); } } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
+rep("if (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });","if (cur && tab === 'matches') { try { koLayout(app, cur.data, cur.key); } catch (e) {} }\nif (LIBSIDE && app.contains(LIBSIDE)) { const mw = h('div', { class: 'libmain' });")
 # 🗓 «بنفس الفترة» بكروت أرشيف الجوائز نفسها (23/12): نفس شكل الكرت، مرتّب فردي ← قاري/عالمي ← إنجلترا والدوريات الخمس
 _ai=s.find("const it=items[a.id][y],med=");assert _ai>0
 _ae=s.find("sh+=bd+'</div>'}",_ai);assert _ae>0
