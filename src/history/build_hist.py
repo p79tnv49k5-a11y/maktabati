@@ -827,5 +827,12 @@ var stopP=function(e){try{e.preventDefault()}catch(x){}};['gesturestart','gestur
 # 📷 لقطة كاملة لأي أداة (24/12)
 s=s+'\n'+open('mod/shot.js',encoding='utf8').read()
 
+# أعداد الجنسيات بأداة اللاعبين: «Spain (120)» كانت تصير «إسبانيا» بلا الرقم + دول ناقصة كانت تنكتب حرفي (كوريا ساوث) (24/12)
+rep("else if(AR_C[arNorm(t)]&&/^[A-Za-z]/.test(t))r=AR_C[arNorm(t)];","else if(AR_C[arNorm(t)]&&/^[A-Za-z]/.test(t)&&!/\\(\\d/.test(t))r=AR_C[arNorm(t)];")
+_X='Korea, South:كوريا الجنوبية;Korea, North:كوريا الشمالية;The Gambia:غامبيا;Gambia:غامبيا;Niger:النيجر;Comoros:جزر القمر;Mozambique:موزمبيق;Central African Republic:أفريقيا الوسطى;Martinique:مارتينيك;Guadeloupe:غوادلوب;Equatorial Guinea:غينيا الاستوائية;Sierra Leone:سيراليون;Tanzania:تنزانيا;Burundi:بوروندي;Guinea-Bissau:غينيا بيساو;French Guiana:غويانا الفرنسية;Chad:تشاد;Sudan:السودان;South Sudan:جنوب السودان;Rwanda:رواندا;Uganda:أوغندا;Eritrea:إريتريا;Liberia:ليبيريا;Malawi:مالاوي;Namibia:ناميبيا;Botswana:بوتسوانا;Madagascar:مدغشقر;Mauritius:موريشيوس;Sao Tome and Principe:ساو تومي وبرينسيب;Reunion:ريونيون;St. Kitts & Nevis:سانت كيتس ونيفيس;St. Lucia:سانت لوسيا;Grenada:غرينادا;Barbados:باربادوس;Bermuda:برمودا;Montserrat:مونتسيرات;Antigua and Barbuda:أنتيغوا وباربودا;Dominica:دومينيكا;Puerto Rico:بورتوريكو;Guyana:غيانا;Nicaragua:نيكاراغوا;Belize:بليز;New Caledonia:كاليدونيا الجديدة;Tahiti:تاهيتي;Faroe Islands:جزر فارو;Gibraltar:جبل طارق;Liechtenstein:ليختنشتاين;Tajikistan:طاجيكستان;Kyrgyzstan:قرغيزستان;Yemen:اليمن;Pakistan:باكستان;Singapore:سنغافورة;Chinese Taipei:تايوان;San Marino:سان مارينو;Mauritania:موريتانيا;Aruba:أروبا;Bahamas:الباهاما;Cayman Islands:جزر كايمان;Sint Maarten:سانت مارتن;Saint-Martin:سان مارتن;Bonaire:بونير;Mayotte:مايوت;Somalia:الصومال;Djibouti:جيبوتي;Lesotho:ليسوتو;Eswatini:إسواتيني;Seychelles:سيشل;Nepal:نيبال;Sri Lanka:سريلانكا;Myanmar:ميانمار;Cambodia:كمبوديا;Laos:لاوس;Mongolia:منغوليا;Turkmenistan:تركمانستان;Fiji:فيجي;Papua New Guinea:بابوا غينيا الجديدة;Solomon Islands:جزر سليمان;Vanuatu:فانواتو;Samoa:ساموا;Tonga:تونغا;Guam:غوام;Macao:ماكاو;Brunei:بروناي;Maldives:المالديف;Bhutan:بوتان;Timor-Leste:تيمور الشرقية;Monaco:موناكو;Turks- and Caicos Islands:جزر تركس وكايكوس;'
+_o='Afghanistan:أفغانستان;'
+assert s.count(_o)>=1
+s=s.replace(_o,_X+_o)
+
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
