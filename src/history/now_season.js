@@ -62,6 +62,9 @@ const nwAgo=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<
 const NW_ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرين'];
 const nwLogo=id=>'https://img.a.transfermarkt.technology/wappen/tiny/'+id+'.png';
 let NWST=null;
+const nwSame=(a,b)=>!!(a&&b&&a.n&&b.n&&((a.id&&b.id&&String(a.id)===String(b.id))||a.n===b.n));
+/* مدرب النادي هلّق: من صفحة النادي، إلا إذا تغيير المدربين أحدث منها أو الصفحة لسا بتحكي عن اللي طلع */
+function nwCoach(D,k,x){let co={n:x.co||'',id:x.coid||''};const L=(((D.CH||{})[k]&&D.CH[k].L)||[]).filter(c=>c.cid===x.id).sort((a,b)=>String(b.dd).localeCompare(String(a.dd)));const ch=L[0]||null;if(ch&&ch.s&&ch.s.n){const at=((D.CLB||{})[x.id]&&D.CLB[x.id].at)||0;const t=Date.parse(ch.dd)||0;if(!co.n||nwSame(co,ch.o)||t>at-NW_D)co={n:ch.s.n,id:ch.s.id}}co.ch=ch&&nwSame(co,ch.s)?ch:null;return co}
 /* الجمع: الأهم أول (المدربين، الشتا، الأندية، الأبطال، الصيف). بيوقف إذا الموقع طلب تأكيد. */
 async function nwRun(say,st){const fresh=(o,ms)=>o&&Date.now()-(o.at||0)<ms;const say2=(t,c)=>{if(c==='e'&&/ترانسفيرماركت/.test(t))st.err=1;say(t,c)};
   const net=async fn=>{try{return await fn()}catch(e){const m=String(e&&e.message||e);if(/HUMAN/.test(m)){say('⚠️ ترانسفيرماركت طلب «أكّد إنك إنسان» — وقفت. افتح أي صفحة بالموقع وأكّد بنفسك، وبعدين كمّل.','e');st.err=1}else if(/BUSY/.test(m)){say('⚠️ ترانسفيرماركت مشغول — وقفت، جرّب بعد شوي','e');st.err=1}else say('⚠️ '+m,'e');return undefined}};
@@ -111,8 +114,7 @@ function nwOpen(onBack){let host=document.getElementById('tm-nowseason');if(host
     /* تحريك الترتيب: بنحفظ آخر ترتيب مختلف عشان نبيّن ▲▼ */
     let chg=false;for(const [k] of NW_L){const s=S[k];if(!s||!s.ta||!s.ta.length)continue;const r={};s.ta.forEach(x=>{if(x.id)r[x.id]=x.r});const o=NR[k];if(!o){NR[k]={at:s.at,r,p:null};chg=true}else if(JSON.stringify(o.r)!==JSON.stringify(r)){NR[k]={at:s.at,r,p:o.r};chg=true}}if(chg)await tnKv('nowRank',NR);
     if(!SEEN.at&&Object.keys(keysNow()).length){D.SEEN={at:0};tnKv('nowSeen',{at:Date.now(),k:keysNow()})}return D};
-  const nwSame=(a,b)=>!!(a&&b&&a.n&&b.n&&((a.id&&b.id&&String(a.id)===String(b.id))||a.n===b.n));
-  const coachOf=(k,x)=>{let co={n:x.co||'',id:x.coid||''};const L=((D.CH[k]&&D.CH[k].L)||[]).filter(c=>c.cid===x.id).sort((a,b)=>String(b.dd).localeCompare(String(a.dd)));const ch=L[0]||null;if(ch&&ch.s&&ch.s.n){const at=(D.CLB[x.id]&&D.CLB[x.id].at)||0;const t=Date.parse(ch.dd)||0;if(!co.n||nwSame(co,ch.o)||t>at-NW_D)co={n:ch.s.n,id:ch.s.id}}co.ch=ch&&nwSame(co,ch.s)?ch:null;return co};
+  const coachOf=(k,x)=>nwCoach(D,k,x);
   const moveOf=(k,id)=>{const o=D.NR[k];if(!o||!o.p||o.p[id]==null||o.r[id]==null)return null;const d=o.p[id]-o.r[id];return d>0?E('span',{class:'mv u',title:'طلع'},'▲'+d):d<0?E('span',{class:'mv d',title:'نزل'},'▼'+(-d)):null};
   const leadLine=s=>{if(!s)return null;const f=L=>(L||[]).map(p=>nwAN(p.n)+' '+p.v).join('، ');const P=[];if(s.g&&s.g.length)P.push('⚽ الهدافين: '+f(s.g));if(s.a&&s.a.length)P.push('🅰️ الصنّاع: '+f(s.a));if(s.k&&s.k.length)P.push('🧤 كلين شيت: '+f(s.k));return P.length?E('div',{class:'lead'},P.join(' · ')):null};
   const scLines=(ci,cn,lg,kk)=>ci?[E('div',{class:'ln'},E('span',{class:'i'},'⚽'),ci.sc.length?[ans(ci.sc.map(p=>nwAN(p.n)).join(' و '),'مين هداف '+cn+' '+nwB(lg)+' هالموسم؟','now:sc:'+kk,'sc'),E('small',null,nwG(ci.sc[0].g))]:E('span',{class:'mut'},'ما سجّل حدا لسا')),

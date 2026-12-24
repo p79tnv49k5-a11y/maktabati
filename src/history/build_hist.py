@@ -244,7 +244,8 @@ _tn=open('mod/top_now.js' if __import__('os').path.exists('mod/top_now.js') else
 # ⚡ الموسم الحالي (now_season.js) جوّا نفس إغلاق top_now (24/12)
 _ns=open('mod/now_season.js' if __import__('os').path.exists('mod/now_season.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'now_season.js'),encoding='utf8').read()
 assert _tn.count("try{window.__TMPSEARCH=psOpen}catch(e){}")==1
-_tn=_tn.replace("try{window.__TMPSEARCH=psOpen}catch(e){}",_ns+"\ntry{window.__TMPSEARCH=psOpen}catch(e){}")
+_sa=open('mod/search_all.js',encoding='utf8').read()
+_tn=_tn.replace("try{window.__TMPSEARCH=psOpen}catch(e){}",_ns+"\n"+_sa+"\ntry{window.__TMPSEARCH=psOpen}catch(e){}")
 rep("async function fullBackup(say,opt){opt=opt||{};",_tn+"\nasync function fullBackup(say,opt){opt=opt||{};")
 rep("'📖 مكتبة القصص'):null","'📖 مكتبة القصص'):null,window.__TMTOPNOW?el('button',{onclick:()=>{HOST.style.display='none';window.__TMTOPNOW(()=>{HOST.style.display=''})}},'📈 هدافين وصنّاع الموسم'):null,window.__TMPSEARCH?el('button',{onclick:()=>{HOST.style.display='none';window.__TMPSEARCH(()=>{HOST.style.display=''})}},'🔎 دوّر على لاعب'):null")
 # ===== «حدّث الأسئلة» ما يسكّر الصفحة بالآخر: كل خطوة متعلّمة، الحفظ على دفعات بدون ما نمسح البنك القديم أول =====
@@ -858,6 +859,9 @@ rep("function grade(id,ok){","function grade(id,ok,q){try{if(q&&window.__TMMISSQ
 import re as _re
 _n=len(_re.findall(r'grade\(q\.i,(ok|true|false)\)',s));assert _n>=8,_n
 s=_re.sub(r'grade\(q\.i,(ok|true|false)\)',r'grade(q.i,\1,q)',s)
+
+# 🔎 زر البحث صار «بكل المكتبة» (24/12)
+rep("'🔎 دوّر على لاعب'):null","'🔎 دوّر بكل المكتبة'):null")
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
