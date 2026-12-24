@@ -788,16 +788,21 @@ _ae=s.find("sh+=bd+'</div>'}",_ai);assert _ae>0
 _body=s[_ai+len("const it=items[a.id][y],"):_ae].replace("sh+=bd;continue}","return bd}")
 assert "continue" not in _body,_body[:200]
 _card="function awCard1(a,it,ph,inf,nm){const team=a.grp!=='ind';const "+_body+"return bd+'</div>'}\n"
-_same=r"""const AWS_G=[['🏅 الجوائز الفردية',['bdo','fwp','best','uefa','caf','shoe','bdcoach','bcoach','ucoach']],['🌍 البطولات القارية والعالمية',['wc','euro','unl','copa','afcon','asia','arab','gold','conf','cl','el','ecl','cwc','usc','cwc25','fic','cwc2','ic','lib','sud','rec','accl','cafcc','cafsc','aclc','afccup','ccc','ofcl']],['🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} إنجلترا والدوريات الخمس',['pl','fac','efl','ch','ll','sa','bl','l1']]];
+_same=r"""const AWS_G=[['🌍 كأس العالم والمنتخبات والعالمي',['wc','euro','unl','copa','afcon','asia','arab','gold','conf','cwc25','fic','cwc2','ic']],['🇪🇺 البطولات الأوروبية',['cl','el','ecl','usc','cwc']],['COLS',[['🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} إنجلترا',['pl','fac','efl','ch']],['🇪🇸 إسبانيا',['ll','cdr']],['🇮🇹 إيطاليا',['sa','cit']],['🇩🇪 ألمانيا',['bl','dfb']],['🇫🇷 فرنسا',['l1','cdf','cdl']]]],['🏅 الجوائز الفردية',['bdo','fwp','best','uefa','caf','shoe','bdcoach','bcoach','ucoach']],['🌎 القارات الثانية (أندية)',['lib','sud','rec','accl','cafcc','cafsc','aclc','afccup','ccc','ofcl']]];
+const AWS_IND=new Set(AWS_G[3][1]);
 window.__TMAWSAME=async(Y,skip)=>{Y=+Y;const d=await new Promise(res=>{try{const q=indexedDB.open('tmAwardsCollect');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});if(!d||!d.objectStoreNames.contains('c'))return null;
   const get=k=>new Promise(res=>{try{const g=d.transaction('c').objectStore('c').get(k);g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)}catch(e){res(null)}});
   const ph=(src,cls,n)=>src?'<img class="im '+cls+'" loading="lazy" referrerpolicy="no-referrer" src="'+esc(src)+'" alt="">':'<span class="im ini '+cls+'">'+esc(String(n||'').slice(0,1))+'</span>';
   const inf=p=>{const k=[];if(p.n)k.push(esc(p.n));if(p.c)k.push((p.cl?ph(p.cl,'cl'):'')+esc(p.c));return k.length?'<div class="inf">'+k.join(' · ')+'</div>':''};const nm=p=>esc(p.a||p.e);
-  const byId={};AW.forEach(a=>byId[a.id]=a);const out=[];let n=0;
-  for(const [gt,ids] of AWS_G){let h='';if(gt.includes('الفردية')){const hd=await get('bdo|'+(Y-1));if(hd&&hd.l&&hd.l.length&&byId.bdo){const it=Object.assign({},hd,{s:'🌟 حامل الكرة الذهبية وقتها — '+(hd.s||Y-1),l:hd.l.slice(0,1),x:[]});h+=awCard1(byId.bdo,it,ph,inf,nm);n++}}
-    for(const id of ids){if(id===skip||!byId[id])continue;const it=await get(id+'|'+Y);if(!it||it.err||!it.l||!it.l.length)continue;const a=byId[id];const t=String(a.t||id).replace(/\s*—.*$/,'');h+=awCard1(a,Object.assign({},it,{s:t+' · '+(it.s||Y)}),ph,inf,nm);n++}
+  const byId={};Object.keys(AWT).forEach(id=>byId[id]={id,t:AWT[id],grp:AWS_IND.has(id)?'ind':'cup'});let n=0;
+  const one=async id=>{if(id===skip||!byId[id])return '';const it=await get(id+'|'+Y);if(!it||it.err||!it.l||!it.l.length)return '';const a=byId[id];const t=String(a.t||id).replace(/\s*—.*$/,'').replace(/^[^\p{L}\p{N}]+\s*/u,'');n++;return awCard1(a,Object.assign({},it,{s:t+' · '+(it.s||Y)}),ph,inf,nm)};
+  const out=[];
+  for(const [gt,ids] of AWS_G){
+    if(gt==='COLS'){let cols='';for(const [ct,cids] of ids){let c='';for(const id of cids)c+=await one(id);if(c)cols+='<div class="awcol"><div class="awch">'+esc(ct)+'</div>'+c+'</div>'}if(cols)out.push('<div class="awcols">'+cols+'</div>');continue}
+    let h='';if(ids.includes('bdo')){const hd=await get('bdo|'+(Y-1));if(hd&&hd.l&&hd.l.length&&byId.bdo){h+=awCard1(byId.bdo,Object.assign({},hd,{s:'🌟 حامل الكرة الذهبية وقتها · '+(hd.s||Y-1),l:hd.l.slice(0,1),x:[]}),ph,inf,nm);n++}}
+    for(const id of ids)h+=await one(id);
     if(h)out.push('<details class="sec" open><summary>'+esc(gt)+'</summary><div class="grid">'+h+'</div></details>')}
-  try{d.close()}catch(e){}if(!n)return null;return {n,html:out.join(''),css:archCSS('').replace(/:root/g,'.aw')}};
+  try{d.close()}catch(e){}if(!n)return null;return {n,html:out.join(''),css:archCSS('').replace(/:root/g,'.aw')+'.aw .awcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:8px 0;align-items:start}.aw .awcol{display:flex;flex-direction:column;gap:8px}.aw .awch{font-weight:bold;font-size:16px;padding:8px 10px;background:var(--ca);border:1px solid var(--bd);border-radius:12px;text-align:center}'}};
 """
 _ci=s.find("function archCSS(P){");_ce=s.find("\n",_ci) if s.find("\nfunction",_ci)<0 else s.find("\nfunction",_ci)
 _css=s[_ci:s.find("}",s.find(".join('\\n')}",_ci))+1]

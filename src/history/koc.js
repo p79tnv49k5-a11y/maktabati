@@ -207,7 +207,7 @@ function koBlock(d) {
           const hitX = !qq || (x.gr || []).some(g => (g.rows || []).some(r => [tname(r.team), koTm(r.team)].some(v => nz(v).includes(qq)))) || [5, 6, 7, 8, 9].some(r => ((x.R[r] && x.R[r].ties) || []).some(t => [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq)))); if (!hitX) return;
           nT += [5, 6, 7, 8, 9].reduce((n, r) => n + ((x.R[r] && x.R[r].ties) || []).length, 0);
           const slot = h('div', { class: 'ko-ms', 'data-k': x.key, style: 'min-height:260px' }); slot._x = x;
-          out.push(h('div', { class: 'ko-sh', 'data-k': x.key }, x.y), slot); return; }
+          out.push(h('div', { class: 'ko-sh', 'data-k': x.key }, x.y, h('button', { class: 'chip', style: 'font-size:12px;margin-inline-start:8px', onclick: e => koShot(x, ((d.meta && (d.meta.ar || d.meta.name)) || '') + ' ' + x.y, e.currentTarget) }, '📷 صورة كاملة')), slot); return; }
         const hitT = t => !qq || [tname(t.W.t), koTm(t.W.t), t.W.co, koAr(t.W.co), tname(t.L.t), koTm(t.L.t), t.L.co, koAr(t.L.co)].some(v => nz(v).includes(qq));
         const count = t => { nT++; [[t.W, 1], [t.L, 0]].forEach(([s, w]) => { if (!s.co) return; const c = cnt.get(s.co) || { n: 0, w: 0 }; c.n++; if (w && t.w) c.w++; cnt.set(s.co, c); }); };
         const stT = st => st ? h('span', { class: 'kc-st' }, '🏟 ', h('bdi', null, stvT(st))) : null;
@@ -353,11 +353,29 @@ function koAwArch(x, yy) {
 // 🗺 خريطة الموسم المفتوح بالعمود الجانبي (تحت قائمة البطولات) — طلب المستخدم 23/12: النهائي فوق ← نص ← ربع ← 16
 function koSideMap(d, key) {
   if (!d || !d.meta || !d.meta.id) return null;
-  const box = h('div', { class: 'ko ksm' }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم'), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
+  const shb = h('button', { class: 'chip', style: 'font-size:12px;margin-inline-start:6px' }, '📷 صورة كاملة');
+  const box = h('div', { class: 'ko ksm' }, h('div', { class: 'ksm-h' }, '🗺 خريطة الموسم', shb), h('div', { class: 'muted small' }, '⏳ بجهّز الخريطة…'));
   let st = null; try { const kb = koBlock(d); st = kb && kb.querySelector('style'); st = st ? st.cloneNode(true) : null; } catch (e) {}
   const css = h('style', null, '.ksm{margin-top:10px;border-top:2px solid var(--line);padding-top:8px}.ksm-h{font-weight:900;font-size:15px;padding:2px 4px 6px;color:var(--accent)}.ksm.ko .kb{flex-direction:column-reverse!important;overflow:visible!important;gap:8px!important;padding:2px 0 8px!important}.ksm.ko .kb-col{flex:none!important;width:100%!important;min-width:0!important}.ksm.ko .kb-l{gap:6px!important}.ksm.ko .kb-c::before,.ksm.ko .kb-c::after{display:none!important}.ksm.ko .kb-col.many .kb-gs,.ksm.ko .kb-col.many .kb-co{display:block!important}.ksm.ko .kb-c{font-size:13px!important}.ksm.ko .kb-g{font-size:12px!important}.ksm.ko .kb-h{font-size:14px!important}.ksm.ko details.kgs{display:none}.ksm.ko .kb-ch{font-size:13px!important;flex-wrap:wrap;padding:6px 8px!important}.ksm.ko .kb-ch b{font-size:14px!important}.ksm.ko .kb-tph{width:22px!important;height:22px!important}.ksm.ko .kb-ts *{font-size:12.5px}');
   box.prepend(css); if (st) box.prepend(st);
   koBuild(d).then(o => { const x = o.rows.find(r => r.key === key); const has = x && [5, 6, 7, 8, 9].some(r => x.R[r] && x.R[r].ties); if (!has) { box.remove(); return; }
-    const m = box.querySelector('.muted.small'); const el = koBracket(x); if (m) m.replaceWith(el); else box.append(el); try { koPh(box, false); } catch (e) {} }).catch(() => box.remove());
+    shb.onclick = () => koShot(x, ((d.meta && (d.meta.ar || d.meta.name)) || '') + ' ' + (x.y || ''), box); const m = box.querySelector('.muted.small'); const el = koBracket(x); if (m) m.replaceWith(el); else box.append(el); try { koPh(box, false); } catch (e) {} }).catch(() => box.remove());
   return box;
+}
+// 📷 صورة كاملة للخريطة (طلب المستخدم 24/12): بتفتح الخريطة لحالها بصفحة عريضة، وبتتصوّر «صفحة كاملة» أو بتنطبع PDF
+function koShot(x, title, from) {
+  const w = window.open('', '_blank'); if (!w) { try { toast('سفاري منع فتح الصفحة — اسمحله بالنوافذ المنبثقة'); } catch (e) {} return; }
+  try { w.document.write('<p dir=rtl style="font:20px sans-serif;padding:20px">⏳ بجهّز الخريطة…</p>'); } catch (e) {}
+  const el = koBracket(x); el.querySelectorAll('details.kgs').forEach(d => d.remove());
+  setTimeout(() => {
+  el.querySelectorAll('details').forEach(d => { d.open = true; });
+  const root = (from && from.getRootNode && from.getRootNode()) || document; let css = '';
+  try { (root.querySelectorAll ? root.querySelectorAll('style') : []).forEach(s => { css += s.textContent + '\n'; }); } catch (e) {}
+  try { el.querySelectorAll('style').forEach(s => { css += s.textContent + '\n'; }); } catch (e) {}
+  const vars = new Set((css.match(/var\(--[a-z0-9-]+/gi) || []).map(v => v.slice(4)));
+  let vs = ''; try { const cs = getComputedStyle(from || document.body); vars.forEach(v => { const val = cs.getPropertyValue(v); if (val) vs += v + ':' + val + ';'; }); } catch (e) {}
+  const esc = t => String(t || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=1500"><title>' + esc(title) + '</title><style>' + css + '\nbody{margin:0;padding:14px;font-family:-apple-system,system-ui,sans-serif;background:#fff;' + vs + '}.shbar{position:sticky;top:0;z-index:9;background:#fff;border-bottom:2px solid #1f6b46;padding:8px;margin:-14px -14px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.shbar button{font:inherit;font-size:16px;border:0;border-radius:10px;padding:8px 14px;background:#1f6b46;color:#fff}.shbar small{color:#555}@media print{.shbar{display:none}}.ko .kb{overflow:visible!important}h1{font-size:24px;margin:4px 0 10px;color:#1f6b46}</style></head><body><div class="shbar"><button onclick="print()">🖨 اطبع / PDF</button><small>📷 للصورة: صوّر الشاشة ← فوق اختار «صفحة كاملة» (Full Page) ← احفظ.</small></div><h1>🗺 ' + esc(title) + '</h1><div class="tmv"><div class="ko">' + el.outerHTML + '</div></div></body></html>';
+  try { w.document.open(); w.document.write(html); w.document.close(); } catch (e) {}
+  }, 900);
 }
