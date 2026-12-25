@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','nametok.js','l_tops_old.js','wc_rec.js']
+MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','nametok.js','l_tops_old.js','wc_rec.js','qfix.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -894,6 +894,16 @@ rep("H('span',null,'مواجهة مميزة')):null,rich(q.q))}","H('span',null,
 rep("if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};upd();return b}","if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};qRef(q,b);upd();return b}")
 rep("if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\nif (autoC[n] == null) {","if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\ntry{window.__TMANQ&&window.__TMANQ(n)}catch(e){}\nif (autoC[n] == null) {")
 s=s+'\n'+open('mod/notes_done.js',encoding='utf8').read()+'\nwindow.__TMBUILD='+__import__('json').dumps(__import__('time').strftime('%Y-%m-%d %H:%M',__import__('time').gmtime()))+';\n'+open('mod/help.js',encoding='utf8').read()
+
+# ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====
+rep("جونيير مونتانيو (البيرو)","جونيير مونتانيو (كولومبيا)",2)
+import sys as _sys;_sys.path.insert(0,'.')
+import unify as _uni
+_M=_uni.load('unify.txt');_C={};s=_uni.apply(s,_M,_C)
+print('unify',sum(_C.values()),'بـ',len(_C),'اسم')
+# القايمة نفسها بالمكتبة: عشان الخربشات والملاحظات اللي انكتبت قبل التوحيد تضل تلاقي سطرها (view_plus.js)
+_t='window.__TMUNI=null;';assert s.count(_t)==1,s.count(_t)
+s=s.replace(_t,'window.__TMUNI='+__import__('json').dumps([x for x in _M if x[0] in _C],ensure_ascii=False,separators=(',',':'))+';')
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))

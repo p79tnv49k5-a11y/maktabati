@@ -141,6 +141,11 @@ if(!document.__xnKey){document.__xnKey=1;document.addEventListener('keydown',e=>
 
 /* ===== ✏️ قلم + ⭐ ملاحظات (P قلم، M ملاحظة، Esc طفّي) — بتنحفظ بـkv tm-30 'xNotes' وبتتزامن ===== */
 const XA={mode:'',N:null,cv:null};
+window.__TMUNI=null;
+/* النص تغيّر شوي بالتوحيد (ديشامب ← ديشان): الملاحظة القديمة بتدوّر على سطرها بالكتابة الجديدة. بالذاكرة بس، المحفوظ ما بيتغيّر */
+const xaUni=t=>{const U=window.__TMUNI;t=String(t||'');if(!U)return t;for(const [a,b] of U){if(t.indexOf(a)<0)continue;t=t.replace(new RegExp('(^|[^\u0621-\u0652])((?:و|ف)?(?:ب|ل|ك)?(?:ال|ل)?)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\u0621-\u0652])','g'),(m,x,y)=>x+y+b)}return t};
+function xaRe(list,sigs){ /* list: [قراية، كتابة] لكل توقيع · sigs: تواقيع الصفحة هلّق */
+  const H=new Set(sigs);let A=null;list.forEach(([g,set])=>{const o=g();if(!o||H.has(o))return;const u=xaUni(o);if(u===o)return;const k=u.slice(0,Math.max(12,Math.min(u.length-6,48)));A=A||[...H];const z=H.has(u)?u:A.find(x=>x.startsWith(k));if(z)set(z)})}
 const xaLoad=async()=>{try{XA.N=(await xkv('xNotes'))||{}}catch(e){XA.N={}}return XA.N};
 const xaPut=async(id,v)=>{const o=await xaKv();o[id]=v;await xkv('xNotes',o);XA.N=o;xaApply(1)};
 const xaApp=()=>root.querySelector('#app');
@@ -160,7 +165,7 @@ const xaAt=(x,y)=>{xaPE(0);let el=null;try{el=root.getRootNode().elementFromPoin
 function xaAnchor(x,y){const A=xaApp();if(!A)return null;const Q='li,p,h2,h3,h4,.card,section,details,summary,div';const pick=el=>{let a=el&&el.closest&&el.closest(Q);while(a&&a!==A&&A.contains(a)&&a.getBoundingClientRect().height<18)a=a.parentElement&&a.parentElement.closest(Q);return a&&a!==A&&A.contains(a)?a:null};
   let a=pick(xaAt(x,y));if(!a){const r=A.getBoundingClientRect();a=pick(xaAt(r.left+r.width/2,y))}if(!a)return null;const s=xaAS(a);const L=[...A.querySelectorAll(a.tagName)].filter(e=>xaAS(e)===s);return{a,tg:a.tagName,sig:s,n:Math.max(0,L.indexOf(a))}}
 function xaLayer(){const A=xaApp();let L=A.querySelector(':scope>.xnlayer');if(!L){if(getComputedStyle(A).position==='static')A.style.position='relative';L=h('div',{class:'xnlayer',style:'position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:4'});A.append(L)}return L}
-function xaFindA(v,C){const k=v.tg+'|'+v.sig;let L=C.get(k);if(!L){L=[...xaApp().querySelectorAll(v.tg)].filter(e=>xaAS(e)===v.sig);C.set(k,L)}return L[v.n]||L[0]||null}
+function xaFindA(v,C){const k=v.tg+'|'+v.sig;let L=C.get(k);if(!L){L=[...xaApp().querySelectorAll(v.tg)].filter(e=>xaAS(e)===v.sig);if(!L.length&&window.__TMUNI){const u=xaUni(v.sig);if(u!==v.sig){const z=u.slice(0,Math.max(14,u.length-8));L=[...xaApp().querySelectorAll(v.tg)].filter(e=>xaAS(e).startsWith(z))}}C.set(k,L)}return L[v.n]||L[0]||null}
 function xaInkEl(id,v,a,AR){const r=a.getBoundingClientRect();if(!r.width&&!r.height)return null;const w=r.width,P=v.p||[];let d='',my=0;for(let i=0;i<P.length;i+=2){const x=P[i]/1000*w,y=P[i+1];my=Math.max(my,y);d+=(i?'L':'M')+x.toFixed(1)+' '+y}
   const sw=v.t==='hl'?XSZ[v.z||1]*3.5:XSZ[v.z||1];const ns='http://www.w3.org/2000/svg';const sv=document.createElementNS(ns,'svg');sv.setAttribute('class','xnink');sv.setAttribute('data-xn',id);sv.setAttribute('width',String(Math.ceil(w)));sv.setAttribute('height',String(Math.ceil(my+sw+4)));sv.style.cssText='position:absolute;overflow:visible;pointer-events:none;left:'+(r.left-AR.left)+'px;top:'+(r.top-AR.top)+'px;opacity:'+(v.t==='hl'?.4:1);
   const pa=document.createElementNS(ns,'path');pa.setAttribute('d',d);pa.setAttribute('fill','none');pa.setAttribute('stroke',v.c||XCOL[0]);pa.setAttribute('stroke-width',String(sw));pa.setAttribute('stroke-linecap','round');pa.setAttribute('stroke-linejoin','round');sv.append(pa);const ox=r.left-AR.left,oy=r.top-AR.top;sv.__pts=[];for(let i=0;i<P.length;i+=2)sv.__pts.push([ox+P[i]/1000*w,oy+P[i+1]]);return sv}
@@ -174,6 +179,7 @@ function xaApply(force){try{const A=xaApp();if(!A||!cur||!XA.N)return;const f=A.
   const my=Object.entries(XA.N).filter(([i,v])=>v&&!v.del&&v.k===cur.key);const old=A.querySelector(':scope>.xnlayer');if(old)old.remove();
   if(force||!same){A.querySelectorAll('.xnst').forEach(x=>x.remove());A.querySelectorAll('.xnhl').forEach(m=>m.replaceWith(...m.childNodes))}
   if(!my.length){A.__xsz=sz;return}const AR=A.getBoundingClientRect(),C=new Map();let L=null;
+  if(window.__TMUNI)try{const q=[];my.forEach(([i,v])=>{if(v.kind==='hl'||v.kind==='note')q.push([()=>v.sig,z=>{v.sig=z}]);else if(v.kind==='ink2')(v.A||[]).forEach(a=>q.push([()=>a[0],z=>{a[0]=z}]))});if(q.length)xaRe(q,[...xaSigAll().values()])}catch(e){}
   if(force||!same){const B=[...xaBlocks().keys()];const S=new Map();my.forEach(([id,v])=>{if(v.kind!=='hl'&&v.kind!=='note')return;let b=null;for(const x of B){let s=S.get(x);if(s==null){s=xaSig(x);S.set(x,s)}if(s===v.sig){b=x;break}}if(!b)return;
     if(v.kind==='hl')xaWrap(b,v.s,v.e,()=>h('span',{class:'xnhl','data-xn':id,style:'background:'+(v.c?v.c+'66':'linear-gradient(transparent 55%,rgba(40,120,255,.38) 55%)')+';border-radius:3px'}));else xaStar(b,v.e,id)})}
   let S2=null;my.forEach(([id,v])=>{if(v.kind!=='ink2')return;if(!S2){S2={b:new Map(),w:new Map()};const need=new Set();my.forEach(([i,x])=>{if(x.kind==='ink2')(x.A||[]).forEach(a=>need.add(a[0]))});const C2=new Map();for(const [b,g] of xaSigAll()){if(!need.has(g))continue;const n=C2.get(g)||0;C2.set(g,n+1);S2.b.set(g+'#'+n,b)}}const e=xaInk2El(id,v,AR,S2);if(e){L=L||xaLayer();L.append(e)}});

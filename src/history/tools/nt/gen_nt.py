@@ -27,8 +27,10 @@ import json
 F={k.strip():v.strip() for k,v in full}
 ct=load(['ctok1.txt','ctok2.txt','ctok3.txt'])
 CFU={}
-for x in re.split(r'[|\n]',open('cfull.txt',encoding='utf8').read()):
+for f in ('cfull.txt','cfull2.txt','cforce.txt'): # cforce بيغلب القائمة الأصلية (__CLUBAR0)
+  for x in re.split(r'[|\n]',open(f,encoding='utf8').read()):
     if '=' in x: k,v=x.split('=',1); CFU[k.strip()]=v.strip()
+FO=[x.split('=')[0].strip() for x in re.split(r'[|\n]',open('cforce.txt',encoding='utf8').read()) if '=' in x]
 TR=json.load(open('trunc.json',encoding='utf8'))
 def trlines():
     G=[k+'='+v for k,v in TR.items() if '|' not in k+v and '=' not in k+v]
@@ -92,10 +94,13 @@ const STAD={test:n=>/\\b(Stadium|Stadion|Stadio|Estadio|Estádio|Stadyumu|Arena|
 // __CLUBAR الأصلي بيعرف الأندية المشهورة؛ هون بنكمّل الباقي (و__CLUBAR0 للمقارنة بين الأندية بدون تغيير)
 const C0=window.__CLUBAR0||window.__CLUBAR||null;let UM={},UMt=0;
 const usr=n=>{const t=Date.now();if(t-UMt>4000){UMt=t;try{UM=JSON.parse(localStorage.getItem('tmArUser')||'{}')||{}}catch(e){UM={}}}return !!UM[n]};
-if(C0&&!window.__CLUBAR0){window.__CLUBAR0=C0;const FORCE=new Set(['racing club','racing','real santander']);
+if(C0&&!window.__CLUBAR0){window.__CLUBAR0=C0;const FORCE=new Set('''+json.dumps(FO,ensure_ascii=False)+'''.map(ckey).concat(['racing club','racing','real santander']));
 const w=function(n,ct){n=String(n||'').replace(/\\s+/g,' ').trim();if(!n||has(n))return C0(n,ct);if(!ct&&FORCE.has(ckey(n))&&!usr(n))return CF.get(ckey(n));const r=C0(n,ct);if(r)return r;if(usr(n)||STAD.test(n))return r;return window.__TMCLB(n)||r};
 w.key=C0.key;w.has=C0.has;window.__CLUBAR=w}
-window.__TMARFX=function(n){n=String(n||'').trim();if(!n)return '';const F=window.__TMARFIX||{};if(Object.prototype.hasOwnProperty.call(F,n)&&F[n])return F[n];const U=window.__TMUCF;if(U&&U[n])return U[n];
+window.__TMARFX=function(n){n=String(n||'').trim();if(!n)return '';
+// علامات لزقت بالاسم من تشكيلات قديمة: «★باتيستوتا»، «مارادوناC» (كابتن)، «Andrew Robertsonأندرو روبرتسون»
+if(/[★☆]|C$|[A-Za-z][\u0621-\u064a]/.test(n)){if(has(n)){const q=n.replace(/[★☆]/g,'').replace(/([\u0621-\u064a])C$/,'$1').replace(/^[^\u0621-\u064a]*[A-Za-z](?=[\u0621-\u064a]{3})/,'').trim();if(q!==n&&q&&!/[A-Za-z]/.test(q))return q}else n=n.replace(/[★☆]/g,'').replace(/([a-z\u00e0-\u017e])C$/,'$1').trim()}
+const F=window.__TMARFIX||{};if(Object.prototype.hasOwnProperty.call(F,n)&&F[n])return F[n];const U=window.__TMUCF;if(U&&U[n])return U[n];
 const now=Date.now();if(!N||F0!==F||now-ct>400){ct=now;const ks=Object.keys(F);if(ks.length!==CN||F0!==F){CN=ks.length;F0=F;C=new Map();N=new Map();ks.forEach(k=>{const z=nf(k);if(z&&!N.has(z))N.set(z,F[k])})}}
 let r=C.get(n);if(r!==undefined)return r;C.set(n,'');r='';try{r=N.get(nf(n))||'';
 if(!r&&TR.has(n)){const x=TR.get(n);r=window.__TMARFX(x)||(window.__TMARN&&window.__TMARN(x))||(window.__TMAUTOAR&&window.__TMAUTOAR(x))||''}
