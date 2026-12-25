@@ -19,12 +19,13 @@ const SG={s:{ic:'🕵️',t:'قصة لاعب',c:'#0f766e'},b:{ic:'🔔',t:'ال�
 const ORD=['s','b','m','c','w','n','h','l'];
 const MIX={s:2,b:8,c:4,w:2,n:5,h:3,l:1};           /* الجديد بكل جولة */
 const FAST={b:5e3,h:6e3,w:4e3,n:4e3,m:6e3,c:1e4,s:12e3,l:0}; /* «سريع» لكل فقرة (الجرس بالبرنامج سرعة) */
-const SEC={s:22,b:9,c:16,w:7,n:8,h:10,l:55,m:9};
 const TPR={'هالموسم 2026/27':0,'كأس العالم 2026':.05,'جوايز وأخبار آخر 2026':.05,'الموسم الماضي 2025/26':.1,'مدربين ورا بعض':.25};
 /* نسخ البطولات من المكتبة: 1 = أساسي، 2 = أوسع، 3 = زيادة، 0 = ما بيسأل عنه البرنامج */
 const LG=new Set(['GB1','ES1','IT1','L1','FR1']);
 const LV={FIWC:y=>y>=1998?1:y>=1990?2:0,EURO:y=>y>=2000?1:y>=1996?2:0,CL:y=>y>=1998?1:y>=1993?2:0,EL:y=>y>=2005?1:y>=1998?2:0,KLUB:y=>y>=2025?1:y>=2005?2:0,COPA:y=>y>=2007?1:y>=1995?2:0,AFAC:y=>y>=2004?1:0,AFCN:y=>y>=2010?1:y>=1998?2:0,ARAB:y=>y>=2012?1:0,GULF:y=>y>=2009?2:0,CONC:()=>2,USC:y=>y>=2000?3:0,FAC:y=>y>=2010?3:0,CDR:y=>y>=2010?3:0,CIT:y=>y>=2010?3:0,DFB:y=>y>=2010?3:0,LIB:y=>y>=2010?3:0,AFCL:y=>y>=2003?3:0};
 LG.forEach(k=>{LV[k]=y=>y>=2000?2:y>=1993?3:0});
+/* كلمة البطولة: إذا السؤال ما ذكرها («مين خسر نهائي 2017؟») بنكتب النسخة فوقه */
+const KWR={FIWC:/كأس (ال)?عالم(?! للأندية)|المونديال|مونديال/,EURO:/يورو|أمم أوروبا/,CL:/أبطال/,EL:/الدوري الأوروبي|دوري أوروبي|كأس الاتحاد|اليويفا/,KLUB:/للأندية|الإنتركونتيننتال/,COPA:/كوبا/,AFAC:/كأس آسيا/,AFCN:/أفريقيا/,ARAB:/كأس العرب/,GULF:/الخليج/,CONC:/القارات/,USC:/السوبر/,FAC:/كأس (الاتحاد|إنجلترا)/,CDR:/كأس (الملك|ملك|إسبانيا)/,CIT:/كأس إيطاليا/,DFB:/كأس ألمانيا/,LIB:/ليبرتادوريس/,AFCL:/آسيا/,GB1:/الإنجليزي|البريميرليغ/,ES1:/الإسباني|الليغا/,IT1:/الإيطالي|السيري/,L1:/الألماني|البوندسليغا/,FR1:/الفرنسي/},WHEN=/(أي|شو) (نسخة|بطولة|البطولة|سنة|موسم|كأس)|إمتى/;
 const SKQ=/^(ليش|شو صار|كيف|شو الغريب|احكي|شو قصة|بشو)/,HOLE=/(^|\s)(أول|آخر|الوحيد|الوحيدة|الوحيدين|أصغر|أكبر|أسرع|كم|قديش|أغرب)(\s|$)/,TPL=/^مين (بطل|مدرب|هداف|وصيف|فاز ب|هبط)/;
 
 let IT=null,NAT=0,MV={};
@@ -38,16 +39,17 @@ function base(){if(IT)return;IT=new Map();const J=W.__TMMJD||{},K=new Set();cons
   let X=null;try{X=W.__TMED&&W.__TMED.edst()}catch(e){}
   if(X)for(const k in LV){const e=X[k];if(!e||!e.ed)continue;for(const y in e.ed){const Y=parseInt(y,10),L=LV[k](Y);if(!L)continue;const s=e.ed[y];(s&&s.qa||[]).forEach(z=>{let q=String(z[0]||'').trim(),a=String(z[1]||'').trim();const sh=/^🎬/.test(q);q=q.replace(/^🎬\s*/,'');if(!q||!a||q.length>95||a.length>75||SKQ.test(q))return;let lv=L;
     if(LG.has(k)){if(/الدرجة الثانية|السيري بي|البوندسليغا الثانية|الدرجة الأولى الإنجليزية/.test(q))return;if(/هبط/.test(q)){if(Y<2024)return;lv=2}else if(/وصيف/.test(q))lv=3}
-    const h=hsh(q);if(K.has(h))return;K.add(h);const yr=(()=>{try{return X[k].yr?X[k].yr(y):y}catch(e){return y}})();const nm=(e.short||e.name||'')+' '+yr;
-    /* إذا السؤال ما ذكر السنة، بنفرجي النسخة قبل الجواب (إلا إذا الجواب هو السنة) */
-    add({id:'e:'+k+':'+y+':'+h,sg:HOLE.test(q)?'h':'b',lv,tag:nm,hd:!/\d{4}/.test(q)&&!/\d{4}/.test(a)?nm:'',q,a,x:'',sh,tp:TPL.test(q)?1:0,rk:.3+h01(h)*.6+(TPL.test(q)?.2:0)+(Y<2010?.08:0)-(sh?.25:0)})})}}}
+    const h=hsh(q);if(K.has(h))return;K.add(h);const yr=(()=>{try{return X[k].yr?X[k].yr(y):y}catch(e){return y}})();const cn=e.short||e.name||'',nm=cn+' '+yr;
+    /* السؤال ما ذكر البطولة أو السنة؟ بنفرجي النسخة قبل الجواب (إلا إذا الجواب نفسه هو السنة أو البطولة) */
+    const noK=!(KWR[k]&&KWR[k].test(q)),noY=!/\d{4}/.test(q),hd=WHEN.test(q)||(cn&&a.includes(cn))?'':noY&&/\d{4}/.test(a)?(noK?cn:''):noK||noY?nm:'';
+    add({id:'e:'+k+':'+y+':'+h,sg:HOLE.test(q)?'h':'b',lv,tag:nm,hd,q,a,x:'',sh,tp:TPL.test(q)?1:0,rk:.3+h01(h)*.6+(TPL.test(q)?.2:0)+(Y<2010?.08:0)-(sh?.25:0)})})}}}
 async function live(){let N=null;try{N=W.__TMNOWDECK?await W.__TMNOWDECK():null}catch(e){}[...IT.keys()].forEach(k=>{if(k[0]==='n')IT.delete(k)});if(!N)return;NAT=N.at||0;MV=N.mv||{};const dt=NAT?new Date(NAT):null,ds=dt?dt.getDate()+'/'+(dt.getMonth()+1):'';
   (N.Q||[]).forEach(o=>IT.set('n:'+o.k,{id:'n:'+o.k,sg:'n',lv:o.w>=2?1:2,tag:'هالموسم',q:o.q,a:o.a,x:ds?'المعلومة من '+ds:'',ah:hsh(o.a),rk:(o.w>=3?0:o.w>=2?.25:.6)+h01(o.k)*.6}));
   /* انتقل بالشتا؟ الجواب بيتحدّث من بياناتك */
   for(const id in MV){const w=IT.get('w:'+id),c=IT.get('c:'+id);const m=MV[id];if(w&&m.to&&nz(w.a)!==nz(m.to)){w.a=m.to;w.x='انتقل بشتا 2027'+(m.fr?' من '+m.fr:'');w.ah=hsh(m.to)}if(c&&m.to&&c.P.length&&nz(c.P[c.P.length-1].c)!==nz(m.to)&&!c.mv){c.mv=1;c.x='وبشتا 2027 راح على '+m.to}}}
 
 /* ---------- المحفوظ ---------- */
-let ST={},DY={},RUN=null,EX=0,BK=[];
+let ST={},DY={},RUN=null,EX=0,INT=0,BK=[];
 const dk=t=>{const d=new Date(t==null?Date.now():t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const at4=(t,n)=>{const d=new Date(t);d.setHours(4,0,0,0);return d.getTime()+n*DAY};
 let DEV='';try{DEV=localStorage.getItem('tmCoachDev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,6);localStorage.setItem('tmCoachDev',DEV)}}catch(e){DEV='x'}
@@ -55,7 +57,7 @@ let DEV='';try{DEV=localStorage.getItem('tmCoachDev')||'';if(!DEV){DEV=Math.rand
 let CH=Promise.resolve();const put=(k,o,ids)=>{CH=CH.then(async()=>{const c=(await kv(k))||{};ids.forEach(i=>{const v=o[i];if(v&&(!c[i]||(v.at||0)>=(c[i].at||0)))c[i]=v});await kv(k,c)}).catch(()=>{});return CH};
 const putRun=()=>{const r=RUN?Object.assign({},RUN,{at:Date.now()}):{at:Date.now(),done:1};CH=CH.then(()=>kv('coachRun',r)).catch(()=>{});return CH};
 async function load(){base();await CH;const [a,b,c,d]=await Promise.all(['coach','coachDay','coachRun','learn'].map(k=>kv(k)));ST=a||{};DY=b||{};RUN=c&&!c.done&&c.q&&c.i<c.q.length&&Date.now()-c.at<2*DAY?c:null;
-  const ex=d&&d.plan&&d.plan.exam;EX=0;if(ex){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(ex));if(m)EX=new Date(+m[1],+m[2]-1,+m[3],9).getTime()}
+  const ex=d&&d.plan&&d.plan.exam;EX=0;INT=d&&d.plan&&d.plan.int?1:0;if(ex){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(ex));if(m)EX=new Date(+m[1],+m[2]-1,+m[3],9).getTime()}
   await live();BK=[];[...IT.keys()].forEach(k=>{if(k[0]==='m')IT.delete(k)});try{BK=W.__TMMISS?await W.__TMMISS.list():[]}catch(e){}
   const now=Date.now();BK.forEach(x=>{if(/^co:/.test(x.key)){const id=x.key.slice(3),s=ST[id];/* انراجع من صفحة الدفتر نفسها */if(s&&(x.at||0)>(s.at||0)+2e3){if(x.done)ST[id]=Object.assign({},s,{b:Math.max(3,s.b||0),d:at4(x.at,10)});else if(x.due)ST[id]=Object.assign({},s,{d:x.due})}}
     else if(!x.done&&x.due&&x.due<=now&&x.q)IT.set('m:'+x.key,{id:'m:'+x.key,sg:'m',lv:1,tag:x.src||'',q:x.q,a:x.a||'—',x:x.x||'',bk:x,rk:0})})}
@@ -79,8 +81,8 @@ function build(sg){const used=new Set(),Q=[];
   for(const s in MIX){if(s==='l'&&by.l)continue;const want=s==='l'?1:Math.max(1,Math.round(MIX[s]*k));const N=newOf(s,want,used);miss+=want-N.length;by[s]=(by[s]||[]).concat(N)}
   if(miss>0)['b','c','h','w','s'].forEach(s=>{if(miss<=0)return;const N=newOf(s,miss,used);miss-=N.length;by[s]=(by[s]||[]).concat(N)});
   ORD.forEach(s=>{if(by[s])Q.push(...shuf(by[s]))});return Q.map(i=>i.id)}
-const left=()=>EX?Math.max(0,Math.ceil((EX-Date.now())/DAY)):null;
-function plan(){const L1=all(i=>i.lv===1&&i.sg!=='m'&&!dead(i)),nw=L1.filter(fresh).length;const l=left();const days=l==null?25:Math.max(1,l-3);const per=Object.values(MIX).reduce((a,b)=>a+b,0);const g=Math.max(2,Math.min(6,Math.ceil(nw/days/per)));return {goal:g,nw,tot:L1.length,kn:L1.filter(known).length}}
+const d0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},left=()=>EX?Math.max(0,Math.round((d0(EX)-d0(Date.now()))/DAY)):null;
+function plan(){const L1=all(i=>i.lv===1&&i.sg!=='m'&&!dead(i)),nw=L1.filter(fresh).length;const l=left();const days=l==null?25:Math.max(1,l-3);const per=Object.values(MIX).reduce((a,b)=>a+b,0);const g=Math.max(2,Math.min(8,Math.ceil(nw/days/per*(INT?1.5:1))));return {goal:g,nw,tot:L1.length,kn:L1.filter(known).length}}
 const daySum=k=>{const o={n:0,ok:0,ms:0,mn:0,r:0};for(const x in DY)if(x.slice(0,10)===k){const v=DY[x];o.n+=v.n||0;o.ok+=v.ok||0;o.ms+=v.ms||0;o.mn+=v.mn||0;o.r+=v.r||0}return o};
 function streak(){let c=0,t=Date.now();if(daySum(dk(t)).n<10)t-=DAY;for(let i=0;i<400;i++){if(daySum(dk(t)).n>=10){c++;t-=DAY}else break}return c}
 
@@ -117,6 +119,7 @@ const CSS=':host{all:initial}*{box-sizing:border-box;-webkit-tap-highlight-color
  +'.bot{flex:none;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:820px;width:100%;margin:0 auto}.bt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.bt button{border:0;border-radius:18px;min-height:64px;font-size:21px;font-weight:900;color:#fff;padding:8px;line-height:1.25}.bt button:active{transform:scale(.98)}.bt .y{background:#1f9d61}.bt .n{background:#cf4436}.bt .s{background:#ffd54a;color:#2c2000}.bt .g{background:#2b5445}.bt button small{display:block;font-size:13px;font-weight:700;opacity:.8}'
  +'.mn{display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:34px}.mn button{border:0;background:transparent;color:#a3c0b4;font-size:15px;font-weight:700;padding:5px 10px}.mn button:disabled{opacity:.35}'
  +'.er{border-top:1px solid #24473b;padding:9px 0}.er b{display:block;font-size:17px;line-height:1.5}.er span{color:#ffd54a;font-weight:800;font-size:17px}.er small{color:#a3c0b4;display:block;font-size:14px}'
+ +'.eq{font-size:clamp(18px,4.6vw,24px);font-weight:800;line-height:1.55;margin:2px 0}.ea{display:inline-block;font-size:clamp(18px,4.6vw,24px);font-weight:800;color:#ffd54a;line-height:1.5;filter:blur(7px);transition:filter .2s}.ea[style*="background"]{filter:none}.ea[style*="255, 213, 79"]{color:#fff}'
  +'.ts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));background:#10231c;color:#fff;border-radius:999px;padding:8px 18px;font-size:16px;font-weight:700;z-index:9;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}'
  +'@media(max-height:560px){.bt button{min-height:52px}.kd{padding:10px 16px}.kd .mid{padding:8px 0}}@media(min-width:760px){.in{padding:10px 20px 40px}.go{font-size:30px}}';
 
@@ -135,8 +138,10 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
   const commit=()=>{if(!PEND)return;const p=PEND;PEND=null;sayBook(p.it,p.ok,qText(p.it),p.a||aText(p.it))};
   const away=fn=>()=>{commit();host.style.display='none';clearKey();try{fn(()=>{host.style.display='';home()})}catch(e){host.style.display='';home()}};const clearKey=()=>{KEY=null;TON=false};
 
+  /* الزر العائم 🛟📷 بيغطي زر «عرفتها» بالكرت، فبيختفي هناك (و🛟 موجود تحت الكرت) */
+  const fab=v=>{if(v)delete host.dataset.fab;else host.dataset.fab='0';try{W.__TMFABT&&W.__TMFABT()}catch(e){}};
   /* ===== الشاشة الأولى ===== */
-  async function home(){commit();clearKey();CUR=null;await load();const P=plan(),T=daySum(dk()),l=left(),du=dues().length;const done=Math.min(P.goal,T.r);
+  async function home(){commit();clearKey();CUR=null;fab(true);await load();const P=plan(),T=daySum(dk()),l=left(),du=dues().length;const done=Math.min(P.goal,T.r);
     const resume=RUN&&RUN.i>0?RUN:null;const go=E('button',{class:'go',onclick:()=>{if(resume){play(RUN)}else start()}},resume?'▶ كمّل من وين وقفت':T.r?'▶ كمان جولة':'▶ يلا نبلّش',E('small',null,resume?'وصلت '+resume.i+' من '+resume.q.length:'حوالي 30 سؤال من كل الفقرات · 7 دقايق'));
     KEY=k=>{if(k==='ok'){go.onclick();return true}if(k==='esc'){close();return true}return false};
     const avg=T.mn?(T.ms/T.mn/1000):0,sk=streak();
@@ -172,14 +177,14 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
     const tm=E('span',{class:'tm'}),tl=E('i'),mid=E('div',{class:'mid'}),bt=E('div',{class:'bt'});
     const kd=E('div',{class:'kd','data-q30':it.id},E('div',{class:'tl'},tl),E('div',{class:'hd'},E('span',{class:'bd',style:'background:'+g.c},g.ic+' '+g.t),re?E('span',{class:'re'},'🔁 رجعنالك'):s0&&s0.n&&it.ah&&s0.ah&&s0.ah!==it.ah?E('span',{class:'re'},'🆕 تغيّرت'):s0&&s0.n&&s0.w?E('span',{class:'re'},'غلطت فيه قبل'):it.sh?E('span',{class:'re'},'🎬'):null,tm),mid);
     const LIM=Math.max(8e3,(FAST[it.sg]||5e3)*1.6);TDRAW=()=>{tm.textContent=(EL/1000).toFixed(EL<1e4?1:0)+' ث';const r=Math.max(0,1-EL/LIM);tl.style.width=(r*100)+'%';tl.style.background=r>.5?'#22a565':r>.2?'#f0a500':'#cf4436'};TDRAW();
-    const mn=E('div',{class:'mn'},E('button',{onclick:undo,disabled:UNDO?null:''},'↩︎ رجّع'),E('button',{onclick:()=>{skip(it);UNDO=null;toast('راح، ما بيرجع يطلع');CUR.i++;putRun();step()}},'🙈 ما بدي هالسؤال'));
+    const mn=E('div',{class:'mn'},E('button',{onclick:undo,disabled:UNDO?null:''},'↩︎ رجّع'),E('button',{onclick:()=>{skip(it);UNDO=null;CUR.i++;putRun();step();toast('راح، ما بيرجع يطلع')}},'🙈 ما بدي إياه'),W.__TMHELPAT?E('button',{onclick:()=>W.__TMHELPAT(mid)},'🛟 في غلط'):null);fab(false);
     try{const M=W.__TMQR=W.__TMQR||new Map();M.set(String(it.id),{q:qText(it),a:aText(it),c:'التدريب اليومي · '+g.t,d:it.tag||'',src:it.own?'المنهاج':it.sg==='n'?'هالموسم':it.sg==='m'?'دفتر الأغلاط':'المكتبة',bad:v=>{if(v){skip(it);setTimeout(()=>{if(CUR&&IT.get(CUR.q[CUR.i])===it){CUR.i++;putRun();step()}},60)}else{ST[it.id]=Object.assign({},ST[it.id]||{},{x:0,at:Date.now()});put('coach',ST,[it.id])}}})}catch(e){}
     const sc=E('div',{class:'sc'},E('div',{class:'in fit',style:'padding-bottom:8px'},kd));
-    wrap.replaceChildren(E('div',{class:'top'},E('button',{class:'x',onclick:()=>{putRun();home()}},'✕'),E('h1',{style:'text-align:center;font-size:17px'},(CUR.i+1)+' / '+nn),E('span',{style:'min-width:58px;text-align:left;font-weight:800'},'✅ '+CUR.ok)),E('div',{class:'pg'},E('i',{style:'width:'+Math.round(CUR.i/nn*100)+'%'})),sc,E('div',{class:'bot'},bt,mn));
+    wrap.replaceChildren(E('div',{class:'top'},E('button',{class:'x',onclick:()=>{putRun();home()}},'✕'),E('h1',{style:'text-align:center;font-size:17px'},(CUR.i+1)+' من '+nn),E('span',{style:'min-width:58px;text-align:left;font-weight:800'},'✅ '+CUR.ok)),E('div',{class:'pg'},E('i',{style:'width:'+Math.round(CUR.i/nn*100)+'%'})),sc,E('div',{class:'bot'},bt,mn));
     const B=(c,t,f,sm)=>E('button',{class:c,onclick:e=>{e.stopPropagation();f()}},t,sm?E('small',null,sm):null);
     let rev=false,ms=0;const yn=(pts)=>{const y=()=>grade(it,true,ms,{pts}),n=()=>grade(it,false,ms,{pts:0});bt.replaceChildren(B('n','❌ ما عرفتها',n),B('y','✅ عرفتها',y));KEY=k=>{if(k==='y'||k==='ok')y();else if(k==='n')n();else if(k==='u')undo();else if(k==='esc'){putRun();home()}else return false;return true}};
     const stop=()=>{rev=true;TON=false;ms=EL;kd.onclick=null;kd.style.cursor='default'};
-    const ansB=()=>[E('div',{class:'hr'}),E('div',{class:'a'},it.a),it.x?E('div',{class:'xx'},it.x):null,it.tag&&it.tag!==it.hd&&it.sg!=='n'?E('div',{class:'tgx'},it.tag):null].filter(Boolean);
+    const ansB=()=>[E('div',{class:'hr'}),E('div',{class:'a'},it.a),it.x?E('div',{class:'xx'},it.x):null,it.tag&&it.tag!==it.hd&&it.sg!=='n'&&it.sg!=='m'?E('div',{class:'tgx'},it.tag):null].filter(Boolean);
     const showK=(show,lab)=>{KEY=k=>{if(k==='ok'||k==='y'){show();return true}if(k==='u'){undo();return true}if(k==='esc'){putRun();home();return true}return false}};
 
     if(it.sg==='l'){listCard(it,mid,bt,B,kd);return}
@@ -204,7 +209,7 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
     ready()}
 
   /* ===== نهاية الجولة ===== */
-  function fin(){commit();clearKey();const r=CUR;const k=dk()+'|'+DEV;const d=DY[k]=Object.assign({n:0,ok:0,ms:0,mn:0,r:0,sg:{}},DY[k]||{});if(r.n>=8){d.r=(d.r||0)+1;d.at=Date.now();put('coachDay',DY,[k])}RUN=null;putRun();const T=daySum(dk()),P=plan(),pc=r.n?Math.round(r.ok/r.n*100):0;const bad=r.bad.map(i=>IT.get(i)).filter(Boolean);
+  function fin(){commit();clearKey();fab(true);const r=CUR;const k=dk()+'|'+DEV;const d=DY[k]=Object.assign({n:0,ok:0,ms:0,mn:0,r:0,sg:{}},DY[k]||{});if(r.n>=8||(r.sg==='l'&&r.n>=4)){d.r=(d.r||0)+1;d.at=Date.now();put('coachDay',DY,[k])}RUN=null;putRun();const T=daySum(dk()),P=plan(),pc=r.n?Math.round(r.ok/r.n*100):0;const bad=r.bad.map(i=>IT.get(i)).filter(Boolean);
     const again=E('button',{class:'go',onclick:()=>start(r.sg)},T.r>=P.goal?'▶ جولة زيادة':'▶ كمان جولة',E('small',null,'اليوم '+T.r+' من '+P.goal));KEY=q=>{if(q==='ok'){again.onclick();return true}if(q==='esc'){home();return true}return false};
     wrap.replaceChildren(E('div',{class:'top'},E('h1',null,'خلصت الجولة'),E('button',{class:'x',onclick:()=>home()},'🏠')),E('div',{class:'sc'},E('div',{class:'in'},
       E('div',{class:'p',style:'text-align:center'},E('div',{style:'font-size:44px;font-weight:900;line-height:1.3'},(pc>=90?'🏆 ':pc>=70?'👏 ':'💪 ')+r.ok+' من '+r.n),E('div',{class:'mut'},[pc+'% من أول مرة',r.mn?'⏱ معدلك '+(r.ms/r.mn/1000).toFixed(1)+' ثانية':'',T.r===P.goal?'🎯 هيك خلّصت هدف اليوم!':''].filter(Boolean).join(' · ')),E('div',{style:'height:12px'}),again),
@@ -214,13 +219,18 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
   let EARN=0;function ear(){const RD=W.__TMREAD;if(!RD){toast('القارئ مش جاهز هون');return}const used=new Set();const L=[];dues().filter(i=>i.sg!=='l').slice(0,15).forEach(i=>{used.add(i.id);L.push(i)});
     /* اللي شفتهم مؤخرًا وغلطت فيهم، وبعدين جديد */all(i=>i.sg!=='l'&&!dead(i)&&!used.has(i.id)&&ST[i.id]&&ST[i.id].w>0).sort((a,b)=>(ST[b.id].at||0)-(ST[a.id].at||0)).slice(EARN*10,EARN*10+10).forEach(i=>{used.add(i.id);L.push(i)});
     const off=EARN*40;['b','w','c','n','s','h'].forEach(s=>{const n={b:12,w:4,c:7,n:7,s:4,h:4}[s];all(i=>i.sg===s&&fresh(i)&&!dead(i)&&!used.has(i.id)).sort((a,b)=>a.lv-b.lv||a.rk-b.rk).slice(EARN*n,EARN*n+n).forEach(i=>{used.add(i.id);L.push(i)})});EARN++;
-    const P=[];shuf(L).slice(0,60).forEach(i=>{if(i.sg==='s'){P.push({t:'قصة لاعب. '+i.cl[0]},{pause:4},{t:i.cl[1]},{pause:4},{t:i.cl[2]},{pause:4})}else if(i.sg==='c')P.push({t:'التعويض. '+i.P.map(c=>c.c).join('، ثم ')+'. مين هو؟'},{pause:6});else P.push({t:(i.hd?i.hd+'. ':'')+i.q},{pause:4.5});P.push({t:'الجواب: '+i.a+(i.x&&i.sg!=='n'&&i.sg!=='m'?'. '+i.x:'')},{pause:1.5})});
-    if(!P.length)return;RD.play(P,{title:'🎧 بدون إيدين',next:ear,nextL:'كمان دفعة',mount:()=>R.querySelector('.w')})}
+    /* الشاشة: كل سؤال وتحته جوابه مغبّش لحد ما ينقرا، واللي بينقرا بيضوي. الكبس على أي سؤال بيبلّش من عنده */
+    const P=[],LS=E('div',{class:'in',style:'padding-bottom:60vh'});shuf(L).slice(0,60).forEach(i=>{const g=SG[i.sg],a=E('span',{class:'ea'},i.a+(i.x&&i.sg!=='n'&&i.sg!=='m'?' · '+i.x:'')),Q=i.sg==='s'?i.cl.map((t,k)=>E('div',{class:'eq'},(k+1)+'. '+t)):[E('div',{class:'eq'},i.sg==='c'?i.P.map(c=>c.c).join(' ← '):(i.hd?i.hd+': ':'')+i.q)];
+      LS.append(E('div',{class:'p','data-q30':i.id,style:'margin-bottom:10px'},E('small',{class:'mut noread'},g.ic+' '+g.t),Q,a));try{(W.__TMQR=W.__TMQR||new Map()).set(String(i.id),{q:qText(i),a:aText(i),c:'🎧 بدون إيدين · '+g.t,d:i.tag||'',src:i.own?'المنهاج':'المكتبة',bad:v=>{if(v)skip(i)}})}catch(e){}
+      if(i.sg==='s')Q.forEach((e,k)=>P.push({t:(k?'':'قصة لاعب. ')+i.cl[k],el:e},{pause:4,el:e}));else if(i.sg==='c')P.push({t:'التعويض. '+i.P.map(c=>c.c).join('، ثم ')+'. مين هو؟',el:Q[0]},{pause:6,el:Q[0]});else P.push({t:(i.hd?i.hd+'. ':'')+i.q,el:Q[0]},{pause:4.5,el:Q[0]});
+      P.push({t:'الجواب: '+i.a+(i.x&&i.sg!=='n'&&i.sg!=='m'?'. '+i.x:''),el:a},{pause:1.5,el:a})});
+    if(!P.length)return;clearKey();fab(true);const bk=()=>{try{RD.stop()}catch(e){}home()};wrap.replaceChildren(E('div',{class:'top'},E('h1',null,'🎧 بدون إيدين'),E('button',{class:'x',onclick:bk},'🏠')),E('div',{class:'sc'},LS));KEY=k=>k==='esc'?(bk(),true):false;
+    RD.play(P,{title:'بدون إيدين',next:ear,nextL:'كمان دفعة',mount:()=>R.querySelector('.w')})}
 
   wrap.append(E('div',{class:'top'},E('h1',null,'🎯 التدريب'),E('button',{class:'x',onclick:close},'رجوع ✕')),E('div',{class:'mut',style:'padding:20px'},'⏳ ثانية…'));
   await home();if(opt.sg)start(opt.sg);if(opt.ear)ear()}
 W.__TMCOACH=open;
 /* ملخّص صغير بينبعت مع 🛟: وين أضعف فقرة، وشو أكثر أسئلة بتغلط فيها */
-W.__TMCOACHST=async()=>{const c=await kv('coach');if(!c||!Object.keys(c).length)return null;base();ST=c;DY=(await kv('coachDay'))||{};const sg={};for(const id in c){const it=IT.get(id);const k=id.split(':')[0];const g=k==='e'?(it?it.sg:'b'):k;const o=sg[g]=sg[g]||[0,0];o[0]++;if((c[id].b||0)>=1)o[1]++}const days={};Object.keys(DY).sort().slice(-14).forEach(k=>{const v=DY[k];days[k]=[v.n,v.ok,v.r||0]});const w=Object.keys(c).filter(i=>c[i].w>1).sort((a,b)=>c[b].w-c[a].w).slice(0,20).map(i=>[i,c[i].w]);return {sg,days,w}};
+W.__TMCOACHST=async()=>{const c=await kv('coach');if(!c||!Object.keys(c).length)return null;base();ST=c;DY=(await kv('coachDay'))||{};const sg={};for(const id in c){const it=IT.get(id);const k=id.split(':')[0];const g=k==='e'?(it?it.sg:'b'):k;const o=sg[g]=sg[g]||[0,0];o[0]++;if((c[id].b||0)>=1)o[1]++}const days={};Object.keys(DY).sort().slice(-14).forEach(k=>{const v=DY[k];days[k]=[v.n,v.ok,v.r||0]});const w=Object.keys(c).filter(i=>c[i].w>1).sort((a,b)=>c[b].w-c[a].w).slice(0,20).map(i=>[i,c[i].w]);return {sg,days,w,x:Object.keys(c).filter(i=>c[i].x).slice(-60)}};
 W.__TMCOACHX={load,items:()=>{base();return IT},state:()=>ST,build,plan:()=>plan(),dues,reset:()=>{IT=null}};
 })();

@@ -93,7 +93,7 @@ const cr=(n,a,b)=>{const r=n.ownerDocument.createRange();if(a==null)r.selectNode
 const inR=(L,x,y,p)=>L.some(q=>x>=q.left-p&&x<=q.right+p&&y>=q.top-p&&y<=q.bottom+p);
 function wordAt(el,x,y){const w=el.ownerDocument.createTreeWalker(el,4);let n,c=0;while((n=w.nextNode())&&c++<1500){if(!n.nodeValue.trim()||!inR(cr(n),x,y,3))continue;const rx=/\S+/g;let m;while((m=rx.exec(n.nodeValue)))if(inR(cr(n,m.index,m.index+m[0].length),x,y,3))return {n,i:m.index,w:m[0]}}return null}
 const up=e=>e.parentElement||(e.getRootNode&&e.getRootNode().host)||null;
-function words(el){const w=el.ownerDocument.createTreeWalker(el,4);const L=[];let n;while((n=w.nextNode())){if(/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName)||!n.nodeValue.trim())continue;if(!n.parentNode.getClientRects().length)continue;const rx=/\S+/g;let m;while((m=rx.exec(n.nodeValue)))L.push({n,i:m.index,w:m[0]});L.push(null)}return L}
+function words(el){const w=el.ownerDocument.createTreeWalker(el,4);const L=[];let n;while((n=w.nextNode())){if(/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName)||!n.nodeValue.trim())continue;if(!n.parentNode.getClientRects().length||n.parentNode.classList.contains('hint'))continue;const rx=/\S+/g;let m;while((m=rx.exec(n.nodeValue)))L.push({n,i:m.index,w:m[0]});L.push(null)}return L}
 function context(el,x,y){const hit=wordAt(el,x,y);let b=hit?hit.n.parentElement:el;for(let k=0;k<6&&b;k++){const t=sp(b.textContent);const d=getComputedStyle(b).display;if(t.length>=14&&!/^inline/.test(d))break;const p=b.parentElement;if(!p||sp(p.textContent).length>420)break;b=p}
   let W0=b?words(b):[];let ix=hit?W0.findIndex(o=>o&&o.n===hit.n&&o.i===hit.i):-1;if(W0.length>90){const a=Math.max(0,(ix<0?0:ix)-40);W0=W0.slice(a,a+90);ix=hit?W0.findIndex(o=>o&&o.n===hit.n&&o.i===hit.i):-1}
   let card=b;for(let k=0;k<8&&card;k++){const l=sp(card.textContent).length;const p=up(card);if(l>=120||!p||sp(p.textContent).length>1600)break;card=p}
@@ -162,6 +162,8 @@ async function list(onBack){ui();clr();hold(1);await NT.load(true);const close=(
 
 window.__TMHELP=()=>{if(PK){stopPick();hold(0);return}if(W&&W.querySelector('.sh')){clr();hold(0);return}pick()};
 window.__TMHELPLIST=list;
+/* زر 🛟 جوّا كرت التدريب: السؤال معروف، فبتفتح الورقة على طول بدون «اكبس على الغلط» */
+window.__TMHELPAT=el=>{const root=topR();ui();clr();stopPick();hold(1);sheet(context(el,-9,-9),{h:root?root.id||'':'',ti:root?title(root):''},'')};
 window.__TMNOTES={add:addNote,list:async()=>Object.values(await NT.load(true)),near,fix:async(f,v)=>{await FX.load();FX.get()[f]={v,at:Date.now()};await FX.save();await build()},auto,reload:async()=>{await NT.load(true);await build();await hLoad()}};
 /* كم ملاحظة انصلحت ولسا ما شفتها */
 window.__TMNNEW=async()=>{await NT.load();const dn=DONE();let seen={};try{seen=JSON.parse(localStorage.getItem('tmNSeen')||'{}')||{}}catch(e){}const L=Object.values(NT.get()).filter(n=>n&&!n.off&&!n.auto&&dn[n.id]&&!seen[n.id]);return {n:L.length,see:()=>{L.forEach(x=>{seen[x.id]=1});try{localStorage.setItem('tmNSeen',JSON.stringify(seen))}catch(e){}}}};

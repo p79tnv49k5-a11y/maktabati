@@ -30,7 +30,7 @@ function tick(){if(!D.body)return;if(SAVED)return;var r=topRoot();if(!BTN){BTN=D
     var mk=function(t,lb,bg,fn){var b=D.createElement('button');b.type='button';b.textContent=t;b.title=lb;b.setAttribute('aria-label',lb);b.style.cssText='width:44px;height:44px;border-radius:999px;border:1px solid #c9a227;background:'+bg+';font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:0;margin:0;cursor:pointer';b.onclick=fn;return b};
     /* 🛟 ساعدني (help.js): اكبس على الغلط وبتكمّل */
     BTN.append(mk('🛟','ساعدني: في إشي غلط','rgba(255,213,74,.97)',function(){try{window.__TMHELP&&window.__TMHELP()}catch(x){}}),mk('📷','لقطة شاشة كاملة للأداة','rgba(255,248,225,.96)',enter))}
-  if(D.documentElement.lastElementChild!==BTN)D.documentElement.appendChild(BTN);BTN.style.display=r&&!window.__TMHELPON?'flex':'none'}
+  if(D.documentElement.lastElementChild!==BTN)D.documentElement.appendChild(BTN);BTN.style.display=r&&!window.__TMHELPON&&!(r.dataset&&r.dataset.fab==='0')?'flex':'none'}
 window.__TMSHOTGO=enter;window.__TMTOPROOT=topRoot;window.__TMFABT=function(){try{tick()}catch(e){}};window.__TMSHOTBACK=leave;
 setInterval(function(){try{tick()}catch(e){}},1500);
 }catch(e){}})();
