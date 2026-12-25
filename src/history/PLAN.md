@@ -142,3 +142,8 @@ Full (AFCON/GOLD style), per edition:
   shot.js: A4 printing stays as a second choice (static copy in a new tab), and printing directly from Safari works too (beforeprint).
   finhook ABT: the automatic question refresh is off on touch devices (it needs too much memory); there the refresh is an optional card. Test: tests/t_light.js.
   Measured in Chromium at iPhone/iPad size, not on a real device: awards page 1,984 → 552 MB, all finals 1,885 → 309 MB, تحدي 30 heap 488 → 70 MB.
+- 2026-12-25 (night), careers board PDF. The PDF button saves the screen that is open on top (`over()` in shot.js), never the quiz page behind it.
+  car_board.js: `B.__pdf()` returns the whole board (all clubs filled, no buttons, same club/search/⭐ choice). onepdf.js `opt.join` draws club by club (low memory) into ONE long page; the second button gives one page per club.
+  While the board is open the quiz page behind is display:none (test browser: 660 to 418 MB). Closing returns to the same card.
+  `carNames(d)`: a saved careers page keeps its old literal Arabic; on display each name is looked up by its English twin in .vE (players: full.txt, clubs: cmain5.txt). French league 2026/27 names were checked one by one; other leagues only get what the dictionary already has.
+  Flags: a youth team takes a later flag only from the same club; otherwise the flag comes from the same club in other players' careers. Test: tests/t_board.js.

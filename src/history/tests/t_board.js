@@ -1,20 +1,68 @@
-const {chromium,devices}=require('playwright');const OUT='/home/user/work/out.js',SP='/home/user/tests/';
-const clubs=[['Arsenal',11],['Chelsea',631],['Liverpool',31],['Man City',281],['Real Madrid',418]];
-const card=(i,star,nm,id)=>`<div class="snapcard" data-star="${star}" data-name="${nm}"><div class="snaphd">#${i}</div><div class="frame snapframe"><div>${clubs.slice(0,3+i%3).map((c,j)=>`<div class="step"><span class="number">${j+1}</span><img class="clublogo" src="https://tmssl.akamaized.net/images/wappen/small/${c[1]}.png" alt="شعار ${c[0]}"><div class="info"><div class="name">${c[0]}</div><div class="country"><img class="flag" src="data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2212%22><rect width=%2218%22 height=%2212%22 fill=%22red%22/></svg>"> إنجلترا</div></div></div>`).join('')}</div><details class="snapans"><summary>👁 إظهار الإجابة</summary><div class="answer"><h2>${nm}</h2><a href="/x/profil/spieler/${id}" title="Player ${id}">${nm}</a></div></details></div></div>`;
-let body='<h1>⚽ مسيرات اللاعبين — GB1</h1><div class="snlgbar"><input type="radio" class="snlg" id="snlgA" name="l" checked></div><div class="snnav"><div class="snrow"><select></select></div></div><div class="vA">';
-['أرسنال','تشيلسي','ليفربول',...Array.from({length:17},(_,k)=>'نادي '+k)].forEach((g,gi)=>{body+=`<details class="snapgrp" open><summary>${g} (25)</summary>`;for(let i=1;i<=25;i++)body+=card(i,i%3===1?1:0,(['بوكايو ساكا','ديكلان رايس','مارتن أوديغارد','وليام صليبا','غابرييل','ديفيد رايا'][i-1]||'لاعب '+i)+' '+gi,1000+gi*100+i);body+='</details>'});body+='</div>';
-(async()=>{const b=await chromium.launch();
-for(const dev of ['iPhone 13','iPad Mini']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.route('https://www.transfermarkt.com/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+body+'</body></html>'}));
-await p.goto('https://www.transfermarkt.com/');await p.addScriptTag({path:OUT});await p.waitForTimeout(1200);
-await p.evaluate(()=>{[...document.querySelectorAll('html > *, body > *')].forEach(e=>{if(e.shadowRoot)e.style.display='none'});const P={};for(let g=0;g<3;g++)for(let i=1;i<=6;i++)P[1000+g*100+i]=['gk','df','df','mf','fw',''][i-1];document.__plyPos=P;document.__clubKey=n=>n.trim();document.__plyInfo={1001:{ph:'',nat:'England',fl:'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2212%22><rect width=%2218%22 height=%2212%22 fill=%22green%22/></svg>'}};document.__plyCoach={byClub:{'أرسنال':{id:'4255',name:'Mikel Arteta',nameA:'ميكيل أرتيتا',ph:'',fl:'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2212%22><rect width=%2218%22 height=%2212%22 fill=%22green%22/></svg>',nat:'Spain'}},car:{'4255':{A:[{n:'أرسنال',lg:''},{n:'مانشستر سيتي (مساعد)',lg:''}]}}};window.__TMCARBOARD(document)});await p.waitForTimeout(500);
-console.log(dev,'btn',await p.evaluate(()=>!!document.getElementById('tmBoardBtn')));
-await p.evaluate(()=>document.getElementById('tmBoardBtn').click());await p.waitForTimeout(500);
-console.log(await p.evaluate(()=>{const B=document.getElementById('tmBoard');return B.querySelector('h2').textContent+' | tiles '+B.querySelectorAll('.tl').length+' gold '+B.querySelectorAll('.tl.gold').length+' | '+B.querySelector('.tl').innerText.replace(/\n/g,' / ')}));
-console.log('natflag',await p.evaluate(()=>[...document.querySelectorAll('#tmBoard .th .nf')].map(f=>f.title).join(',')));await p.screenshot({path:SP+dev.replace(' ','_')+'_board.png'});console.log('lazy',await p.evaluate(async()=>{const B=document.getElementById('tmBoard');const a=B.querySelectorAll('.tl').length;B.scrollTop=B.scrollHeight;await new Promise(r=>setTimeout(r,600));B.scrollTop=B.scrollHeight;await new Promise(r=>setTimeout(r,600));return a+' -> '+B.querySelectorAll('.tl').length}));console.log('lines',await p.evaluate(()=>[...document.querySelectorAll('#tmBoard .bl,#tmBoard .bc')].map(x=>x.textContent).join(' | ')));console.log('coach',await p.evaluate(()=>document.querySelector('#tmBoard .tl.co').innerText.replace(/\n/g,' / ')));
-await p.evaluate(()=>{const B=document.getElementById('tmBoard');const i=B.querySelector('input[type=search]');i.value='ساكا';i.dispatchEvent(new Event('input'))});await p.waitForTimeout(400);
-console.log('search',await p.evaluate(()=>document.querySelectorAll('#tmBoard .tl').length));
-await p.evaluate(()=>{document.querySelector('#tmBoard .og').click()});await p.waitForTimeout(300);
-await p.evaluate(()=>document.querySelector('#tmBoard .tl').click());await p.waitForTimeout(800);console.log('carv',await p.evaluate(()=>!!document.getElementById('tm-carv')));
-console.log('ERR',errs);await ctx.close()}
-await b.close()})();
+// 🗂 لوحة «كل اللاعبين ومسيراتهم»: PDF بياخدها لحالها كاملة (مش الأسئلة اللي وراها)، والأسماء والأعلام بتتصلّح وقت العرض (car_board.js، shot.js، onepdf.js)
+const { chromium, devices } = require('playwright');
+const OUT = process.argv[2] || '/home/user/work/out.js';
+const PAGE = '<html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body><h1>TMPAGE</h1></body></html>';
+const PIX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+function html(PIX) {
+  const C = [['LOSC Lille', 'لوسك ليل'], ['FC Lorient', 'لورينت'], ['RC Lens', 'لينس']];
+  const st = (n, f) => '<div class="step"><span class="clublogo" style="background-image:url(' + PIX + ')"></span><span class="name">' + n + '</span>' + (f ? '<span class="country"><img class="flag" title="' + f + '" src="' + PIX + '">' + f + '</span>' : '') + '</div>';
+  const card = (ar, ci, i) => {
+    const first = ci === 0 && i === 0, nm = first ? (ar ? 'عظم' : 'Oso') : (ar ? 'لاعب ' : 'Player Zz') + (ci * 40 + i), id = ci * 40 + i + 1;
+    const S = [first ? st(ar ? 'مصنع الجعة' : 'Brasseries', '') : st(ar ? 'شباب ليون' : 'Olympique Lyon Youth', 'فرنسا'), i === 1 ? st(ar ? 'أكاديمية بريستون' : 'Preston Zq Academy', '') : '', st(ar ? C[ci][1] : C[ci][0], 'فرنسا')].join('<i>←</i>');
+    return '<div class="snapcard" data-star="' + (i === 2 ? 1 : 0) + '"><div class="snapframe">' + S + '</div><details class="snapans"><summary>👁 إظهار الإجابة</summary><h2>' + nm + '</h2><a href="https://www.transfermarkt.com/x/profil/spieler/' + id + '">افتح صفحة اللاعب ↗</a></details></div>';
+  };
+  const view = (cl, ar) => '<div class="' + cl + '"' + (ar ? '' : ' hidden style="display:none"') + '>' + C.map((c, ci) => '<details class="snapgrp" open><summary>' + (ar ? c[1] : c[0]) + ' (40)</summary>' + Array.from({ length: 40 }, (_, i) => card(ar, ci, i)).join('') + '</details>').join('') + '</div>';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسيرات</title></head><body><h1>⚽ مسيرات اللاعبين — FR1</h1>' + view('vA', 1) + view('vE', 0) + '</body></html>';
+}
+
+(async () => {
+  const b = await chromium.launch();
+  let bad = 0;
+  for (const dev of ['iPhone 13', 'iPad Mini']) {
+    const ctx = await b.newContext({ ...devices[dev] });
+    const p = await ctx.newPage();
+    const errs = [];
+    const ok = (n, c, x) => { if (!c) bad++; console.log(dev, c ? '✓' : '✗✗', n, x == null ? '' : String(x).slice(0, 260)); };
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('dialog', d => { errs.push('سؤال: ' + d.message()); d.dismiss(); });
+    await ctx.route('**/*', r => /^https:\/\/www\.transfermarkt\.com\/$/.test(r.request().url()) ? r.fulfill({ contentType: 'text/html', body: PAGE }) : r.abort());
+    await p.goto('https://www.transfermarkt.com/');
+    await p.addScriptTag({ path: OUT });
+    await p.waitForTimeout(900);
+    const H = html(PIX);
+    await p.evaluate(async H => { await window.__SNAPLIB.put({ tool: 'car', kind: 'player', group: '🇫🇷 فرنسا — الدوري الفرنسي', season: '2026/27', sub: '', title: 'car.html', html: H }); await window.__SNAPLIB.open(); }, H);
+    await p.waitForTimeout(500);
+    const F = code => p.evaluate(code => { const S = document.getElementById('tm-mylib').shadowRoot, f = S.querySelector('iframe'), d = f && f.contentDocument, W = t => new Promise(r => setTimeout(r, t)); return new Function('S', 'd', 'W', 'return (async()=>{' + code + '})()')(S, d, W); }, code);
+    await F('[...S.querySelectorAll("button")].find(e=>e.textContent.includes("🧭 المسيرات")).click();await W(500);const o=[...S.querySelectorAll("button")].find(e=>e.textContent.includes("▶ افتح"));o.click();for(let i=0;i<40;i++){await W(150);const f=S.querySelector("iframe");if(f&&f.contentDocument&&f.contentDocument.getElementById("tmBoardBtn"))break}');
+    /* الأسماء بصفحة الأسئلة */
+    const N = await F('const A=d.querySelector(".vA");return{h:A.querySelector("details.snapans h2").textContent,s:A.querySelector(".step .name").textContent,g:[...A.querySelectorAll("details.snapgrp>summary")].map(x=>x.textContent.trim()).join("|"),o:[...(d.getElementById("snGrp")||{options:[]}).options].map(o=>o.text).join("|")}');
+    ok('أسماء محفوظة غلط بتتصلّح (عظم، مصنع الجعة، لورينت)', N.h === 'أوسو' && N.s === 'براسوري' && /^ليل \(40\)\|لوريان \(40\)\|لانس \(40\)/.test(N.g), JSON.stringify(N));
+    await F('d.defaultView.scrollTo(0,2500);await W(150)');
+    const y0 = await F('return d.defaultView.scrollY');
+    await F('d.getElementById("tmBoardBtn").click();await W(500)');
+    const B = await F('const B=d.getElementById("tmBoard");return{h:B.querySelector("h2").textContent,tl:B.querySelectorAll(".tl").length,bc:B.querySelector(".bc").textContent,back:d.querySelector(".vA").getClientRects().length,b2:[...B.querySelectorAll(".tl")][1].querySelectorAll(".cs")[1].querySelectorAll(".fg").length,sm:B.querySelector(".tl .n").textContent}');
+    ok('اللوحة: عنوان بالعربي، والأسئلة مخفية وراها', /الدوري الفرنسي/.test(B.h) && !/FR1/.test(B.h) && B.back === 0 && /^ليل/.test(B.bc), JSON.stringify(B));
+    ok('ما في علم بالغلط لأكاديمية نادي ثاني، ولا «افتح صفحة اللاعب» تحت الاسم', B.b2 === 0 && !/افتح/.test(B.sm));
+    const pdf = async pre => { await p.evaluate(() => { window.__TMONELAST = window.__TMONEERR = null; }); await p.evaluate(pre || (() => window.__TMPDF())); for (let i = 0; i < 80; i++) { await p.waitForTimeout(200); const r = await p.evaluate(() => window.__TMONELAST ? { ...window.__TMONELAST, blob: 0 } : window.__TMONEERR ? { err: window.__TMONEERR } : null); if (r) return r; } return {}; };
+    const r1 = await pdf();
+    ok('PDF: اللوحة كلها صفحة وحدة', r1.pages === 1 && !r1.parts && r1.closed === 0 && /الدوري الفرنسي/.test(r1.name) && r1.n > 120 * 8 && r1.tail.join(' ').includes('لانس'), JSON.stringify(r1));
+    const txt = await p.evaluate(() => { const x = document.getElementById('tm-onepdf'), c = x.firstChild; return { t: x.textContent, d: getComputedStyle(c).direction, b: [...x.querySelectorAll('button')].map(b => getComputedStyle(b).direction).join() }; });
+    ok('صندوق الـPDF: من اليمين، وبدون «الإجابات»', !/الإجابات/.test(txt.t) && /كل نادي بصفحة لحالها \(3\)/.test(txt.t) && txt.d === 'rtl' && !/ltr/.test(txt.b), JSON.stringify(txt));
+    const r2 = await pdf(() => [...document.querySelectorAll('#tm-onepdf button')].find(b => /كل نادي بصفحة لحالها/.test(b.textContent)).click());
+    ok('PDF: كل نادي بصفحة', r2.pages === 3 && r2.parts === 3, JSON.stringify(r2));
+    await p.evaluate(() => window.__TMONEPDF.shut());
+    /* نادي مختار + المميزين */
+    await F('const B=d.getElementById("tmBoard"),s=B.querySelector("select");s.value="1";s.onchange();await W(200)');
+    const r3 = await pdf();
+    ok('PDF: النادي المختار لحاله', r3.pages === 1 && /الدوري الفرنسي — لوريان/.test(r3.name) && r3.n < r1.n / 2 && r3.tail.join(' ').includes('لوريان'), JSON.stringify(r3));
+    await p.evaluate(() => window.__TMONEPDF.shut());
+    const back = await F('d.getElementById("tmBoard").querySelector(".x").click();await W(300);return{y:d.defaultView.scrollY,v:d.querySelector(".vA").getClientRects().length,b:!!d.getElementById("tmBoard")}');
+    ok('الرجوع للأسئلة لنفس المكان', !back.b && back.v > 0 && Math.abs(back.y - y0) < 60, JSON.stringify([y0, back]));
+    ok('بدون أخطاء', !errs.length, errs.join(' | '));
+    await ctx.close();
+  }
+  await b.close();
+  console.log(bad ? 'ناقص ' + bad : 'كله تمام');
+  process.exit(bad ? 1 : 0);
+})();

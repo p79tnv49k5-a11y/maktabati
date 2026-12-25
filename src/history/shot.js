@@ -11,6 +11,9 @@ function topRoot(){var L=kids(),best=null,bz=-1e18;for(var i=L.length-1;i>=0;i--
 function save(e){SAVED.push([e,e.getAttribute('style')])}
 /* SKIP: أندية قائمة طويلة كثير، بتنحط بالنسخة وحدة وحدة (onepdf.js) */
 var SKIP=null;
+/* ONLY: شاشة مفتوحة فوق الصفحة المحفوظة (زي «🗂 كل اللاعبين ومسيراتهم»). بناخدها لحالها، مش الأسئلة اللي تحتها. SLOT = كل نادي بصفحة */
+var ONLY=null,SLOT=0;
+function over(d){try{var V=d.defaultView,A=d.body.children;for(var i=A.length-1;i>=0;i--){var e=A[i];if(/^(SCRIPT|STYLE|LINK)$/.test(e.tagName))continue;var cs=V.getComputedStyle(e);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;var r=e.getBoundingClientRect();if(r.width>=V.innerWidth*.85&&r.height>=V.innerHeight*.8)return e}}catch(x){}return null}
 function walk(root,fn){var st=[root];while(st.length){var e=st.pop();if(SKIP&&SKIP.has(e))continue;fn(e);if(e.shadowRoot)for(var i=0;i<e.shadowRoot.children.length;i++)st.push(e.shadowRoot.children[i]);for(var j=0;j<e.children.length;j++)st.push(e.children[j])}}
 function enter(){var root=topRoot();if(!root){alert('افتح الأداة اللي بدك تصوّرها أول');return}SAVED=[];
   [D.documentElement,D.body].forEach(function(e){save(e);imp(e,'overflow','visible');imp(e,'height','auto');imp(e,'max-height','none');imp(e,'min-height','0');imp(e,'position','static')});
@@ -41,7 +44,7 @@ function mark(root,W,H,V){var M=[],w=0;walk(root,function(e){if(e===root||!e.get
     if(e.tagName==='INPUT'){if(/checkbox|radio/.test(e.type)){if(e.checked)e.setAttribute('checked','');else e.removeAttribute('checked')}else if(e.type!=='password')e.setAttribute('value',e.value)}else if(e.tagName==='SELECT'){for(var i=0;i<e.options.length;i++){if(i===e.selectedIndex)e.options[i].setAttribute('selected','');else e.options[i].removeAttribute('selected')}}});window.__TMPDFW=w;return{M:M,w:w}}
 function clean(h){return h.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/\sloading=(["'])lazy\1/gi,' loading="eager"').replace(/\son[a-z]+=(?:"[^"]*"|'[^']*')/gi,'')}
 /* نسخة بدون المخفي (نادي ثاني، بطولة ثانية) عشان التبويب الجديد يضل خفيف */
-function live(e){var n=e.cloneNode(false);for(var c=e.firstChild;c;c=c.nextSibling){if(c.nodeType===1&&(c.tagName==='SCRIPT'||c.hidden||(c.style&&c.style.display==='none')))continue;if(SKIP&&SKIP.has(c)){if(!SKIP.done){SKIP.done=1;var z=c.ownerDocument.createElement('div');z.id='pz-slot';n.appendChild(z)}continue}n.appendChild(c.nodeType===1&&c.firstChild?live(c):c.cloneNode(false))}return n}
+function live(e){var n=e.cloneNode(false);for(var c=e.firstChild;c;c=c.nextSibling){if(ONLY&&e===ONLY.parentNode&&c!==ONLY&&c.tagName!=='STYLE')continue;if(ONLY&&c===ONLY&&c.__pdf){n.appendChild(c.__pdf()[SLOT?'slot':'all']());continue}if(c.nodeType===1&&(c.tagName==='SCRIPT'||c.hidden||(c.style&&c.style.display==='none')))continue;if(SKIP&&SKIP.has(c)){if(!SKIP.done){SKIP.done=1;var z=c.ownerDocument.createElement('div');z.id='pz-slot';n.appendChild(z)}continue}n.appendChild(c.nodeType===1&&c.firstChild?live(c):c.cloneNode(false))}return n}
 function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function bigFrame(root){var f=null;walk(root,function(e){if(e.tagName!=='IFRAME')return;var r=e.getBoundingClientRect();if(r.width>=innerWidth*.6&&r.height>=innerHeight*.4){try{if(e.contentDocument&&e.contentDocument.body&&e.contentDocument.body.childElementCount)f=e}catch(x){}}});return f}
 function copyTab(){if(!topRoot())return false;var w=null;try{w=window.open('','_blank')}catch(x){}if(!w||!w.document)return false;if(copyInto(w.document,1))return true;try{w.close()}catch(y){}return false}
@@ -50,7 +53,8 @@ function copyInto(d,tab){var root=topRoot();if(!root)return'';
   var fr=bigFrame(root),ttl='مكتبتي',bar='<div class="pzbar" dir="rtl"><button type="button" onclick="print()">🖨 اطبع أو احفظ A4</button><span>هاي للطباعة، بتنقسم صفحات A4. بدك صفحة وحدة طويلة؟ سكّر وارجع اكبس «PDF».</span><button type="button" class="c" onclick="window.close()">✕ سكّر</button></div>',
    bcss='.pzbar{all:initial;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#fff8e1;border-bottom:2px solid #c9a227;font:15px -apple-system,system-ui,sans-serif;color:#3b2a00}.pzbar button{font:inherit;font-weight:800;border:0;background:#1f6b46;color:#fff;border-radius:10px;padding:8px 14px}.pzbar .c{background:#fff;color:#3b2a00;border:1px solid #c9a227}@page{margin:8mm}@media print{.pzbar{display:none!important}*{box-shadow:none!important;text-shadow:none!important}}html,body{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;position:static!important}';
   if(!tab)bar='';try{
-   if(fr){var fd=fr.contentDocument,V=fr.contentWindow,k=mark(fd.documentElement,fr.clientWidth,Math.min(fr.clientHeight,innerHeight),V),H;try{ttl=fd.title||ttl;H=clean(live(fd.documentElement).outerHTML)}finally{k.M.forEach(function(e){e.removeAttribute('data-pz')})}
+   if(fr){var fd=fr.contentDocument,V=fr.contentWindow,ov=over(fd),k={M:[],w:0},H;window.__TMPDFW=0;if(!ov||!ov.__pdf)k=mark(ov||fd.documentElement,fr.clientWidth,Math.min(fr.clientHeight,innerHeight),V);if(ov&&!ov.__pdf){ov.setAttribute('data-pz','p v');k.M.push(ov)}
+    try{ttl=fd.title||ttl;ONLY=ov;H=clean(live(fd.documentElement).outerHTML)}finally{ONLY=null;k.M.forEach(function(e){e.removeAttribute('data-pz')})}
     var W=Math.max(fr.clientWidth,k.w?k.w+24:0),css='<meta name="viewport" content="width='+Math.round(W)+'"><style>'+PZ+bcss+'</style>';H=H.replace(/<meta[^>]*name=["']?viewport[^>]*>/gi,'').replace(/<\/head>/i,function(){return css+'</head>'}).replace(/<body[^>]*>/i,function(m){return m+bar});
     d.open();d.write('<!DOCTYPE html>'+H);d.close()}
    else{var SR=root.shadowRoot||root,k2=mark(root,innerWidth,innerHeight,window),X,hs;try{X=clean(SR.innerHTML)}finally{k2.M.forEach(function(e){e.removeAttribute('data-pz')})}
@@ -59,9 +63,13 @@ function copyInto(d,tab){var root=topRoot();if(!root)return'';
     var h=d.getElementById('pzh');h.id=root.id||'pzh';h.className=root.className||'';h.dir=root.getAttribute('dir')||'rtl';h.style.cssText='position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;transform:none!important;z-index:auto!important;background:'+cs.backgroundColor;
     if(root.shadowRoot){var sh=h.attachShadow({mode:'open'});sh.innerHTML=X+'<style>'+PZ+'</style>'}else{D.querySelectorAll('style').forEach(function(z){if(z.textContent.length<4e5)d.head.appendChild(d.importNode(z,true))});h.innerHTML=X;var z2=d.createElement('style');z2.textContent=PZ;d.head.appendChild(z2)}}
   }catch(x){return''}return ttl||'مكتبتي'}
+/* لوحة المسيرات: كلها صفحة وحدة طويلة، ومعها زر «كل نادي بصفحة» */
+function board(ov){var b=ov.__pdf(),R=window.__TMONEPDF.run,nm=(b.name||'مسيرات اللاعبين').replace(/— ([A-Z]{1,3}\d)(?=$|\s)/,function(m,k){return'— '+(window.__TMONEPDF.LGN[k]||k)})+(b.pick?' — '+b.pick:'');if(!b.n){alert('ما في حدا بهالبحث');return}
+  var clubs=function(){R(null,{groups:ov.__pdf().groups,slot:1,w:W,name:nm,alt:one})},one=function(){R(function(){copyTab()},{groups:ov.__pdf().groups,slot:1,join:1,w:W,name:nm,alt:b.groups.length>1?clubs:null,altT:'📚 كل نادي بصفحة لحالها ('+b.groups.length+')'})},W=b.n>60?1200:900;one()}
 function go(){if(!topRoot()){alert('افتح الأداة اللي بدك تحفظها أول');return}
   /* قائمة أطول من هيك (زي كل مسيرات دوري كامل) بتعلّق الآيباد: إذا في نادي مختار بناخده لحاله، وإلا بنسأل */
   var fr=bigFrame(topRoot()),d=null,h=0;try{d=fr&&fr.contentDocument;h=d?d.documentElement.scrollHeight:0}catch(x){}
+  var ov=d&&over(d);if(ov){h=0;if(ov.__pdf&&window.__TMONEPDF){board(ov);return}}
   var one=null,gs=null,all=null;if(h>120000){var g=d.getElementById('snGrp'),o=d.getElementById('snOne');
     /* كل الأندية بملف واحد: كل نادي صفحة طويلة، وبيتجهّزوا واحد واحد */
     var L=[].filter.call(d.querySelectorAll('details.snapgrp'),function(e){return e.getClientRects().length});
@@ -72,7 +80,7 @@ function go(){if(!topRoot()){alert('افتح الأداة اللي بدك تحف
   var a4=function(){if(one)one(true);try{if(!copyTab())enter()}finally{if(one)one(false)}};
   if(!window.__TMONEPDF){a4();return}
   var go1=function(op){if(one)one(true);var z=function(){if(one)one(false)};window.__TMONEPDF.run(a4,{open:op===true,all:all,redo:one?function(){go1(true)}:null}).then(z,z)};go1()}
-window.__TMPDFCOPY=function(d,gs){if(gs)SKIP=new Set(gs.map(function(x){return x.el}));try{return copyInto(d,0)}finally{SKIP=null}};window.__TMPDFA4=function(){return copyTab()};
+window.__TMPDFCOPY=function(d,gs,slot){if(slot)SLOT=1;else if(gs)SKIP=new Set(gs.map(function(x){return x.el}));try{return copyInto(d,0)}finally{SKIP=null;SLOT=0}};window.__TMPDFA4=function(){return copyTab()};
 function leave(){if(!SAVED)return;for(var i=SAVED.length-1;i>=0;i--){var e=SAVED[i][0],s=SAVED[i][1];try{if(s==null)e.removeAttribute('style');else e.setAttribute('style',s)}catch(x){}}SAVED=null;if(BAR){BAR.remove();BAR=null}tick()}
 function tick(){if(!D.body)return;if(SAVED)return;var r=topRoot();if(!BTN){BTN=D.createElement('div');BTN.id='tm-fab';BTN.style.cssText='position:fixed;left:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:2147483647;display:none;flex-direction:column;gap:9px';
     var mk=function(t,lb,bg,fn){var b=D.createElement('button');b.type='button';b.textContent=t;b.title=lb;b.setAttribute('aria-label',lb);b.style.cssText='width:44px;height:44px;border-radius:999px;border:1px solid #c9a227;background:'+bg+';font-size:'+(t==='PDF'?'13px;font-weight:900;color:#3b2a00;font-family:-apple-system,system-ui,sans-serif':'21px')+';line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:0;margin:0;cursor:pointer';b.onclick=fn;return b};
