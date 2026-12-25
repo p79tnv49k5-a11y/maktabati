@@ -9,7 +9,8 @@
       وصاحب القائمة الوحيدة بتحدده الأهداف والكروت والتبديلات؛ إذا ما في دليل، بتنخفى.
    ٣) «Assist: Handball by X» هو لاعب الخصم اللي لمس الكرة بإيده، و«Penalty: Fouled player» هو اللي انعمل عليه الفاول.
       ولا واحد منهم صانع هدف (ترانسفيرماركت نفسه ما بيحسبها صناعة). بينتقلوا من a لـcause / won.
-   __TMLUF(m)=تشكيلتها مش إلها؟ · __TMLUS(m)=بيرجّع كل لاعب لفريقه · __TMPEN(g)=الجزاء · __TMLUX(m)=الكل · __TMLUD(d)=لكل المباريات */
+   __TMLUF(m)=تشكيلتها مش إلها؟ · __TMLUS(m)=بيرجّع كل لاعب لفريقه · __TMPEN(g)=الجزاء · __TMLUX(m)=الكل · __TMLUD(d)=لكل المباريات
+   وبنفس المكان: ركلات الترجيح (__TMSHF بـfinfix.js) والجداول الغلط (__TMSTF بـstatfix.js) والأندية بنفس الاسم (__TMCIDD بـclubid.js) */
 (function(){
 const SP=/^(centre|left|right|central|attacking|defensive|second)\b/i;
 const AR=x=>Array.isArray(x)?x:[];
@@ -54,5 +55,5 @@ window.__TMLUS=m=>{const L=m&&m.lineups;if(!L||!L.home||!L.away)return 0;const H
  L.home=Object.assign(put(T1,H),{formation:F(T1),coach:cH});L.away=Object.assign(put(T2,A),{formation:F(T2),coach:cA});delete L.unsure;return 1};
 window.__TMLUX=m=>{let r=false;try{AR(m&&m.goals).forEach(g=>{if(window.__TMPEN(g))r=true})}catch(e){}
  try{const f=window.__TMLUF(m),k=f?-1:window.__TMLUS(m);if(k<0){m.lineupsX=m.lineups;if(!f)m.luWho=1;delete m.lineups;return true}if(k>0)r=true}catch(e){}return r};
-window.__TMLUD=d=>{let n=0;try{(d&&d.matches||[]).forEach(m=>{if(window.__TMLUX(m))n++})}catch(e){}try{window.__TMCIDD&&window.__TMCIDD(d)}catch(e){}return n};
+window.__TMLUD=d=>{let n=0;try{(d&&d.matches||[]).forEach(m=>{if(window.__TMLUX(m))n++})}catch(e){}try{window.__TMSHF&&window.__TMSHF(d)}catch(e){}try{window.__TMSTF&&window.__TMSTF(d)}catch(e){}try{window.__TMCIDD&&window.__TMCIDD(d)}catch(e){}return n};
 })();
