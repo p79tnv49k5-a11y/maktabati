@@ -116,3 +116,15 @@ Full (AFCON/GOLD style), per edition:
   Still by search: Finalissima, UEFA/CONCACAF Nations League A, OFC, Trophée des Champions, Portugal/Netherlands/Turkey cups.
 - edComp: /champions-league/ slug used to catch AFC/CAF CL as European CL — fixed.
 - Next Tier A in order: Gulf Cup, Arab Cup, Asian Cup (ev stories), Arab Club Cup, CAF CL, Libertadores, Copa (ev), EL, CWC.
+- 25/12 (second part) — tournaments made easy, and fixes with one tap.
+  rndfix.js (prefix module, first step of __TMLUD): on read, about 30,000 matches that were saved under fake groups get their real round back (__TMREALG tells a
+  real group: nearly all pairs met), wrong years are fixed by the season's own split, exact duplicates show once, results by decision get m.awd, d.rounds is rebuilt.
+  __TMSLAB: labels before 1930 («1906/07») and wrong Arabic names of AGUC, ARCP, ARBC, AFCL, ACCS. __TMRAR / __TMKOR: Arabic round names.
+  easynav.js (viewer scope): one-line season strip, bottom bar (older season · tournaments · story · matches · map · awards · newer season), next/previous round,
+  season picker with champions and search («ليبرتادوريس 2018»). The title opens the picker; every other button is under «⋯» (#enmore). Hooks: finhook.nav().
+  edFind: USC = the season's start year, WEPO = start year + 1 (matches played after New Year used to show the next edition's story).
+  help.js: the button is ✏️. Tap a wrong name → type the right one → fixed everywhere (txtFix). 🖼 screenshot: draw and write on it; sent as inbox/<day>/<id>.jpg on `notes`.
+  Automatic refresh (finhook.auto): when Q30V or the data changes the question bank rebuilds in the background (tmQAuto {w,n}: at most 2 failed tries, then the
+  manual card). Q30V is 13. qConf drops a question that has two different answers. clubkey.js: one key per club in Q30.
+  Golden shoe rows in awfix.js were compared with https://rsssf.org/miscellaneous/gboot.html.
+  Tests: tests/t_easy.js, t_help.js, t_coach.js.

@@ -3,7 +3,7 @@
             + أسئلة نسخ البطولات من المكتبة نفسها (مفلترة حسب شو البرنامج بيسأل) + ⚡ هالموسم من بياناتك (__TMNOWDECK) + المستحق بدفتر الأغلاط.
    الجولة ~30 كرت: المستحق أول، وبعده جديد من كل فقرة. الغلط بيرجع بعد 5 كروت، وبكرا، وبعد 3 أيام… واللي عرفته بسرعة من أول مرة بيغيب 10 أيام.
    المحفوظ بـtm-30 kv (بيتزامن لحاله): coach {رقم السؤال:{b,d,n,w,ms,at}} · coachDay {'يوم|جهاز':{n,ok,ms,r,sg,at}} · coachRun (الجولة المفتوحة: بتكمّل منها لو الصفحة عملت ريفريش أو من الجهاز الثاني).
-   window.__TMCOACH(onBack,{sg,ear}) · __TMCOACHST() = ملخّص صغير بينبعت مع ملاحظات 🛟. */
+   window.__TMCOACH(onBack,{sg,ear}) · __TMCOACHST() = ملخّص صغير بينبعت مع ملاحظات ✏️. */
 (function(){if(window.__TMCOACH)return;
 const D=document,W=window,DAY=864e5;
 const E=(t,a,...k)=>{const e=D.createElement(t);if(a)for(const x in a){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e[x]=a[x];else if(a[x]!=null&&a[x]!==false)e.setAttribute(x,a[x])}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:String(c))});return e};
@@ -153,7 +153,7 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
   const bgFill=()=>{const on=bgOn();bgChip.replaceChildren(...[E('button',{class:'lk',onclick:ear},'🎧 بدون إيدين'),on&&BG?E('button',{class:'lk',onclick:()=>{W.__TMNOWBG.stop();PF={auto:0,at:Date.now()};kv('coachPref',PF);toast('⏹ بوقّف بعد الصفحة الحالية')}},'⚡ '+BG.t.replace(/^⏳\s*/,'')+' ⏹'):BG&&BG.r==='err'&&BG.e?E('button',{class:'lk hot',onclick:()=>{BG=null;bgRun()}},BG.e+' ↻'):NNEED?E('button',{class:'lk hot',onclick:()=>{PF={auto:1,at:Date.now()};kv('coachPref',PF);bgRun();toast('⚡ ماشي بالخلفية، كمّل تدريب')}},NNEED):null].filter(Boolean))};
   BGD=r=>{if(!host.isConnected)return;const i=R.querySelector('.bgi');if(i)i.classList.toggle('on',bgOn());if(r==='ok')toast('⚡ هالموسم تحدّث');else if(r==='err'&&BG&&BG.e&&!HOME)toast('⚠️ تحديث هالموسم وقف، شوف الشاشة الأولى');if(HOME){if(r&&!CUR)home();else bgFill()}};
 
-  /* الزر العائم 🛟📷 بيغطي زر «عرفتها» بالكرت، فبيختفي هناك (و🛟 موجود تحت الكرت) */
+  /* الزر العائم ✏️📷 بيغطي زر «عرفتها» بالكرت، فبيختفي هناك (و✏️ موجود تحت الكرت) */
   const fab=v=>{if(v)delete host.dataset.fab;else host.dataset.fab='0';try{W.__TMFABT&&W.__TMFABT()}catch(e){}};
   /* ===== الشاشة الأولى ===== */
   async function home(){commit();clearKey();CUR=null;fab(true);HOME=true;await load();PF=(await kv('coachPref'))||{};if(!HOME)return;const P=plan(),T=daySum(dk()),l=left(),du=dues().length;const done=Math.min(P.goal,T.r);
@@ -190,7 +190,7 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
     const tm=E('span',{class:'tm'}),tl=E('i'),mid=E('div',{class:'mid'}),bt=E('div',{class:'bt'});
     const kd=E('div',{class:'kd','data-q30':it.id},E('div',{class:'tl'},tl),E('div',{class:'hd'},E('span',{class:'bd',style:'background:'+g.c},g.ic+' '+g.t),re?E('span',{class:'re'},'🔁 رجعنالك'):s0&&s0.n&&it.ah&&s0.ah&&s0.ah!==it.ah?E('span',{class:'re'},'🆕 تغيّرت'):s0&&s0.n&&s0.w?E('span',{class:'re'},'غلطت فيه قبل'):it.sh?E('span',{class:'re'},'🎬'):null,tm),mid);
     const LIM=Math.max(8e3,(FAST[it.sg]||5e3)*1.6);TDRAW=()=>{tm.textContent=(EL/1000).toFixed(EL<1e4?1:0)+' ث';const r=Math.max(0,1-EL/LIM);tl.style.width=(r*100)+'%';tl.style.background=r>.5?'#22a565':r>.2?'#f0a500':'#cf4436'};TDRAW();
-    const mn=E('div',{class:'mn'},E('button',{onclick:undo,disabled:UNDO?null:''},'↩︎ رجّع'),E('button',{onclick:()=>{skip(it);UNDO=null;CUR.i++;putRun();step();toast('راح، ما بيرجع يطلع')}},'🙈 ما بدي إياه'),W.__TMHELPAT?E('button',{onclick:()=>W.__TMHELPAT(mid)},'🛟 في غلط'):null);fab(false);
+    const mn=E('div',{class:'mn'},E('button',{onclick:undo,disabled:UNDO?null:''},'↩︎ رجّع'),E('button',{onclick:()=>{skip(it);UNDO=null;CUR.i++;putRun();step();toast('راح، ما بيرجع يطلع')}},'🙈 ما بدي إياه'),W.__TMHELPAT?E('button',{onclick:()=>W.__TMHELPAT(mid)},'✏️ في غلط'):null);fab(false);
     try{const M=W.__TMQR=W.__TMQR||new Map();M.set(String(it.id),{q:qText(it),a:aText(it),c:'التدريب اليومي · '+g.t,d:it.tag||'',src:it.own?'المنهاج':it.sg==='n'?'هالموسم':it.sg==='m'?'دفتر الأغلاط':'المكتبة',bad:v=>{if(v){skip(it);setTimeout(()=>{if(CUR&&IT.get(CUR.q[CUR.i])===it){CUR.i++;putRun();step()}},60)}else{ST[it.id]=Object.assign({},ST[it.id]||{},{x:0,at:Date.now()});put('coach',ST,[it.id])}}})}catch(e){}
     const sc=E('div',{class:'sc'},E('div',{class:'in fit',style:'padding-bottom:8px'},kd));
     wrap.replaceChildren(E('div',{class:'top'},E('button',{class:'x',onclick:()=>{putRun();home()}},'✕'),E('h1',{style:'text-align:center;font-size:17px'},(CUR.i+1)+' من '+nn),E('span',{class:'bgi'+(bgOn()?' on':''),title:'بحدّث هالموسم بالخلفية'},'⚡'),E('span',{style:'min-width:58px;text-align:left;font-weight:800'},'✅ '+CUR.ok)),E('div',{class:'pg'},E('i',{style:'width:'+Math.round(CUR.i/nn*100)+'%'})),sc,E('div',{class:'bot'},bt,mn));
@@ -243,7 +243,7 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
   wrap.append(E('div',{class:'top'},E('h1',null,'🎯 التدريب'),E('button',{class:'x',onclick:close},'رجوع ✕')),E('div',{class:'mut',style:'padding:20px'},'⏳ ثانية…'));
   await home();if(opt.sg)start(opt.sg);if(opt.ear)ear()}
 W.__TMCOACH=open;
-/* ملخّص صغير بينبعت مع 🛟: وين أضعف فقرة، وشو أكثر أسئلة بتغلط فيها */
+/* ملخّص صغير بينبعت مع ✏️: وين أضعف فقرة، وشو أكثر أسئلة بتغلط فيها */
 W.__TMCOACHST=async()=>{const c=await kv('coach');if(!c||!Object.keys(c).length)return null;base();ST=c;DY=(await kv('coachDay'))||{};const sg={};for(const id in c){if(c[id].mv)continue;const it=IT.get(id);const k=id.split(':')[0];const g=k==='e'?(it?it.sg:'b'):k;const o=sg[g]=sg[g]||[0,0];o[0]++;if((c[id].b||0)>=1)o[1]++}const days={};Object.keys(DY).sort().slice(-14).forEach(k=>{const v=DY[k];days[k]=[v.n,v.ok,v.r||0]});const w=Object.keys(c).filter(i=>c[i].w>1).sort((a,b)=>c[b].w-c[a].w).slice(0,20).map(i=>[i,c[i].w]);return {sg,days,w,x:Object.keys(c).filter(i=>c[i].x).slice(-60)}};
 W.__TMCOACHX={load,items:()=>{base();return IT},state:()=>ST,build,plan:()=>plan(),dues,reset:()=>{IT=null}};
 })();

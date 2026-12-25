@@ -486,6 +486,56 @@ setTimeout(()=>{autoBuild().catch(()=>{})},8000);
 """
 
 
+def nav(x):
+    """🧭 أدوار ومواسم صح (rndfix.js) + تنقّل سهل بصفحة البطولات (easynav.js)"""
+    rep = x.rep
+    x.free('enPick', 'enBar', 'enTo', 'enOpen', 'EN_J', 'KJ')
+    # --- البيانات ---
+    rep("window.__TMLUD=d=>{let n=0;", "window.__TMLUD=d=>{let n=0;try{window.__TMRND0(d)}catch(e){}")
+    rep("function xFixOne(d){try{", "function xFixOne(d){try{window.__TMSLAB(d&&d.meta)}catch(e){}try{")
+    rep("const list = Array.from(comps.values()).filter(c => c.length >= 2);", "const list = Array.from(comps.values()).filter(c => c.length >= 2 && window.__TMREALG(c));")
+    rep("KO_RE.test(roundOf(pr[0]))", "(KO_RE.test(roundOf(pr[0])) || window.__TMKOR(roundOf(pr[0])))")
+    rep("else if(+(meta&&meta.season))c=+(meta.season)+1;return c&&E[c]?pack(c):null}", "else if(+(meta&&meta.season))c=+(meta.season)+1;{const s1=+(meta&&meta.season)||0;if(s1&&Math.abs(c-s1-1)>2)c=s1+1}return c&&E[c]?pack(c):null}")
+    rep("if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';", "if(id==='CCL'||id==='OCL'||/^(concacaf|ofc|oceania)-champions/.test(sl))return '';if(id==='AGUC'||/arabian-gulf-cup|golfpokal/.test(sl))return 'GULF';")
+    rep("|first|second|third|fourth|fifth|preliminary|qualifying)\\s+(qualifying\\s+)?round|", "|6th|7th|8th|first|second|third|fourth|fifth|sixth|seventh|eighth|preliminary|qualifying|qualification)\\s+(qualifying\\s+)?round|intermediate stage|vorrunde|", 1)
+    rep("return m?m[1].trim():''}\nfunction teamOf(n){", "return m?m[1].trim():''}\ntry{window.__TMWIN=winner;window.__TMTEAM=n=>teamOf(n)}catch(e){}\nfunction teamOf(n){")
+    # --- الأسماء بالعربي ---
+    rep("bdi(r.name)", "bdi(window.__TMRAR(r.name))")
+    rep("bdi(m.round)", "bdi(window.__TMRAR(m.round))")
+    rep("' · ' + mm.round]", "' · ' + window.__TMRAR(mm.round)]")
+    rep("h('h2', null, bdi(n)), h('span', { class: 'spacer' }), t.src", "h('h2', null, bdi(window.__TMRAR(n))), h('span', { class: 'spacer' }), t.src")
+    rep("onclick: () => { rIdx = i; render(); } }, x.name)))", "onclick: () => { rIdx = i; render(); } }, x.tbl ? x.name : window.__TMRAR(x.name, 1))))")
+    rep("const dateLabel = m => m.dateText || m.date || '';", "const dateLabel = m => enDate(m) || m.dateText || m.date || '';")
+    rep("h('span', { dir: 'ltr' }, [dateLabel(m), m.time].filter(Boolean).join(' · '))", "h('span', null, [dateLabel(m), enTime(m.time)].filter(Boolean).join(' · '))")
+    rep("h('div', { class: 'score sch' }, m.time || 'vs')", "h('div', { class: 'score sch' }, enTime(m.time) || 'ضد')")
+    rep("m.score.penT ? h('small', { dir: 'rtl' }, 'انحسمت بالترجيح') : null)", "m.score.penT ? h('small', { dir: 'rtl' }, 'انحسمت بالترجيح') : null, m.awd ? h('small', { dir: 'rtl' }, '⚖️ بقرار · بالملعب ', h('bdi', { dir: 'ltr' }, m.awd[0] + ':' + m.awd[1])) : null)")
+    rep("const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);\nCLUBSET = clubNames(cur.data);", "const nodes = []; while (w.nextNode()) { const pe0 = w.currentNode.parentElement; if (!(pe0 && pe0.closest('.rchips,.enbar,.ennx'))) nodes.push(w.currentNode); }\nCLUBSET = clubNames(cur.data);")
+    rep("bdi(r.as.join('، '))", "bdi(r.as.map(n => koAr(n)).join('، '))")
+    rep("bdi(m.referee)", "bdi(koAr(m.referee))")
+    rep("flex-basis:100%'},'⌨️ كيبورد: N التالي", "flex-basis:100%',class:'enkb'},'⌨️ كيبورد: N التالي")
+    # --- فوق ---
+    a = '<button class="btn pri" id="bnat" hidden>'; b = '<button class="btn" id="bx" hidden>إغلاق ✕</button></div>'
+    i = x.s.index(a); j = x.s.index(b, i); mid = x.s[i:j]; assert len(mid) < 1200 and x.s.count(a) == 1
+    rep(mid + b, '<button class="btn enmr" id="enmr" type="button" aria-label="أزرار ثانية">⋯</button>' + b + '<div class="enmore" id="enmore" hidden>' + mid + '</div>')
+    rep('<div class="ttl"><h1 id="tname">', '<div class="ttl" id="enttl" role="button" tabindex="0" aria-label="اختار البطولة والموسم"><h1 id="tname">')
+    rep("const TOP = $('.tmv');", "const TOP = $('.tmv'); { const st = document.createElement('style'); st.textContent = EN_CSS; root.append(st); $('#enttl').onclick = () => { if (cur) enPick('s'); }; $('#enmr').onclick = () => { EN_MORE = !EN_MORE; $('#enmore').hidden = !EN_MORE; $('.top').classList.toggle('enm', EN_MORE); $('#enmr').setAttribute('aria-expanded', String(EN_MORE)); if (cur) render(); if (EN_MORE) scroller().scrollTop = 0; }; }")
+    rep("$('#tname').textContent = d ? (d.meta.ar || d.meta.name || d.meta.id || 'بطولة')", "$('#tname').textContent = d ? enNm(d.meta)")
+    rep("? cur.derived.detailed + ' بتفاصيل' : ''].filter(Boolean).join(' · ')", "? cur.derived.detailed + ' بتفاصيل' : ''].filter(Boolean).join(' · ') + ' ▾'")
+    rep("TABS.forEach(([k, n]) => t.append(", "TABS.filter(([k]) => k !== 'groups' || tab === 'groups' || cur.data.isLeague || (cur.data.groups || []).length || (cur.data.rounds || []).some(r => isGroupName(r.name))).forEach(([k, n]) => t.append(")
+    rep("R[rIdx].tbl?'الترتيب':R[rIdx].name):TN;return (t?t.name:'')", "R[rIdx].tbl?'الترتيب':window.__TMRAR(R[rIdx].name)):TN;return (t?enNm(cur.data.meta):'')")
+    # كأس بدون مجموعات: بيفتح عالنهائي مش عالتمهيدي
+    rep("if (!kept && st.key === key && st.rIdx < rec.data.rounds.length) rIdx = st.rIdx;", "if (!kept && st.key === key && st.rIdx < rec.data.rounds.length) rIdx = st.rIdx; else if (!kept && !rec.data.isLeague && !(rec.data.rounds || []).some(r => isGroupName(r.name))) { const j = (rec.data.rounds || []).findIndex(r => /^final$/i.test(r.name)); if (j > 0) rIdx = j; }")
+    # --- الصفحة ---
+    rep("if (lib.length > 1) { app.append(libNav()); if (LIBSIDE) { app.prepend(LIBSIDE); app.classList.add('withside'); } }", "if (lib.length > 1) { const es = enStrip(); if (es) app.append(es); if (EN_MORE) { app.append(libNav()); LIBSIDE = null; } }")
+    rep("app.append(...v.filter(Boolean));\nconst act", "app.append(...v.filter(Boolean)); { const rb = app.querySelector(':scope > .rbar'); if (rb) { const w = h('div', { class: 'rsec' }); app.insertBefore(w, rb); while (w.nextSibling) w.append(w.nextSibling); } }\nconst act")
+    rep("if (cur && tab === 'matches') { try { koLayout(app, cur.data, cur.key); } catch (e) {} }", "KJ = {}; if (cur && tab === 'matches') { try { koLayout(app, cur.data, cur.key); } catch (e) {} } if (cur) { try { enBar(app); app.style.setProperty('--ent', $('.top').offsetHeight + 'px'); enSeen(); } catch (e) {} }")
+    rep("if (!ed) return !!sm;\n", "KJ = { ed, mt, sm, awd };\n  if (!ed) return !!sm;\n")
+    rep("nav.classList.add('kfull'); par.append(nav);", "nav.classList.add('kfull'); par.append(nav.querySelector('style'));")
+    rep("pairedCards(ms).forEach(x => out.push(x));\nreturn out;", "pairedCards(ms).forEach(x => out.push(x));\nout.push(enNext(RL));\nreturn out;")
+    rep("store.set('tmv-state', { key: cur.key, tab, rIdx });", "store.set('tmv-state', { key: cur.key, tab, rIdx }); enAfter();")
+    rep("function viewStats(d) {\nconst hn = ", rd('easynav.js') + "\nfunction viewStats(d) {\nconst hn = ")
+
+
 CONF = r"""/* نفس السؤال بالضبط وجوابه مختلف (لاعبين بنفس الاسم، أو مصدرين) ← ما بينسأل. نفس السؤال ونفس الجواب ← بيضل واحد */
 async function qConf(B){const W4=q=>T(q.q).replace(/^مين (?:فاز ب|أخذ |بطل )/,'W ').replace(/^مين هدّ?اف(?:ين)? ب?/,'K ')+'|'+T(q.t),fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0};
   const S1=new Set(),S2=new Set();let t=performance.now(),n=0;const rest=async()=>{if(performance.now()-t>50){await sleep(0);t=performance.now()}};
@@ -533,4 +583,5 @@ def apply(s):
     hist(x)
     cups(x)
     auto(x)
+    nav(x)
     return x.s

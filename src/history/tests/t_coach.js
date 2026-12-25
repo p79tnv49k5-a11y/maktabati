@@ -1,4 +1,4 @@
-// 🎯 التدريب اليومي: جولة كاملة، الحساب (المواعيد)، رجّع، ما بدي إياه، الريفريش بنص الجولة، القائمة، القصة، دفتر الأغلاط، هالموسم، 🛟 جوّا الكرت، 🎧 بدون إيدين
+// 🎯 التدريب اليومي: جولة كاملة، الحساب (المواعيد)، رجّع، ما بدي إياه، الريفريش بنص الجولة، القائمة، القصة، دفتر الأغلاط، هالموسم، ✏️ جوّا الكرت، 🎧 بدون إيدين
 const {chromium,devices}=require('playwright');const OUT=process.env.OUT||'/home/user/work/out.js',SP=process.env.SP||'/tmp/';
 (async()=>{const b=await chromium.launch();let bad=0;
 await Promise.all(['iPhone 13','iPad Mini'].map(async dev=>{const out=[];const log=(...a)=>out.push(a.join(' '));const ok=(n,c,x)=>{if(!c)bad++;log((c?'  ✓ ':'  ✗✗ ')+n+(x!=null?' → '+(typeof x==='string'?x:JSON.stringify(x)):''))};
@@ -34,9 +34,9 @@ await Promise.all(['iPhone 13','iPad Mini'].map(async dev=>{const out=[];const l
  c=await card();await bt('/الجواب/');await bt('/✅/');await p.waitForTimeout(120);const MB=await kv('missBook');ok('الغلط انكتب بدفتر الأغلاط بعد ما انتقلنا',MB['co:'+wrong]&&MB['co:'+wrong].src==='🎯 التدريب اليومي'&&MB['co:'+wrong].due>Date.now(),MB['co:'+wrong]&&MB['co:'+wrong].q);
  // 🙈
  c=await card();const hid=c.id;await bt('/ما بدي/');CO=await kv('coach');ok('ما بدي إياه: انخفى وكمّل',CO[hid].x===1&&(await card()).id!==hid);
- // 🛟 جوّا الكرت
- c=await card();const fx=c.id;await bt('/في غلط/');const hs=await p.evaluate(()=>{const W=document.getElementById('tm-help').shadowRoot;const s=W.querySelector('.sh');return s?{t:s.innerText.replace(/\n+/g,' | ').slice(0,200),hold:window.__TMHOLD}:null});ok('🛟 بتفتح الورقة على طول، والمؤقت واقف',hs&&hs.hold===1&&/المعلومة غلط/.test(hs.t),hs&&hs.t);
- await p.evaluate(()=>{const W=document.getElementById('tm-help').shadowRoot;[...W.querySelectorAll('.sh button')].find(x=>/مش مهم/.test(x.textContent)).click()});await p.waitForTimeout(350);const c2=await card();ok('🛟 مش مهم: السؤال انشال وانتقل للي بعده',c2&&c2.id!==fx,[fx,c2&&c2.id]);
+ // ✏️ جوّا الكرت
+ c=await card();const fx=c.id;await bt('/في غلط/');const hs=await p.evaluate(()=>{const W=document.getElementById('tm-help').shadowRoot;const s=W.querySelector('.sh');return s?{t:s.innerText.replace(/\n+/g,' | ').slice(0,200),hold:window.__TMHOLD}:null});ok('✏️ بتفتح الورقة على طول، والمؤقت واقف',hs&&hs.hold===1&&/المعلومة غلط/.test(hs.t),hs&&hs.t);
+ await p.evaluate(()=>{const W=document.getElementById('tm-help').shadowRoot;[...W.querySelectorAll('.sh button')].find(x=>/مش مهم/.test(x.textContent)).click()});await p.waitForTimeout(350);const c2=await card();ok('✏️ مش مهم: السؤال انشال وانتقل للي بعده',c2&&c2.id!==fx,[fx,c2&&c2.id]);
  const nt=Object.values(await kv('notes')||{});ok('الملاحظة فيها رقم السؤال ونصه',nt.length===1&&nt[0].t==='meh'&&nt[0].ctx&&nt[0].ctx.q&&nt[0].ctx.q.i===fx&&nt[0].ctx.q.q.length>8,nt[0]&&nt[0].ctx&&nt[0].ctx.q);
  // ريفريش بنص الجولة
  const before=await kv('coachRun');await p.reload();await boot();await openIt();const h2=(await R("R.querySelector('.w').innerText")).replace(/\n+/g,' | ');ok('بعد الريفريش: كمّل من وين وقفت',/كمّل من وين وقفت/.test(h2),h2.slice(0,120));await bt('/كمّل من وين/');c=await card();ok('نفس السؤال',c.id===before.q[before.i],[c.id,before.q[before.i]]);
@@ -54,7 +54,7 @@ await Promise.all(['iPhone 13','iPad Mini'].map(async dev=>{const out=[];const l
  // بكرا: المستحق أول، والغلط بيرجع
  await p.evaluate(async()=>{const d=await new Promise(r=>{const q=indexedDB.open('tm-30');q.onsuccess=()=>r(q.result)});const t=d.transaction('kv','readwrite'),o=t.objectStore('kv');const g=k=>new Promise(r=>{const q=o.get(k);q.onsuccess=()=>r(q.result)});const c=await g('coach');for(const i in c)if(c[i].d&&c[i].b===0)c[i].d=Date.now()-1000;o.put(c,'coach');o.put({at:Date.now(),done:1},'coachRun');await new Promise(z=>t.oncomplete=z);d.close()});
  const q3=await p.evaluate(async()=>{await window.__TMCOACHX.load();const st=window.__TMCOACHX.state();const L=window.__TMCOACHX.build();return {due:Object.keys(st).filter(i=>st[i].n&&!st[i].x&&st[i].b===0).length,in:L.filter(i=>st[i]&&st[i].n).length,n:L.length,dup:L.length-new Set(L).size}});ok('المستحق كله بالجولة وبدون تكرار',q3.due>0&&q3.in===q3.due&&q3.dup===0,q3);
- // ملخّص بينبعت مع 🛟
+ // ملخّص بينبعت مع ✏️
  const cs=await p.evaluate(()=>window.__TMCOACHST());ok('الملخّص للمزامنة صغير',cs&&JSON.stringify(cs).length<4000&&cs.x.includes(hid),JSON.stringify(cs).length);
  // 🎧 بدون إيدين
  await p.evaluate(()=>{window.__SAID.length=0});await bt('/بدون إيدين/');await p.waitForTimeout(6500);const said=await p.evaluate(()=>window.__SAID);const dg=await p.evaluate(()=>window.__TMREAD.dbg().map(x=>x[0]));const pz=t=>t&&t.charCodeAt(0)===0x2063?+t.slice(1):0;const gaps=[];for(let i=1;i<said.length;i++){const k=dg.filter(t=>!pz(t)).length>i?dg.map((t,j)=>[t,j]).filter(x=>!pz(x[0]))[i][1]:0;gaps.push([said[i][0]-said[i-1][0],pz(dg[k-1])*1000])}ok('🎧 بيستنى قد ما لازم بين القطع',gaps.length>=1&&gaps.every(g=>g[0]>=g[1]-60),JSON.stringify(gaps)+' '+JSON.stringify(said.map(x=>x[1].slice(0,50))));ok('🎧 قبل كل جواب في وقت تفكّر',dg.filter((t,i)=>/^الجواب/.test(t)).length>=30&&dg.every((t,i)=>!/^الجواب/.test(t)||pz(dg[i-1])>=4),dg.length);

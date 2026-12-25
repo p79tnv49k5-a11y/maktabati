@@ -187,7 +187,7 @@ rep(".libside .lst small{",".libnav .lschips{display:flex;flex-wrap:wrap;gap:5px
 rep("else if(H.db==='tm-30'&&s==='kv'&&r.k==='meta')put=QNEW&&BANKIN;","else if(H.db==='tm-30'&&s==='kv'&&SY_PREP[r.k])put=QNEW&&BANKIN;else if(H.db==='tm-30'&&s==='kv'&&typeof r.k==='string'&&r.k!=='srs'&&r.k!=='st'&&c&&typeof c==='object'&&v&&typeof v==='object'){nv=fbMergeObj(c,v,2);put=JSON.stringify(nv)!==JSON.stringify(c)}")
 rep("Object.keys(b).forEach(k=>{if(!(k in a))a[k]=b[k];else if(typeof a[k]==='number'&&typeof b[k]==='number')a[k]=Math.max(a[k],b[k])});return JSON.stringify(a)}","Object.keys(b).forEach(k=>{if(!(k in a))a[k]=b[k];else if(typeof a[k]==='number'&&typeof b[k]==='number')a[k]=Math.max(a[k],b[k]);else if(a[k]&&b[k]&&typeof a[k]==='object'&&typeof b[k]==='object'&&(+b[k].at||0)>(+a[k].at||0))a[k]=b[k]});return JSON.stringify(a)}")
 # الإنتركونتيننتال: النسخة = سنة المباريات بالزبط (قبل كانت 2025 تطلع قصة 2024)
-rep("const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0","if(k==='IC'){const {y,my}=edYear(meta,matches);for(const c of [my,y])if(c&&E[c])return pack(c);return null}const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0")
+rep("const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0","if(k==='USC'||String(meta&&meta.id)==='WEPO'){const sl=/^\\d\\d\\/\\d\\d$/.test(String(meta&&meta.seasonLabel||'')),sn=+(meta&&meta.season)||0;if(sl&&sn){const c=k==='USC'?sn:sn+1;return E[c]?pack(c):null}}if(k==='IC'){const {y,my}=edYear(meta,matches);for(const c of [my,y])if(c&&E[c])return pack(c);return null}const {y,my}=edYear(meta,matches);for(const c of [y,my,my-1,+(meta&&meta.season)||0")
 # ===== 🧭 أسماء القصة بتنكبس + 🏟 حفظ الملاعب + خط أكبر بالقصة — الكود بـview_plus.js =====
 _vp=open('mod/view_plus.js' if __import__('os').path.exists('mod/view_plus.js') else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'view_plus.js'),encoding='utf8').read()
 rep("function edCard(d) {",_vp+"\nfunction edCard(d) {")
@@ -907,7 +907,7 @@ rep("const C = (await natKV(db, 'map')) || { v: 1, done: {}, m: {} };","const C 
 rep("} catch (e) { hits.lineupErr = String(e.message); }\nreturn {","} catch (e) { hits.lineupErr = String(e.message); }\ntry { if (window.__TMLUF({ lineups: lu, goals, cards, subs })) { lu = null; hits.luFake = true; } } catch (e) {}\nreturn {")
 rep("if (hasLU(lu)) { det.lineups = lu; LUF = 0;","try { if (window.__TMLUF({ lineups: lu, goals: det.goals, cards: det.cards, subs: det.subs })) lu = null; } catch (e) {}\nif (hasLU(lu)) { det.lineups = lu; LUF = 0;")
 rep("'التشكيلات غير متوفرة لهذه المباراة (إما غير منشورة على الموقع أو لم يتعرف عليها السكريبت).'","m.luWho ? 'في تشكيلة لفريق واحد بس، ومش واضح لأي فريق، عشان هيك ما بنعرضها.' : m.lineupsX ? 'ترانسفيرماركت ما عنده تشكيلة هالمباراة. (كان طالع هون لاعبين من زمن ثاني بالغلط، وانشالوا.)' : 'التشكيلة مش موجودة لهالمباراة بترانسفيرماركت، أو ما انقرت.'")
-rep("Q30V=11","Q30V=12")
+rep("Q30V=11","Q30V=13")
 # --- أسماء كاملة بأسئلة تحدي 30: ترانسفيرماركت بيكتب عالملعب آخر اسم بس («Carroll»)، والاسم الكامل بالدكة والأهداف والبطاقات («Andy Carroll») ---
 # مرور واحد عالمواسم قبل ما تنعمل الأسئلة: رقم اللاعب ← اسمه الكامل. بيضل بالذاكرة وقت التجهيز بس، وما بينحفظ ولا بيتزامن.
 rep("let PNAMES=null;function pnames(){","""let PFULL=null;
@@ -953,7 +953,7 @@ import sys as _sys;_sys.path.insert(0,'.')
 import finhook as _fh
 s=_fh.apply(s)
 _rd=lambda n:open('mod/'+n,encoding='utf8').read()+'\n'
-s=_rd('finties.js')+_rd('finfix.js')+_rd('statfix.js')+_rd('clubrec.js')+_rd('edfix.js')+_rd('awfix.js')+_rd('clubkey.js')+s
+s=_rd('rndfix.js')+_rd('finties.js')+_rd('finfix.js')+_rd('statfix.js')+_rd('clubrec.js')+_rd('edfix.js')+_rd('awfix.js')+_rd('clubkey.js')+s
 
 # ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====
 rep("جونيير مونتانيو (البيرو)","جونيير مونتانيو (كولومبيا)",2)
