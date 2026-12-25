@@ -67,6 +67,14 @@ async function seed() {
     ok('المسار ظاهر بالعدد الكامل', /12000 سؤال/.test(txt) && /محطة محطة/.test(txt));
     ok('البنك ما انلمس', await p.evaluate(async () => { const d = await new Promise(r => { const q = indexedDB.open('tm-30'); q.onsuccess = () => r(q.result); }); const v = await new Promise(r => { const q = d.transaction('bank').objectStore('bank').get('T:1'); q.onsuccess = () => r(q.result.length); }); d.close(); return v === 3000; }));
 
+    /* علمين بنفس الطول وفرقهم حرف واحد لازم يضلوا مختلفين (25/12: مصر طلعت أيرلندا)، والمكرر بيضل ملف واحد */
+    await p.evaluate(async () => { const im = c => 'data:image/png;base64,' + 'iVBORw0KGgo' + c.repeat(120) + 'Q'.repeat(500); const S = window.__SNAPLIB; await S.put({ tool: 'ply', kind: 'player', group: 'تجربة أعلام', season: '2026', sub: '', title: 'f.html', html: '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>أعلام</title></head><body><img class="t1" src="' + im('A') + '"><img class="t2" src="' + im('B') + '"><img class="t3" src="' + im('A') + '"><i hidden>' + 'x'.repeat(5e5) + '</i></body></html>' }); });
+    const clk = async (t, w) => { await p.evaluate(t => { const S = document.getElementById('tm-mylib').shadowRoot; [...S.querySelectorAll('button')].find(e => e.textContent.includes(t)).click(); }, t); await p.waitForTimeout(w || 500); };
+    await p.evaluate(() => window.__SNAPLIB.open()); await p.waitForTimeout(500); await clk('👥 اللاعبين'); await clk('▶ افتح', 1200);
+    x1 = await p.evaluate(() => { const f = document.getElementById('tm-mylib').shadowRoot.querySelector('iframe'), g = c => f.contentDocument.querySelector(c).getAttribute('src'); return [/^blob:/.test(g('.t1')), g('.t1') !== g('.t2'), g('.t1') === g('.t3')].join(); });
+    ok('كل علم لحاله', x1 === 'true,true,true', x1);
+    await clk('↩ المكتبة', 600);
+
     /* فتح «كل البطولات» */
     const click = async (t, w) => { await p.evaluate(t => { const S = document.getElementById('tm-mylib').shadowRoot; [...S.querySelectorAll('button')].find(e => e.textContent.includes(t)).click(); }, t); await p.waitForTimeout(w || 500); };
     await click('🏅 النهائيات');
@@ -98,6 +106,16 @@ async function seed() {
     await F('d.body.style.minHeight="130000px"');
     await tapB('#tm-fab button', 'PDF'); await p.waitForTimeout(400); await F('d.body.style.minHeight=""');
     ok('PDF: القائمة الطويلة بتسأل أول', /طويلة كثير/.test(ask) && !await p.evaluate(() => document.getElementById('tm-onepdf')), ask.slice(0, 40));
+    /* كل مسيرات الدوري: ملف واحد، كل نادي صفحة، بدون سؤال، ومعه فهرس. ونسخة ثانية بالأسماء */
+    await F('const x=d.createElement("div");x.id="grpT";x.innerHTML=[0,1,2].map(i=>"<details class=\\"snapgrp\\" open><summary>نادي تجربة "+i+" (2)</summary><div class=\\"snapcard\\" style=\\"height:"+(42000+i*1000)+"px\\">لاعب أول "+i+"<details class=\\"snapans\\"><summary>👁 إظهار الإجابة</summary><div style=\\"height:300px\\">اسم اللاعب "+i+"</div></details></div></details>").join("");d.body.append(x)');
+    await p.evaluate(() => document.getElementById('tm-onepdf') && window.__TMONEPDF.shut());
+    o = await one();
+    ok('PDF: كل الأندية بملف واحد', o && o.parts === 3 && o.real === 3 && o.closed >= 3 && o.h > 126000 && o.h < 150000, o && JSON.stringify([o.parts, o.real, o.closed, o.h]));
+    await p.evaluate(() => { window.__TMONELAST = null; [...document.querySelectorAll('#tm-onepdf button')].find(b => /مع أسماء/.test(b.textContent)).click(); });
+    let nm = null; for (let i = 0; i < 80 && !nm; i++) { await p.waitForTimeout(150); nm = await p.evaluate(async () => { const L = window.__TMONELAST; return L && { tail: L.tail.join(), h: L.h, nm: L.name, out: /\/Type \/Outlines[^>]*\/Count 3/.test(await L.blob.text()) }; }); }
+    ok('PDF: نسخة مع الأسماء وفهرس', nm && /اسم اللاعب 2/.test(nm.tail) && nm.out && /مع الأسماء/.test(nm.nm), nm && JSON.stringify(nm));
+    ok('PDF: الأصل ما تغيّر', await F('const g=d.querySelectorAll("#grpT details.snapgrp");const r=g.length===3&&!d.querySelector("#grpT .snapans").open&&!d.getElementById("pz-slot");d.getElementById("grpT").remove();return r'));
+    await p.evaluate(() => window.__TMONEPDF.shut());
     ok('الأصل رجع زي ما كان', await F('return !d.querySelector("[data-pz]")'));
 
     /* 📄 PDF من أداة عادية، والطباعة من سفاري دغري */

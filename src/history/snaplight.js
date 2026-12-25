@@ -6,7 +6,7 @@ const snUrl=b=>{const u=URL.createObjectURL(b);SNU.push(u);return u};
 function snBytes(uri){const b=atob(uri.slice(uri.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 const snType=uri=>uri.slice(5,uri.indexOf(';'));
 function snBlobOk(){return SNOK||(SNOK=new Promise(r=>{try{const g='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',u=URL.createObjectURL(new Blob([snBytes(g)],{type:'image/gif'})),i=new Image(),z=v=>{URL.revokeObjectURL(u);r(v)};i.onload=()=>z(true);i.onerror=()=>z(false);setTimeout(()=>z(false),2500);i.src=u}catch(e){r(false)}}))}
-async function snSlim(html){html=String(html);if(html.length<4e5||!(await snBlobOk()))return html;const M=new Map();return html.replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g,x=>{const k=x.length+x.slice(-90)+x.slice(200,320);let u=M.get(k);if(!u){try{u=snUrl(new Blob([snBytes(x)],{type:snType(x)}))}catch(e){return x}M.set(k,u)}return u})}
+async function snSlim(html){html=String(html);if(html.length<4e5||!(await snBlobOk()))return html;const M=new Map();return html.replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g,x=>{/* المقارنة بالصورة كاملة: مرة قارنّا بالطول وعيّنة منها، فاختلطت أعلام صغيرة ببعض (مصر طلعت أيرلندا) */let u=M.get(x);if(!u){try{u=snUrl(new Blob([snBytes(x)],{type:snType(x)}))}catch(e){return x}M.set(x,u)}return u})}
 /* اللي برّا الشاشة ما بينرسم لحد ما توصله */
 const SNCV='<style>.snapcard{content-visibility:auto;contain-intrinsic-size:auto 430px}.fnfinal{content-visibility:auto;contain-intrinsic-size:auto 360px}@media print{.snapcard,.fnfinal{content-visibility:visible}}</style>';
 const snCv=h=>/<\/head>/i.test(h)?h.replace(/<\/head>/i,()=>SNCV+'</head>'):SNCV+h;

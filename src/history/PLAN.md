@@ -137,6 +137,8 @@ Full (AFCON/GOLD style), per edition:
   and the iOS «Full Page» screenshot cuts long lists. It lays the complete copy (window.__TMPDFCOPY in shot.js) out in a hidden iframe 900 px wide (wider for the two-sided map), draws text,
   images, backgrounds and borders on a canvas slice by slice (slices end where there is no text), and writes the PDF by hand: JPEG slices, one page, at most 14,400 pt high (a new page only
   after 110,000 px). Saved photos first, internet only when the saved one is too small. No foreignObject, because Safari breaks images inside it. «📂» also opens the folded sections.
+  A whole league of careers (549 players, 247,000 px) goes club by club into one file (`parts`): one long page per club, outline with club names, 34 MB; a second button makes the copy with
+  the players' names (answers open). Peak memory 717 MB in Chromium, 413 of it is the open page itself.
   shot.js: A4 printing stays as a second choice (static copy in a new tab), and printing directly from Safari works too (beforeprint).
   finhook ABT: the automatic question refresh is off on touch devices (it needs too much memory); there the refresh is an optional card. Test: tests/t_light.js.
   Measured in Chromium at iPhone/iPad size, not on a real device: awards page 1,984 → 552 MB, all finals 1,885 → 309 MB, تحدي 30 heap 488 → 70 MB.
