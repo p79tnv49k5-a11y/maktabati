@@ -83,6 +83,23 @@ async function nwRun(say,st){const fresh=(o,ms)=>o&&Date.now()-(o.at||0)<ms;cons
   if(!fresh(CLT,7*NW_D)){say('⏳ 🏆 الأندية اللي بالأبطال');const L=await net(async()=>nwTeams(await nwDoc('/x/teilnehmer/pokalwettbewerb/CL/saison_id/'+sidOf('CL'))));if(L){CLT={at:Date.now(),sid:sidOf('CL'),L};await tnKv('nowCLT',CLT)}if(st.stop||st.err)return}
   const T=CLT.L||[];for(let i=0;i<T.length;i++){if(st.stop||st.err)break;await club('CL',T[i],i,T.length,'🏆')}await flush();if(st.stop||st.err)return;
   await trs('s',7*NW_D,'انتقالات الصيف')}
+/* أسئلة هالموسم من البيانات المجموعة (بيستعملها «🎯 اختبرني» هون، والتدريب اليومي coach.js عبر __TMNOWDECK) */
+function nwDeck(D,only){const coachOf=(k,x)=>nwCoach(D,k,x);
+  const Q=[],seen=new Set();const add=(k,q,a,ty,w)=>{if(q&&a&&!seen.has(k)){seen.add(k);Q.push({k,q,a,ty,w:w||1})}};
+    for(const [k,nm] of NW_L){if(only&&only!==k)continue;const s=D.S[k];if(!s||!s.ta||!s.ta.length)continue;const T=s.ta;
+      add('now:lead:'+k,'مين متصدر '+nm+' هلّق؟',nwAC(T[0].c),'lead',2);if(T.length>3)add('now:last:'+k,'مين آخر '+nm+' هلّق؟',nwAC(T[T.length-1].c),'last');
+      if(s.g&&s.g[0])add('now:top:'+k,'مين هداف '+nm+' هالموسم؟',nwAN(s.g[0].n)+' ('+s.g[0].v+')','top',2);if(s.a&&s.a[0])add('now:topa:'+k,'مين أكثر صانع '+nwB(nm)+' هالموسم؟',nwAN(s.a[0].n)+' ('+s.a[0].v+')','topa');
+      T.forEach(x=>{const cn=nwAC(x.c);const co=coachOf(k,x);if(co.n)add('now:co:'+x.id,'مين مدرب '+cn+' هلّق؟',nwAN(co.n),'co',3);const ci=nwInfo(D.CS[k+':'+x.id]);if(!ci)return;
+        if(ci.sc.length)add('now:sc:'+k+':'+x.id,'مين هداف '+cn+' '+nwB(nm)+' هالموسم؟',ci.sc.map(p=>nwAN(p.n)).join(' و ')+' ('+ci.sc[0].g+')','sc',2);if(ci.as.length)add('now:as:'+k+':'+x.id,'مين أكثر واحد صنع '+nwB(cn)+' '+nwB(nm)+' هالموسم؟',ci.as.map(p=>nwAN(p.n)).join(' و ')+' ('+ci.as[0].a+')','as');
+        if(ci.n10)add('now:n10:'+x.id,'مين لابس رقم 10 '+nwB(cn)+'؟',nwAN(ci.n10.n),'n10');if(ci.gk2)add('now:gk2:'+x.id,'مين الحارس الاحتياط '+nwB(cn)+'؟',nwAN(ci.gk2.n),'gk2')});
+      ((D.CH[k]&&D.CH[k].L)||[]).forEach(c=>{if(c.s&&c.o)add('now:cc:'+c.cid+':'+c.dd,'مين إجا مدرب '+nwLm(nwAC(c.c))+' بدل '+nwAN(c.o.n)+'؟',nwAN(c.s.n),'cc',2)});
+      ['w','s'].forEach(w=>((D.TR[k+':'+w]&&D.TR[k+':'+w].L)||[]).forEach(b=>{const cn=nwAC(b.c);b.i.forEach(p=>{if(p[5]&&nwMV(p[4])>=8e6)add('now:ti:'+p[0],'من وين إجا '+nwAN(p[1])+' '+nwLm(cn)+(w==='w'?' بالشتا؟':' بالصيف؟'),nwAC(p[5]),'tr',w==='w'?2:1)});b.o.forEach(p=>{if(p[5]&&nwMV(p[4])>=8e6)add('now:to:'+p[0],'لوين راح '+nwAN(p[1])+' من '+cn+(w==='w'?' بالشتا؟':' بالصيف؟'),nwAC(p[5]),'tr',w==='w'?2:1)})}))}
+    if(!only||only==='CL')((D.CLT&&D.CLT.L)||[]).forEach(x=>{const ci=nwInfo(D.CS['CL:'+x.id]);if(ci&&ci.sc.length)add('now:sc:CL:'+x.id,'مين هداف '+nwAC(x.c)+' بالأبطال هالموسم؟',ci.sc.map(p=>nwAN(p.n)).join(' و ')+' ('+ci.sc[0].g+')','clsc',2)});
+    return Q}
+window.__TMNOWDECK=async()=>{const [S,CH,TR,CS,CLT,CLB]=(await Promise.all(['topNow','nowCoachCh','nowTr','nowClub','nowCLT','topNowClub'].map(k=>tnKv(k)))).map(v=>v||{});const D={S,CH,TR,CS,CLT,CLB};
+  /* الشتا: مين انتقل ولوين (رقم اللاعب ← النادي الجديد)، عشان «وين بيلعب هلّق» تضل صح لحالها */
+  const mv={};NW_L.forEach(([k])=>((TR[k+':w']&&TR[k+':w'].L)||[]).forEach(b=>{(b.i||[]).forEach(p=>{if(p[0]&&b.c)mv[p[0]]={to:nwAC(b.c),fr:p[5]?nwAC(p[5]):''}});(b.o||[]).forEach(p=>{if(p[0]&&p[5]&&!/without|retire|unknown|career|free agent|vereinslos/i.test(p[5])&&!mv[p[0]])mv[p[0]]={to:nwAC(p[5]),fr:b.c?nwAC(b.c):''}})}));
+  return {Q:nwDeck(D),mv,at:Math.max(0,...NW_L.map(([k])=>(S[k]&&S[k].at)||0))}};
 function nwOpen(onBack,opt){let host=document.getElementById('tm-nowseason');if(host)host.remove();host=document.createElement('div');host.id='tm-nowseason';host.style.cssText='position:fixed;inset:0;z-index:2147483646';document.documentElement.appendChild(host);const R=host.attachShadow({mode:'open'});
   const E=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const x in a){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e[x]=a[x];else if(a[x]!=null)e.setAttribute(x,a[x])}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:String(c))});return e};
   const st=E('style');st.textContent=':host{all:initial}*{box-sizing:border-box}.w{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f6f5;color:#16221c;font:16px/1.6 -apple-system,system-ui,"Segoe UI",Tahoma,sans-serif;direction:rtl}'
@@ -149,17 +166,7 @@ function nwOpen(onBack,opt){let host=document.getElementById('tm-nowseason');if(
     s.ta.forEach((x,i)=>{const ci=nwInfo(D.CS[k+':'+x.id]);const co=coachOf(k,x);let t=nwAC(x.c)+'، '+(NW_ORD[x.r-1]||('رقم '+x.r))+(x.p!=null?' بـ'+x.p+' نقطة':'')+'.';if(co.n)t+=' المدرب '+nwAN(co.n)+'.';if(ci&&ci.sc.length)t+=' الهداف '+ci.sc.map(p=>nwAN(p.n)).join(' و ')+' بـ'+nwG(ci.sc[0].g)+'.';if(ci&&ci.as.length)t+=' أكثر صانع '+ci.as.map(p=>nwAN(p.n)).join(' و ')+'.';if(ci&&ci.n10)t+=' رقم 10 '+nwAN(ci.n10.n)+'.';P.push({t,el:cards[i]})});
     try{RD.play(P,{title:'🎧 '+lg[1]})}catch(e){say('⚠️ القارئ: '+(e&&e.message||e),'e')}};
   /* 🎯 اختبرني: أسئلة من نفس البيانات، والغلط بيروح لدفتر الأغلاط */
-  const deck=only=>{const Q=[],seen=new Set();const add=(k,q,a,ty,w)=>{if(q&&a&&!seen.has(k)){seen.add(k);Q.push({k,q,a,ty,w:w||1})}};
-    for(const [k,nm] of NW_L){if(only&&only!==k)continue;const s=D.S[k];if(!s||!s.ta||!s.ta.length)continue;const T=s.ta;
-      add('now:lead:'+k,'مين متصدر '+nm+' هلّق؟',nwAC(T[0].c),'lead',2);if(T.length>3)add('now:last:'+k,'مين آخر '+nm+' هلّق؟',nwAC(T[T.length-1].c),'last');
-      if(s.g&&s.g[0])add('now:top:'+k,'مين هداف '+nm+' هالموسم؟',nwAN(s.g[0].n)+' ('+s.g[0].v+')','top',2);if(s.a&&s.a[0])add('now:topa:'+k,'مين أكثر صانع '+nwB(nm)+' هالموسم؟',nwAN(s.a[0].n)+' ('+s.a[0].v+')','topa');
-      T.forEach(x=>{const cn=nwAC(x.c);const co=coachOf(k,x);if(co.n)add('now:co:'+x.id,'مين مدرب '+cn+' هلّق؟',nwAN(co.n),'co',3);const ci=nwInfo(D.CS[k+':'+x.id]);if(!ci)return;
-        if(ci.sc.length)add('now:sc:'+k+':'+x.id,'مين هداف '+cn+' '+nwB(nm)+' هالموسم؟',ci.sc.map(p=>nwAN(p.n)).join(' و ')+' ('+ci.sc[0].g+')','sc',2);if(ci.as.length)add('now:as:'+k+':'+x.id,'مين أكثر واحد صنع '+nwB(cn)+' '+nwB(nm)+' هالموسم؟',ci.as.map(p=>nwAN(p.n)).join(' و ')+' ('+ci.as[0].a+')','as');
-        if(ci.n10)add('now:n10:'+x.id,'مين لابس رقم 10 '+nwB(cn)+'؟',nwAN(ci.n10.n),'n10');if(ci.gk2)add('now:gk2:'+x.id,'مين الحارس الاحتياط '+nwB(cn)+'؟',nwAN(ci.gk2.n),'gk2')});
-      ((D.CH[k]&&D.CH[k].L)||[]).forEach(c=>{if(c.s&&c.o)add('now:cc:'+c.cid+':'+c.dd,'مين إجا مدرب '+nwLm(nwAC(c.c))+' بدل '+nwAN(c.o.n)+'؟',nwAN(c.s.n),'cc',2)});
-      ['w','s'].forEach(w=>((D.TR[k+':'+w]&&D.TR[k+':'+w].L)||[]).forEach(b=>{const cn=nwAC(b.c);b.i.forEach(p=>{if(p[5]&&nwMV(p[4])>=8e6)add('now:ti:'+p[0],'من وين إجا '+nwAN(p[1])+' '+nwLm(cn)+(w==='w'?' بالشتا؟':' بالصيف؟'),nwAC(p[5]),'tr',w==='w'?2:1)});b.o.forEach(p=>{if(p[5]&&nwMV(p[4])>=8e6)add('now:to:'+p[0],'لوين راح '+nwAN(p[1])+' من '+cn+(w==='w'?' بالشتا؟':' بالصيف؟'),nwAC(p[5]),'tr',w==='w'?2:1)})}))}
-    if(!only||only==='CL')((D.CLT&&D.CLT.L)||[]).forEach(x=>{const ci=nwInfo(D.CS['CL:'+x.id]);if(ci&&ci.sc.length)add('now:sc:CL:'+x.id,'مين هداف '+nwAC(x.c)+' بالأبطال هالموسم؟',ci.sc.map(p=>nwAN(p.n)).join(' و ')+' ('+ci.sc[0].g+')','clsc',2)});
-    return Q};
+  const deck=only=>nwDeck(D,only);
   const quiz=async only=>{const Q0=deck(only);if(!Q0.length){say('لسا ما في بيانات كفاية — اكبس «🔄 حدّث» أول','e');return}let M={};try{(window.__TMMISS?await window.__TMMISS.list():[]).forEach(x=>{M[x.key]=x})}catch(e){}
     const pick=(A,n)=>A.map(x=>({x,r:Math.pow(Math.random(),1/((x.w||1)*(M[x.k]&&!M[x.k].done?3:1)))})).sort((a,b)=>b.r-a.r).slice(0,n).map(o=>o.x);
     let Q=pick(Q0,15),i=0,ok=0,streak=0,best=0;const wrong=[];const ov=E('div',{class:'qz'});const bx=E('div',{class:'qb'});ov.append(bx);wrap.append(ov);

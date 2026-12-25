@@ -19,7 +19,7 @@ async function due(){const L=await list();const now=Date.now();return L.filter(x
 window.__TMMISSQ=(key,ok,qa)=>{try{if(ok)return hit(key,true);const o=typeof qa==='function'?qa():qa;return add(key,Object.assign({src:'🎯 تحدي 30'},o||{}))}catch(e){}};
 window.__TMMISS={add,hit,done,list,due,STEP,reload:()=>{C=null}};
 
-const SRC_ORD=['⚡ الموسم الحالي','🎯 تحدي 30','🧠 مسار الحفظ','🧠 اختبار البطولة'];
+const SRC_ORD=['🎯 التدريب اليومي','⚡ الموسم الحالي','🎯 تحدي 30','🧠 مسار الحفظ','🧠 اختبار البطولة'];
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const when=t=>{if(!t)return '';const d=Math.round((dayStart(t)-dayStart(Date.now()))/DAY);return d<=0?'اليوم':d===1?'بكرا':d===2?'بعد بكرا':new Date(t).getDate()+'/'+(new Date(t).getMonth()+1)};
 const nT=n=>n===1?'مرة':n===2?'مرتين':n+' مرات';

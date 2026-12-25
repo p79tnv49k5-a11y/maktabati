@@ -893,6 +893,8 @@ rep("function qH(q){return H('div',{class:'qq'},","function qRef(q,el){try{el.da
 rep("H('span',null,'مواجهة مميزة')):null,rich(q.q))}","H('span',null,'مواجهة مميزة')):null,rich(q.q)))}")
 rep("if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};upd();return b}","if(ST.bad[q.i])delete ST.bad[q.i];else ST.bad[q.i]={at:Date.now(),q:String(q.q||'').slice(0,160),a:String(q.a||'').slice(0,80),c:q.c||''};persist();upd()};qRef(q,b);upd();return b}")
 rep("if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\nif (autoC[n] == null) {","if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\ntry{window.__TMANQ&&window.__TMANQ(n)}catch(e){}\nif (autoC[n] == null) {")
+# ===== 🎯 التدريب اليومي: «المنهاج» (mj_data.js من tools/mj/gen_mj.py) + الشاشة (coach.js) (25/12) =====
+s=s+'\n'+open('mod/mj_data.js',encoding='utf8').read()+'\n'+open('mod/coach.js',encoding='utf8').read()
 s=s+'\n'+open('mod/notes_done.js',encoding='utf8').read()+'\nwindow.__TMBUILD='+__import__('json').dumps(__import__('time').strftime('%Y-%m-%d %H:%M',__import__('time').gmtime()))+';\n'+open('mod/help.js',encoding='utf8').read()
 
 # ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====

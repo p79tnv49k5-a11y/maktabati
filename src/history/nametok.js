@@ -1153,7 +1153,7 @@ const w=function(n,ct){n=String(n||'').replace(/\s+/g,' ').trim();if(!n||has(n))
 w.key=C0.key;w.has=C0.has;window.__CLUBAR=w}
 window.__TMARFX=function(n){n=String(n||'').trim();if(!n)return '';
 // علامات لزقت بالاسم من تشكيلات قديمة: «★باتيستوتا»، «مارادوناC» (كابتن)، «Andrew Robertsonأندرو روبرتسون»
-if(/[★☆]|C$|[A-Za-z][ء-ي]/.test(n)){if(has(n)){const q=n.replace(/[★☆]/g,'').replace(/([ء-ي])C$/,'$1').replace(/^[^ء-ي]*[A-Za-z](?=[ء-ي]{3})/,'').trim();if(q!==n&&q&&!/[A-Za-z]/.test(q))return q}else n=n.replace(/[★☆]/g,'').replace(/([a-zà-ž])C$/,'$1').trim()}
+if(/[★☆]|C$|[A-Za-z][ء-ي]/.test(n)){if(has(n)){const q=n.replace(/[★☆]/g,'').replace(/([ء-ي])C$/,'$1').replace(/^[^ء-ي]*[A-Za-z](?=[ء-ي]{3})/,'').trim();if(q!==n&&q&&!/[A-Za-z]/.test(q))return q}else{const q=n.replace(/[★☆]/g,'').replace(/([a-zà-ž])C$/,'$1').trim();if(q!==n&&q)return window.__TMARFX(q)||(window.__TMARN&&window.__TMARN(q))||(window.__TMAUTOAR&&window.__TMAUTOAR(q))||''}}
 const F=window.__TMARFIX||{};if(Object.prototype.hasOwnProperty.call(F,n)&&F[n])return F[n];const U=window.__TMUCF;if(U&&U[n])return U[n];
 const now=Date.now();if(!N||F0!==F||now-ct>400){ct=now;const ks=Object.keys(F);if(ks.length!==CN||F0!==F){CN=ks.length;F0=F;C=new Map();N=new Map();ks.forEach(k=>{const z=nf(k);if(z&&!N.has(z))N.set(z,F[k])})}}
 let r=C.get(n);if(r!==undefined)return r;C.set(n,'');r='';try{r=N.get(nf(n))||'';

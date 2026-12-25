@@ -88,7 +88,7 @@ function startStrip(V){V=V||{};const d=document.createElement('div');d.className
   const B=(ic,t,sub,fn)=>{const b=document.createElement('button');b.className='tmb';b.type='button';b.append(ic+' '+t);const s=document.createElement('small');s.textContent=sub;b.append(s);b.onclick=fn;return b};
   const run=(fn)=>()=>{try{V.hide&&V.hide();fn(()=>{V.show&&V.show()})}catch(e){V.show&&V.show()}};
   const g=document.createElement('div');g.className='tmg';
-  const bT=B('🎯','تدرّب','جلسة اليوم',run(b=>window.__TMLEARN?window.__TMLEARN(b):b()));
+  const bT=B('🎯','تدرّب','كبسة وبتمشي',run(b=>window.__TMCOACH?window.__TMCOACH(b):window.__TMLEARN?window.__TMLEARN(b):b()));
   const bR=B('📝','راجع','دفتر الأغلاط',run(b=>window.__TMMISSOPEN?window.__TMMISSOPEN(b):b()));
   const bD=B('🔎','دوّر','بكل المكتبة',run(b=>window.__TMPSEARCH?window.__TMPSEARCH(b):b()));
   const bJ=B('📥','اجمع','الموسم الحالي',run(b=>window.__TMNOW?window.__TMNOW(b,{run:true}):b()));

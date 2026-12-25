@@ -381,6 +381,6 @@ function lnOpen(onBack,start){let host=document.getElementById('tm-learn');if(ho
         E('div',{class:'row',style:'margin-top:12px'},S?E('button',{class:'p',onclick:()=>S.next()},'⏭ التالي'):E('button',{class:'p',onclick:()=>home()},'🏠 المسار'),E('button',{onclick:()=>readView(u,S,head)},'📖 اقرأها مرة ثانية'),E('span',{class:'kb'},'(Enter)'))].filter(Boolean));
       keyH=e=>{if(e.code==='Enter'){S?S.next():home();return true}};scroll()};
     draw();scroll()}
-  body.append(E('div',{class:'mut',style:'padding:20px'},'⏳ بجهّز المسار…'));if(start==='free'){load().then(()=>free()).catch(()=>free())}else home()}
+  body.append(E('div',{class:'mut',style:'padding:20px'},'⏳ بجهّز المسار…'));if(start==='free'){load().then(()=>free()).catch(()=>free())}else if(start==='auc'){load().then(()=>auction()).catch(()=>home())}else home()}
 try{window.__TMANGQA=lnStoryQA;window.__TMLEARN=lnOpen;window.__TMFREE=()=>lnOpen(null,'free');window.__TMLEARNX={units:()=>{LNU=null;return lnUnits()},items:unitItems,grade:lnGrade}}catch(e){}
 })();
