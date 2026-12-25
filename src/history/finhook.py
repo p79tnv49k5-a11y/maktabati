@@ -470,6 +470,54 @@ def cups(x):
     x.rep("split(/(⟦[^⟧]*⟧)/).forEach(p=>{if(!p)return;if(p[0]==='⟦'){const n=p.slice(1,-1);if(n[0]==='^')", "split(/(⟦[^⟧]*⟧)/).forEach(p=>{if(!p)return;if(p[0]!=='⟦'&&window.__TMCN)p=window.__TMCN(p);if(!p)return;if(p[0]==='⟦'){const n=p.slice(1,-1);if(n[0]==='^')")
 
 
+AUTO = r"""/* 🔄 الأسئلة بتتجهّز لحالها بالخلفية (25/12): إذا البنك من نسخة قديمة، أو في بيانات جديدة ومرّ يوم. القديم بيضل شغال لحد ما يخلص الجديد.
+   إذا الصفحة سكّرت مرتين وقت التجهيز، بيوقف وبيترك الزر (عشان الآيفون ما يعلق). أول مرة بالمرة: هو بيكبس. */
+let ABP=null,ABM=0;const ABL=new Set();
+async function autoBuild(){if(ABP)return ABP.p;let M=null;try{M=await kv('kv','meta')}catch(e){}if(!M||!Array.isArray(M.decks))return;
+  let why='';if(M.v!==Q30V)why='v'+Q30V;else if(Date.now()-(+M.at||0)>DAY){try{if((await signature())!==M.sig)why='d'+Math.floor(Date.now()/DAY)}catch(e){}}if(!why||ABP||ABM)return;
+  let A={};try{A=JSON.parse(localStorage.getItem('tmQAuto')||'{}')||{}}catch(e){}const n=A.w===why?+A.n||0:0;if(n>=2)return;try{localStorage.setItem('tmQAuto',JSON.stringify({w:why,n:n+1}))}catch(e){}
+  const o=ABP={t:'⏳ بجهّز أسئلتك…'},say=(t,z)=>{o.t=t;ABL.forEach(f=>{try{f(t,z)}catch(e){}})};
+  o.p=(async()=>{let z=2;try{if(!ROOT){await loadState();await imgKeys().catch(()=>{});await natnLoad().catch(()=>{});try{const L=await kv('kv','learnAr');if(L){const m=arMaps();for(const x in L)if(!m[x])m[x]=L[x]}}catch(e){}}
+    const m=await build(say);ALLQ=null;META=m;try{localStorage.removeItem('tmQAuto')}catch(e){}z=1}catch(e){}ABP=null;say(z===1?'✅ الأسئلة جاهزة':'',z)})();say(o.t);return o.p}
+function abCard(){const t=H('div',{class:'mut',style:'line-height:1.8'},ABP?ABP.t:''),c=H('div',{class:'card abp',style:'background:#eaf4ff;border-color:#a9cdf0'},H('h3',null,'🔄 بجهّز أسئلتك لحالي'),t,H('div',{class:'mut',style:'line-height:1.8'},'كمّل عادي، بس أخلص بتتبدّل الأسئلة لحالها وتقدّمك ما بيروح.'));
+  const f=(x,z)=>{if(!z){t.textContent=x;return}ABL.delete(f);if(c.isConnected)home()};ABL.add(f);return c}
+window.__TMQAB={on:()=>!!ABP,sub:f=>{ABL.add(f);if(ABP)f(ABP.t);return()=>ABL.delete(f)},run:autoBuild};
+setTimeout(()=>{autoBuild().catch(()=>{})},8000);
+"""
+
+
+CONF = r"""/* نفس السؤال بالضبط وجوابه مختلف (لاعبين بنفس الاسم، أو مصدرين) ← ما بينسأل. نفس السؤال ونفس الجواب ← بيضل واحد */
+async function qConf(B){const W4=q=>T(q.q).replace(/^مين (?:فاز ب|أخذ |بطل )/,'W ').replace(/^مين هدّ?اف(?:ين)? ب?/,'K ')+'|'+T(q.t),fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0};
+  const S1=new Set(),S2=new Set();let t=performance.now(),n=0;const rest=async()=>{if(performance.now()-t>50){await sleep(0);t=performance.now()}};
+  for(const o of B.D.values()){for(const q of o.qs||[]){if(q.k!=='b')continue;const h=fnv(W4(q));if(S1.has(h))S2.add(h);else S1.add(h)}await rest()}S1.clear();
+  const M=new Map();for(const o of B.D.values()){for(const q of o.qs||[]){if(q.k!=='b')continue;const k=W4(q);if(!S2.has(fnv(k)))continue;const L=M.get(k);if(L)L.push([o,q]);else M.set(k,[[o,q]])}await rest()}
+  const bad=new Map(),del=([o,q])=>{if(EDKEEP.has(String(q.i)))return;if(!bad.has(o))bad.set(o,new Set());bad.get(o).add(q)},f1=s=>s.split(' ')[0].slice(0,4);
+  M.forEach((L,k)=>{if(L.length<2)return;const A=L.map(x=>askNm(plain(x[1].a))),same=A.every(a=>a===A[0]||a.includes(A[0])||A[0].includes(a)||(f1(a).length>3&&f1(a)===f1(A[0])));if(same||/^[WK] /.test(k))L.slice(1).forEach(del);else L.forEach(del)});
+  bad.forEach((S,o)=>{const x=o.qs.length;o.qs=o.qs.filter(q=>!S.has(q));n+=x-o.qs.length});return n}
+"""
+
+
+def auto(x):
+    """🔄 تحديث الأسئلة لحاله، ونفس النادي بمفتاح واحد، وأسماء البطولات عربي بس"""
+    x.free('ABP', 'ABM', 'ABL', 'autoBuild', 'abCard', 'ckey0', 'CN0')
+    x.rep("async function rebuild(head){", AUTO + "async function rebuild(head){")
+    x.rep("try{ALLQ=null;META=await build(t=>{log.textContent=t});home()}", "if(ABP){const f=t=>{log.textContent=t};ABL.add(f);f(ABP.t);await ABP.p;ABL.delete(f);if(META&&META.v===Q30V){home();return}}\n  try{ALLQ=null;ABM=1;try{META=await build(t=>{log.textContent=t})}finally{ABM=0}home()}")
+    x.rep("if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea", "if(ABP)w.append(abCard());else if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea")
+    x.rep("انصلح غلط كبير: مباريات كؤوس قديمة كان فيها لاعبين من زمن ثاني (زي غريزمان بمباراة سنة 1925)، وطلعت منها أسئلة غلط. جهّزها من جديد مرة وحدة، وتقدّمك ما بيروح.", "في تصليحات جديدة على الأسئلة. بتتجهّز لحالها أول ما تفتح المكتبة؛ وإذا ضل هالكرت ظاهر، اكبس الزر مرة وحدة. تقدّمك ما بيروح.")
+    x.rep("🆕 في بيانات جديدة من آخر مرة — اكبس «🔄 حدّث الأسئلة»", "🆕 في بيانات جديدة من آخر مرة. بتتجهّز لحالها مرة باليوم، أو اكبس «🔄 حدّث الأسئلة» إذا مستعجل")
+    x.rep("function ckey(n){let s=T(n);", "function ckey(n){const k=ckey0(n);return (window.__TMCKA&&window.__TMCKA[k])||k}\nfunction ckey0(n){let s=T(n);")
+    x.rep("META.decks=out;META._norm=1}", "META.decks=out;if(window.__TMCN)out.forEach(d=>{const c=window.__TMCN(d.name);if(c&&c!==d.name){CN0.set(c,d.name);d.name0=d.name;d.name=c}});META._norm=1}\nconst CN0=new Map();")
+    x.rep("function dcat(n){", "function dcat(n){n=CN0.get(n)||n;")
+    x.free('qConf', 'YTH0')
+    x.rep("async function build(prog){const B=Bank();", CONF + "async function build(prog){const B=Bank();")
+    x.rep("   PFULL=null;mark('save');", "   try{st.conf=await qConf(B)}catch(e){}\n   PFULL=null;mark('save');")
+    # فرق الشباب والرديف («كراسنودار 2»، «Jgd.»، «Y17») برّا المسيرات، و«فيليم 2» نادي عادي
+    x.rep(r"const YOUTH=/\b(u-?\s?\d{2}|ii|iii|b|c|youth|jugend|juvenil|primavera|reserves?|academy|amateure?|sub-?\d{2}|yth|jong|castilla|atl[eé]tico b)\b/i;",
+          r"const YTH0=/\b(u-?\s?\d{2}|iii|youth|jugend|juvenil|primavera|reserves?|res|academy|amateure?|am|sub-?\d{2}|yth|jgd|jug|jong|castilla|y-?\d{2})\b|\b(ii|b|c|[234]|acad\.?)$/i,YOUTH={test:t=>{t=String(t||'').trim();return YTH0.test(t)&&!/^(willem ii|b ?\d{2,4})$/i.test(t)}};")
+    x.rep("function plain(txt){return String(txt||'')", "function plain(txt){return (window.__TMCN||String)(String(txt||''))")
+    x.rep("const CTRY={'England':", "const CTRY={'Guernsey':'غيرنزي','England':")
+
+
 def apply(s):
     x = Src(s)
     q30(x)
@@ -484,4 +532,5 @@ def apply(s):
     words(x)
     hist(x)
     cups(x)
+    auto(x)
     return x.s

@@ -150,7 +150,7 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
   const commit=()=>{if(!PEND)return;const p=PEND;PEND=null;sayBook(p.it,p.ok,qText(p.it),p.a||aText(p.it))};
   const away=fn=>()=>{commit();host.style.display='none';clearKey();try{fn(()=>{host.style.display='';home()})}catch(e){host.style.display='';home()}};const clearKey=()=>{KEY=null;TON=false};
   const bgChip=E('div',{class:'row',style:'margin-bottom:12px'});let HOME=false;
-  const bgFill=()=>{const on=bgOn();bgChip.replaceChildren(...[E('button',{class:'lk',onclick:ear},'🎧 بدون إيدين'),on&&BG?E('button',{class:'lk',onclick:()=>{W.__TMNOWBG.stop();toast('⏹ بوقّف بعد الصفحة الحالية')}},'⚡ '+BG.t.replace(/^⏳\s*/,'')+' ⏹'):BG&&BG.r==='err'&&BG.e?E('button',{class:'lk hot',onclick:()=>{BG=null;bgRun()}},BG.e+' ↻'):NNEED?E('button',{class:'lk hot',onclick:()=>{PF={auto:1,at:Date.now()};kv('coachPref',PF);bgRun();toast('⚡ ماشي بالخلفية، كمّل تدريب')}},NNEED):null].filter(Boolean))};
+  const bgFill=()=>{const on=bgOn();bgChip.replaceChildren(...[E('button',{class:'lk',onclick:ear},'🎧 بدون إيدين'),on&&BG?E('button',{class:'lk',onclick:()=>{W.__TMNOWBG.stop();PF={auto:0,at:Date.now()};kv('coachPref',PF);toast('⏹ بوقّف بعد الصفحة الحالية')}},'⚡ '+BG.t.replace(/^⏳\s*/,'')+' ⏹'):BG&&BG.r==='err'&&BG.e?E('button',{class:'lk hot',onclick:()=>{BG=null;bgRun()}},BG.e+' ↻'):NNEED?E('button',{class:'lk hot',onclick:()=>{PF={auto:1,at:Date.now()};kv('coachPref',PF);bgRun();toast('⚡ ماشي بالخلفية، كمّل تدريب')}},NNEED):null].filter(Boolean))};
   BGD=r=>{if(!host.isConnected)return;const i=R.querySelector('.bgi');if(i)i.classList.toggle('on',bgOn());if(r==='ok')toast('⚡ هالموسم تحدّث');else if(r==='err'&&BG&&BG.e&&!HOME)toast('⚠️ تحديث هالموسم وقف، شوف الشاشة الأولى');if(HOME){if(r&&!CUR)home();else bgFill()}};
 
   /* الزر العائم 🛟📷 بيغطي زر «عرفتها» بالكرت، فبيختفي هناك (و🛟 موجود تحت الكرت) */
@@ -173,7 +173,7 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
     wrap.replaceChildren(E('div',{class:'top'},E('h1',null,'🎯 التدريب'),E('button',{class:'x',onclick:close},'رجوع ✕')),E('div',{class:'sc'},E('div',{class:'in'},main,nw,E('div',{class:'p'},E('h2',null,'فقرة وحدة بس'),sgs),rd,more)))}
 
   /* ===== الجولة ===== */
-  function start(sg){HOME=false;if(PF.auto&&NNEED&&!bgOn()&&!(BG&&BG.r&&BG.r!=='ok'))bgRun();const q=build(sg);if(!q.length){HOME=!CUR;toast('ما ضل إشي هون اليوم 👏');return}RUN={at:Date.now(),t0:Date.now(),q,i:0,sg:sg||'',ok:0,n:0,pts:0,ms:0,mn:0,bad:[],re:{}};putRun();play(RUN)}
+  function start(sg){HOME=false;if(PF.auto!==0&&NNEED&&!bgOn()&&!(W.__TMQAB&&W.__TMQAB.on())&&!(BG&&BG.r&&BG.r!=='ok'))bgRun();const q=build(sg);if(!q.length){HOME=!CUR;toast('ما ضل إشي هون اليوم 👏');return}RUN={at:Date.now(),t0:Date.now(),q,i:0,sg:sg||'',ok:0,n:0,pts:0,ms:0,mn:0,bad:[],re:{}};putRun();play(RUN)}
   function play(r){HOME=false;CUR=r;UNDO=null;PEND=null;step()}
   function step(){while(CUR.i<CUR.q.length){const it=IT.get(CUR.q[CUR.i]);if(it&&!dead(it))break;CUR.i++}if(CUR.i>=CUR.q.length){fin();return}card(IT.get(CUR.q[CUR.i]))}
   /* تقييم: الحفظ فورًا، والغلط بيرجع بعد 5 كروت (مرتين بالكثير) */
