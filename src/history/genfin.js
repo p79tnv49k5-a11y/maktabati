@@ -63,7 +63,7 @@ function genTitles(A,C,TT,lg){if(!TT||TT_DONE.has(C))return 0;TT_DONE.add(C);con
 /* ---- النهائيات نفسها ----
    النهائي ممكن يكون مباراة، أو ذهاب وإياب، أو إعادة، أو فاصلة. البطل والنتيجة عن النهائي كله (__TMFINS)،
    والأهداف والتشكيلة والملعب باسم المباراة اللي إلها («ذهاب نهائي…») لأن أول مباراة بس محفوظة بالتفصيل. */
-function finYS(F,Y){const s=T(F.season),m=s.match(/^(\d{2}|\d{4})\/(\d{2})$/);if(!m)return String(Y);const e=window.__TMFINY({season:s});return m[1].length===4?s:(e-1)+'/'+m[2]}
+function finYS(F,Y){const s=T(F.season),m=s.match(/^(\d{2}|\d{4})\/(\d{2})$/);if(!m||/إنتركونتيننتال/.test(F._C||''))return String(Y);const e=window.__TMFINY({season:s});return m[1].length===4?s:(e-1)+'/'+m[2]}
 function finImgs(o){Object.values(o.finals||{}).forEach(F=>{if(!F)return;[F.W,F.R].forEach(S=>{if(!S)return;imgPut(S.name,S.logo||(S.id?'https://tmssl.akamaized.net/images/wappen/small/'+S.id+'.png':''),'c');if(S.coach&&S.coachPhoto)imgPut(S.coach,S.coachPhoto,'p');(S.players||[]).forEach(p=>{if(p&&p.photo&&!/default/.test(p.photo))imgPut(p.name,p.photo,'p')})})})}
 function genFinals(B,o,code){const C=T(o.name||code),dk=deckKey(C);finImgs(o);const ALL=Object.values(o.finals||{}).filter(F=>F&&F.W&&F.R);ALL.forEach(F=>{try{Object.defineProperty(F,'_C',{value:C,writable:true,configurable:true,enumerable:false})}catch(e){}});
   const TT=titlesFor(code,C,o),L=(TT?TT.fin:ALL.filter(F=>!F.np)).slice().sort((a,b)=>finEdY(a,C)-finEdY(b,C));

@@ -948,10 +948,16 @@ rep("const q=v===undefined?o.get(k):(v===null?o.delete(k):o.put(v,k));q.onsucces
 rep("const q=db.transaction('kv').objectStore('kv').get('carLive');q.onsuccess=()=>{db.close();fin(q.result||null)}","const q=db.transaction('kv').objectStore('kv').get('carLive');q.onsuccess=()=>{db.close();fin(window.__TMCARF?window.__TMCARF(q.result||null):q.result||null)}")
 s=s+'\n'+open('mod/clubid.js',encoding='utf8').read()
 
+# ===== 🏆 النهائيات والبطل الصحيح وعدد الألقاب وهداف كل موسم (finhook.py، 25/12) =====
+import sys as _sys;_sys.path.insert(0,'.')
+import finhook as _fh
+s=_fh.apply(s)
+_rd=lambda n:open('mod/'+n,encoding='utf8').read()+'\n'
+s=_rd('finties.js')+_rd('finfix.js')+_rd('statfix.js')+_rd('clubrec.js')+s
+
 # ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====
 rep("جونيير مونتانيو (البيرو)","جونيير مونتانيو (كولومبيا)",2)
 rep("برشلونة سجّل 45 هدف بموسم وحد — رقم صمد لـ26 سنة","برشلونة سجّل 45 هدف بموسم واحد — رقم قياسي صمد 26 سنة، لحد ما باريس عادله بـ2025/26")
-import sys as _sys;_sys.path.insert(0,'.')
 import unify as _uni
 _M=_uni.load('unify.txt');_C={};s=_uni.apply(s,_M,_C)
 print('unify',sum(_C.values()),'بـ',len(_C),'اسم')

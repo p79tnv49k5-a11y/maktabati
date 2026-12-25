@@ -79,6 +79,7 @@ const NM={a:['الذهاب','الإياب'],f:['الذهاب','الإياب','ا
 const TG={a:['ذهاب نهائي','إياب نهائي'],f:['ذهاب نهائي','إياب نهائي','المباراة الفاصلة بنهائي'],r:['أول مباراة بنهائي','إعادة نهائي'],r3:['أول مباراة بنهائي','الإعادة الأولى لنهائي','الإعادة الثانية لنهائي']};
 const kn=(k,n)=>k==='r'&&n>2?'r3':k||'a';
 window.__TMLEGN=(k,n)=>NM[kn(k,n)]||NM.a;
+window.__TMFTG=(k,n)=>TG[kn(k,n)]||TG.a;
 window.__TMFINL=F=>{const L=AR(F&&F.legs);if(L.length<2)return[{i:0,t:'نهائي',n:'',l:null}];const k=kn(F.lgk,L.length),N=NM[k]||NM.a,G=TG[k]||TG.a;return L.map((l,i)=>({i:i+1,t:G[i]||'نهائي',n:N[i]||'',l})).filter(x=>!F.lgx||x.i===1)};
 window.__TMFINS=(F,fmt)=>{const f=fmt||((a,b)=>a+'–'+b);if(!F||!F.W)return{s:'',d:'',t:''};const wA=String(F.W.id)===String(F.homeId),o=x=>x?(wA?x:fl(x)):null;const ft=F.ftUnknown?null:o(P2(F.ft)),p=o(P2(F.pens)),L=AR(F.legs),k=F.lgk||'a';
  let s=ft?f(ft[0],ft[1]):'',d='';const pt=p?'ترجيح '+f(p[0],p[1]):F.penT?'بالترجيح':'';
