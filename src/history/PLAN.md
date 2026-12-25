@@ -128,3 +128,11 @@ Full (AFCON/GOLD style), per edition:
   manual card). Q30V is 13. qConf drops a question that has two different answers. clubkey.js: one key per club in Q30.
   Golden shoe rows in awfix.js were compared with https://rsssf.org/miscellaneous/gboot.html.
   Tests: tests/t_easy.js, t_help.js, t_coach.js.
+- 2026-12-25 (evening), memory and PDF. Safari kept reloading the tab because the page used too much memory. Rules: never load the whole question bank, never open a whole saved page.
+  qpool.js: تحدي 30 streams the bank (~305,000 questions) and keeps a light set: every answered or favourite question plus the best per pattern and difficulty. Counts come from the
+  whole bank. Cached in IndexedDB `q30pool`, renewed every 2 days or when the bank changes. plPick/eachDeck read full decks one at a time.
+  snaplight.js: saved pages: data: images become blob URLs (falls back if the CSP blocks them), cards use content-visibility, «كل البطولات» is split once into competitions
+  (IndexedDB `q30snap`) and only the open one is in the page. Both caches do not start with «tm», so backup and sync skip them; deleting them is harmless. The saved originals are never changed.
+  shot.js: the «PDF» button opens the open tool or saved page as a complete static copy in a new tab, with «📄 احفظ PDF». Printing directly from Safari works too (beforeprint).
+  finhook ABT: the automatic question refresh is off on touch devices (it needs too much memory); there the refresh is an optional card. Test: tests/t_light.js.
+  Measured in Chromium at iPhone/iPad size, not on a real device: awards page 1,984 → 552 MB, all finals 1,885 → 309 MB, تحدي 30 heap 488 → 70 MB.

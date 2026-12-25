@@ -25,12 +25,51 @@ function enter(){var root=topRoot();if(!root){alert('افتح الأداة ال�
   var bk=D.createElement('button');bk.type='button';bk.textContent='✕ رجّع';bk.style.cssText='font:inherit;font-weight:800;border:0;background:#1f6b46;color:#fff;border-radius:10px;padding:6px 14px';bk.onclick=leave;
   BAR.append(pr,bk);D.body.insertBefore(BAR,D.body.firstChild);if(BTN)BTN.style.display='none';
   try{scrollTo(0,0)}catch(x){}}
+/* 📄 PDF (25/12): نسخة كاملة من اللي قدامك بتبويب لحالها، بدون كود وبدون صفحة ترانسفيرماركت، فـ«صفحة كاملة» والطباعة بسفاري بيطلعوا كل إشي.
+   بنعلّم العناصر اللي بتتمرّر أو ثابتة (data-pz) قبل النسخ، وبنشيل العلامات بعده. */
+var PZ='[data-pz~=v]{overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important;contain:none!important}[data-pz~=b]{display:block!important}[data-pz~=w]{flex-wrap:wrap!important}[data-pz~=p]{position:static!important;transform:none!important}[data-pz~=x]{display:none!important}'
+ +'*{content-visibility:visible!important;animation:none!important;transition:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}img,tr,button,figure,h2,h3,h4{break-inside:avoid}h2,h3,h4{break-after:avoid}';
+function mark(root,W,H,V){var M=[],w=0;walk(root,function(e){if(e===root||!e.getBoundingClientRect||!e.setAttribute)return;var cs;try{cs=V.getComputedStyle(e)}catch(x){return}if(!cs||cs.display==='none')return;var t='';
+    if(cs.position==='fixed'||cs.position==='sticky')t+=(cs.position==='fixed'&&e.clientWidth<W*.6&&e.clientHeight<H*.6)?' x':' p';else if(cs.position==='absolute'&&e.clientWidth>=W*.8&&e.clientHeight>=H*.5)t+=' p';
+    var sy=/(auto|scroll|hidden)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+8&&e.clientHeight>H*.2,sx=/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+8;
+    if(sy||/ p/.test(t)||(e.clientHeight>=H*.6&&/(flex|grid)/.test(cs.display)&&cs.flexDirection==='column'))t+=' v';
+    if(/flex/.test(cs.display)&&cs.flexDirection==='column'&&e.clientHeight>=H*.6)t+=' b';
+    if(sx){if(/flex/.test(cs.display)&&cs.flexDirection!=='column')t+=' v w';else{t+=' v';if(e.scrollWidth>w)w=e.scrollWidth}}
+    if(t){e.setAttribute('data-pz',t.trim());M.push(e)}
+    if(e.tagName==='INPUT'){if(/checkbox|radio/.test(e.type)){if(e.checked)e.setAttribute('checked','');else e.removeAttribute('checked')}else if(e.type!=='password')e.setAttribute('value',e.value)}else if(e.tagName==='SELECT'){for(var i=0;i<e.options.length;i++){if(i===e.selectedIndex)e.options[i].setAttribute('selected','');else e.options[i].removeAttribute('selected')}}});return{M:M,w:w}}
+function clean(h){return h.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/\sloading=(["'])lazy\1/gi,' loading="eager"').replace(/\son[a-z]+=(?:"[^"]*"|'[^']*')/gi,'')}
+/* نسخة بدون المخفي (نادي ثاني، بطولة ثانية) عشان التبويب الجديد يضل خفيف */
+function live(e){var n=e.cloneNode(false);for(var c=e.firstChild;c;c=c.nextSibling){if(c.nodeType===1&&(c.tagName==='SCRIPT'||c.hidden||(c.style&&c.style.display==='none')))continue;n.appendChild(c.nodeType===1&&c.firstChild?live(c):c.cloneNode(false))}return n}
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function bigFrame(root){var f=null;walk(root,function(e){if(e.tagName!=='IFRAME')return;var r=e.getBoundingClientRect();if(r.width>=innerWidth*.6&&r.height>=innerHeight*.4){try{if(e.contentDocument&&e.contentDocument.body&&e.contentDocument.body.childElementCount)f=e}catch(x){}}});return f}
+function copyTab(){var root=topRoot();if(!root)return false;var w=null;try{w=window.open('','_blank')}catch(x){}if(!w||!w.document)return false;
+  var fr=bigFrame(root),ttl='مكتبتي',bar='<div class="pzbar" dir="rtl"><button type="button" onclick="print()">📄 احفظ PDF</button><span>بعد الكبسة: زر المشاركة ← «احفظ بالملفات». أو صوّر الشاشة واختار «صفحة كاملة» (Full Page).</span><button type="button" class="c" onclick="window.close()">✕ سكّر</button></div>',
+   bcss='.pzbar{all:initial;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#fff8e1;border-bottom:2px solid #c9a227;font:15px -apple-system,system-ui,sans-serif;color:#3b2a00}.pzbar button{font:inherit;font-weight:800;border:0;background:#1f6b46;color:#fff;border-radius:10px;padding:8px 14px}.pzbar .c{background:#fff;color:#3b2a00;border:1px solid #c9a227}@page{margin:8mm}@media print{.pzbar{display:none!important}*{box-shadow:none!important;text-shadow:none!important}}html,body{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;position:static!important}';
+  var d=w.document;try{
+   if(fr){var fd=fr.contentDocument,V=fr.contentWindow,k=mark(fd.documentElement,fr.clientWidth,Math.min(fr.clientHeight,innerHeight),V),H;try{ttl=fd.title||ttl;H=clean(live(fd.documentElement).outerHTML)}finally{k.M.forEach(function(e){e.removeAttribute('data-pz')})}
+    var W=Math.max(fr.clientWidth,k.w?k.w+24:0),css='<meta name="viewport" content="width='+Math.round(W)+'"><style>'+PZ+bcss+'</style>';H=H.replace(/<meta[^>]*name=["']?viewport[^>]*>/gi,'').replace(/<\/head>/i,function(){return css+'</head>'}).replace(/<body[^>]*>/i,function(m){return m+bar});
+    d.open();d.write('<!DOCTYPE html>'+H);d.close()}
+   else{var SR=root.shadowRoot||root,k2=mark(root,innerWidth,innerHeight,window),X,hs;try{X=clean(SR.innerHTML)}finally{k2.M.forEach(function(e){e.removeAttribute('data-pz')})}
+    var W2=Math.max(innerWidth,k2.w?k2.w+24:0),cs=getComputedStyle(root);
+    d.open();d.write('<!DOCTYPE html><html dir="'+(root.getAttribute('dir')||D.documentElement.dir||'rtl')+'" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width='+Math.round(W2)+'"><title>'+esc(ttl)+'</title><style>'+bcss+'body{margin:0}</style></head><body>'+bar+'<div id="pzh"></div></body></html>');d.close();
+    var h=d.getElementById('pzh');h.id=root.id||'pzh';h.className=root.className||'';h.dir=root.getAttribute('dir')||'rtl';h.style.cssText='position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;transform:none!important;z-index:auto!important;background:'+cs.backgroundColor;
+    if(root.shadowRoot){var sh=h.attachShadow({mode:'open'});sh.innerHTML=X+'<style>'+PZ+'</style>'}else{D.querySelectorAll('style').forEach(function(z){if(z.textContent.length<4e5)d.head.appendChild(d.importNode(z,true))});h.innerHTML=X;var z2=d.createElement('style');z2.textContent=PZ;d.head.appendChild(z2)}}
+  }catch(x){try{w.close()}catch(y){}return false}return true}
+function go(){if(!topRoot()){alert('افتح الأداة اللي بدك تحفظها أول');return}
+  /* قائمة أطول من هيك (زي كل مسيرات دوري كامل) بتعلّق الآيباد: إذا في نادي مختار بناخده لحاله، وإلا بنسأل */
+  var fr=bigFrame(topRoot()),d=null,h=0;try{d=fr&&fr.contentDocument;h=d?d.documentElement.scrollHeight:0}catch(x){}
+  if(h>120000){var g=d.getElementById('snGrp'),o=d.getElementById('snOne');
+    if(g&&o&&g.value!==''&&!o.checked){var V=fr.contentWindow,y=V.scrollY,ok;o.checked=true;if(o.onchange)o.onchange();try{ok=copyTab()}finally{o.checked=false;if(o.onchange)o.onchange();V.scrollTo(0,y)}if(ok)return}
+    if(!confirm('القائمة طويلة كثير، وممكن الجهاز يعلّق.'+(g&&o&&g.value===''?' أريح إلك تختار نادي واحد من «ابدأ من: كل الفرق» فوق، وبعدها تكبس PDF.':'')+'\n\nبدك تكمّل على كل حال؟'))return}
+  if(!copyTab())enter()}
 function leave(){if(!SAVED)return;for(var i=SAVED.length-1;i>=0;i--){var e=SAVED[i][0],s=SAVED[i][1];try{if(s==null)e.removeAttribute('style');else e.setAttribute('style',s)}catch(x){}}SAVED=null;if(BAR){BAR.remove();BAR=null}tick()}
 function tick(){if(!D.body)return;if(SAVED)return;var r=topRoot();if(!BTN){BTN=D.createElement('div');BTN.id='tm-fab';BTN.style.cssText='position:fixed;left:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:2147483647;display:none;flex-direction:column;gap:9px';
-    var mk=function(t,lb,bg,fn){var b=D.createElement('button');b.type='button';b.textContent=t;b.title=lb;b.setAttribute('aria-label',lb);b.style.cssText='width:44px;height:44px;border-radius:999px;border:1px solid #c9a227;background:'+bg+';font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:0;margin:0;cursor:pointer';b.onclick=fn;return b};
+    var mk=function(t,lb,bg,fn){var b=D.createElement('button');b.type='button';b.textContent=t;b.title=lb;b.setAttribute('aria-label',lb);b.style.cssText='width:44px;height:44px;border-radius:999px;border:1px solid #c9a227;background:'+bg+';font-size:'+(t==='PDF'?'13px;font-weight:900;color:#3b2a00;font-family:-apple-system,system-ui,sans-serif':'21px')+';line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:0;margin:0;cursor:pointer';b.onclick=fn;return b};
     /* ✏️ ساعدني (help.js): اكبس على الغلط وبتكمّل */
-    BTN.append(mk('✏️','شفت غلط؟ اكبس هون وبعدها على الغلط','rgba(255,213,74,.97)',function(){try{window.__TMHELP&&window.__TMHELP()}catch(x){}}),mk('📷','لقطة شاشة كاملة للأداة','rgba(255,248,225,.96)',enter))}
+    BTN.append(mk('✏️','شفت غلط؟ اكبس هون وبعدها على الغلط','rgba(255,213,74,.97)',function(){try{window.__TMHELP&&window.__TMHELP()}catch(x){}}),mk('PDF','احفظ كل اللي قدامك PDF كامل','rgba(255,248,225,.96)',go))}
   if(D.documentElement.lastElementChild!==BTN)D.documentElement.appendChild(BTN);BTN.style.display=r&&!window.__TMHELPON&&!(r.dataset&&r.dataset.fab==='0')?'flex':'none'}
-window.__TMSHOTGO=enter;window.__TMTOPROOT=topRoot;window.__TMFABT=function(){try{tick()}catch(e){}};window.__TMSHOTBACK=leave;
+window.__TMSHOTGO=enter;window.__TMPDF=go;
+/* مشاركة ← طباعة من سفاري دغري: الأداة بتتحوّل لصفحة عادية لحالها، وبترجع مع أول لمسة بعدها */
+var AP=0;addEventListener('beforeprint',function(){try{if(!SAVED&&topRoot()){enter();AP=1}if(BAR)BAR.style.display='none'}catch(e){}});addEventListener('afterprint',function(){if(BAR&&!AP)BAR.style.display='flex';if(!AP)return;var f=function(){removeEventListener('pointerdown',f,true);if(AP){AP=0;leave()}};setTimeout(function(){addEventListener('pointerdown',f,true)},600)});window.__TMTOPROOT=topRoot;window.__TMFABT=function(){try{tick()}catch(e){}};window.__TMSHOTBACK=leave;
 setInterval(function(){try{tick()}catch(e){}},1500);
 }catch(e){}})();

@@ -488,6 +488,54 @@ setTimeout(()=>{autoBuild().catch(()=>{})},8000);
 """
 
 
+def qpool(x):
+    """🪶 تحدي 30 بدون ما يحمّل البنك كله بالذاكرة (qpool.js)"""
+    rep = x.rep
+    x.free('PBASE', 'PLP', 'PLI', 'PLX', 'PLT', 'PLS', 'plDb', 'plKv', 'plIds', 'plOk', 'eachDeck', 'plTop', 'plScan', 'plFresh', 'plLoad', 'plRenew', 'plSee', 'plPick')
+    rep("if(!ALLQ){const ids=META?META.decks.flatMap(d=>d.dids||[d.id]):[];ALLQ=await bankOf(ids)}return ALLQ.filter(okq)}",
+        "if(!ALLQ){if(!META)return [];const c=await plLoad();ALLQ=c.qs.concat(SAVEDQ||[])}return ALLQ.filter(okq)}\n" + rd('qpool.js'))
+    rep("function qRef(q,el){try{", "function qRef(q,el){try{plSee(q);")
+    # التركيز على باب، وقصة السؤال، والبحث: بيقروا اللي بدهم ياه بس
+    rep("const DM=simDeckMap();const set=new Set(names);const qs=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i)&&DM[q.d]&&set.has(DM[q.d].name));",
+        "const qs=await plPick(names,q=>q.k==='b'&&!isMeh(q.i));")
+    rep("const all=d?await bankOf([d]):await pool(null,{});const s=all.find(q=>q.k==='s'&&q.g===g);if(!s)return;",
+        "let s=null;await eachDeck(qs=>{s=qs.find(q=>q.k==='s'&&q.g===g)||null;return !s},d?[d]:null);if(!s)return;")
+    rep("const all=await pool(null,{});const L=all.filter(q=>{const tx=anorm(plain(q.q+' '+(q.a||'')+' '+(q.L||[]).join(' ')+' '+(q.P||'')));return ws.every(w=>tx.includes(w))}).slice(0,60);",
+        "const L=[];if(ws.length)await eachDeck(qs=>{for(const q of qs){if(!plOk(q))continue;const tx=anorm(plain(q.q+' '+(q.a||'')+' '+(q.L||[]).join(' ')+' '+(q.P||'')));if(ws.every(w=>tx.includes(w))){L.push(q);if(L.length>=60)return false}}});")
+    # خريطة التغطية: الأعداد من البنك كله، والأسئلة اللي جاوبتها من المجموعة
+    rep("function mapCell(L){const n=L.length;", "function mapCell(L){const n=L.n||L.length;")
+    rep("const all=(await pool(null,{})).filter(q=>q.k==='b'&&!isMeh(q.i));const DM=simDeckMap();const rows=new Map();",
+        "const PB=await plLoad(),CN=JSON.parse(JSON.stringify(PB.cnt||{}));(SAVEDQ||[]).forEach(q=>{if(q.k!=='b')return;const c=CN['🔖 مسيرات حفظتها']||(CN['🔖 مسيرات حفظتها']={}),k=simDec(q.y)||'—';c[k]=(c[k]||0)+1});const all=(await pool(null,{})).filter(q=>q.k==='b'&&SRS[q.i]);const DM=simDeckMap();const rows=new Map();all.n=0;"
+        "for(const nm in CN){const r={nm,all:[],by:{}};r.all.n=0;for(const dc in CN[nm]){const L=r.by[dc]=[];L.n=CN[nm][dc];L.nm=nm;L.dc=dc;r.all.n+=L.n}r.all.nm=nm;all.n+=r.all.n;rows.set(nm,r)}")
+    rep(".sort((a,b)=>b.all.length-a.all.length);\n  const ICON=", ".sort((a,b)=>(b.all.n||b.all.length)-(a.all.n||a.all.length));\n  const ICON=")
+    rep("const cell=(L,lbl)=>{if(!L||!L.length)return", "const cell=(L,lbl)=>{if(!L||!(L.n||L.length))return")
+    rep("onclick:()=>{S.P.remove();startBell(L,{n:15})}},H('span',null,ICON[c.col])", "onclick:async()=>{S.P.remove();const Q=L.nm?await plPick([L.nm],q=>q.k==='b'&&!isMeh(q.i)&&(!L.dc||(simDec(q.y)||'—')===L.dc)):L;if(!Q.length){alertBox('ما في أسئلة جرس هون');return}startBell(Q,{n:15})}},H('span',null,ICON[c.col])")
+    rep("if(L&&L.length)cnt[mapCell(L).col]++", "if(L&&(L.n||L.length))cnt[mapCell(L).col]++")
+    rep("H('small',null,r.all.length+' سؤال')),cols.map(dc=>cell(", "H('small',null,(r.all.n||r.all.length)+' سؤال')),cols.map(dc=>cell(")
+    # بطاقة الأنماط: العدد الحقيقي
+    rep("H('small',null,L.length?L.length+' سؤال · '+got+' حافظهم':", "H('small',null,L.length?((PBASE&&PBASE.pat&&PBASE.pat[p])||L.length)+' سؤال · '+got+' حافظهم':")
+
+
+def snaplight(x):
+    """🪶 النسخ المحفوظة (مسيرات، لاعبين، نهائيات، جوائز) بتنفتح خفيفة (snaplight.js)"""
+    rep = x.rep
+    x.free('SNU', 'SNOK', 'snFree', 'snUrl', 'snBytes', 'snType', 'snBlobOk', 'snSlim', 'SNCV', 'snCv', 'snDb', 'snReq', 'SNMK', 'snSplit', 'snPart')
+    rep("async function unzipBuf(buf){", rd('snaplight.js') + "async function unzipBuf(buf){")
+    # بدون نسخة ثانية جاهزة للتنزيل: بتتجهّز لما يكبس ⬇
+    rep("dl.onclick=()=>{if(X){saveBlob(X,fname(m));X=null;dl.textContent='⬇';dl.classList.remove('p')}};",
+        "dl.onclick=async()=>{if(X){saveBlob(X,fname(m));X=null;dl.textContent='⬇ HTML';dl.classList.remove('p');return}dl.textContent='⏳';try{X=new Blob([dlHtml(await get(m.id),m.tool)],{type:'text/html'});dl.textContent='✅ جاهز، اكبس';dl.classList.add('p')}catch(e){dl.textContent='⚠️'}};")
+    rep("let html;try{html=await get(m.id)}catch(e){fr.replaceChildren(el('div',{class:'empty'},'⚠️ '+e.message));return}",
+        "snFree();let html,LZ=null;try{if(m.tool==='fin'&&+m.size>4e7)LZ=await snSplit(m,n=>{fr.replaceChildren(el('div',{class:'empty'},'⏳ أول مرة بس: بقسّم النسخة على بطولات عشان تنفتح بسرعة… '+n))}).catch(()=>null);html=LZ?LZ.html:await get(m.id)}catch(e){fr.replaceChildren(el('div',{class:'empty'},'⚠️ '+e.message));return}")
+    rep("X=new Blob([dlHtml(html,m.tool)],{type:'text/html'});dl.textContent='⬇ HTML';", "dl.textContent='⬇ HTML';")
+    rep("if(d.__tmNav)return;d.__tmNav=1;", "if(d.__tmNav)return;d.__tmNav=1;if(LZ)d.__lz=i=>snPart(m.id,i);")
+    rep("ifr.srcdoc=strip(html);fr.replaceChildren(ifr);", "ifr.srcdoc=snCv(await snSlim(strip(html)));html=null;fr.replaceChildren(ifr);")
+    # النهائيات بطولة بطولة
+    rep("if(k!=i&&done[k]&&w.querySelector('template')){var bb=w.querySelector('.fnbody');if(bb)bb.innerHTML='';done[k]=0}});if(!done[i]){done[i]=1;var w=W[i],t=w.querySelector('template'),b=w.querySelector('.fnbody');",
+        "if(k!=i&&done[k]&&w.hasAttribute('data-lz')){w.innerHTML='';done[k]=0}else if(k!=i&&done[k]&&w.querySelector('template')){var bb=w.querySelector('.fnbody');if(bb)bb.innerHTML='';done[k]=0}});if(!done[i]){done[i]=1;if(doc.__lz&&W[i].hasAttribute('data-lz')){W[i].innerHTML='<p style=\"padding:20px;text-align:center\">⏳</p>';doc.__lz(+W[i].getAttribute('data-lz')).then(function(h){if(W[i].hidden)return;W[i].innerHTML=h;fill(i)},function(e){done[i]=0;W[i].textContent='⚠️ '+(e&&e.message||e)})}else fill(i)}try{localStorage.setItem('fnAllI',i)}catch(e){}try{(S.scrollIntoView&&S.scrollIntoView({block:'start'}))}catch(e){}}\nfunction fill(i){var w=W[i],t=w.querySelector('template'),b=w.querySelector('.fnbody');", 2)
+    rep("im.src=im.getAttribute('data-n')});try{FNAV(w)}catch(e){}}try{localStorage.setItem('fnAllI',i)}catch(e){}try{(S.scrollIntoView&&S.scrollIntoView({block:'start'}))}catch(e){}}",
+        "im.src=im.getAttribute('data-n')});try{FNAV(w)}catch(e){}}", 2)
+
+
 def nav(x):
     """🧭 أدوار ومواسم صح (rndfix.js) + تنقّل سهل بصفحة البطولات (easynav.js)"""
     rep = x.rep
@@ -555,8 +603,8 @@ def auto(x):
     x.rep("async function rebuild(head){", AUTO + "async function rebuild(head){")
     x.rep("try{ALLQ=null;META=await build(t=>{log.textContent=t});home()}", "if(ABP){const f=t=>{log.textContent=t};ABL.add(f);f(ABP.t);await ABP.p;ABL.delete(f);if(META&&META.v===Q30V){home();return}}\n  try{ALLQ=null;ABM=1;try{META=await build(t=>{log.textContent=t})}finally{ABM=0}home()}")
     x.rep("if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea", "if(ABP)w.append(abCard());else if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea")
-    x.rep("انصلح غلط كبير: مباريات كؤوس قديمة كان فيها لاعبين من زمن ثاني (زي غريزمان بمباراة سنة 1925)، وطلعت منها أسئلة غلط. جهّزها من جديد مرة وحدة، وتقدّمك ما بيروح.", "في تصليحات جديدة على الأسئلة. بتتجهّز لحالها أول ما تفتح المكتبة؛ وإذا ضل هالكرت ظاهر، اكبس الزر مرة وحدة. تقدّمك ما بيروح.")
-    x.rep("🆕 في بيانات جديدة من آخر مرة — اكبس «🔄 حدّث الأسئلة»", "🆕 في بيانات جديدة من آخر مرة. بتتجهّز لحالها مرة باليوم، أو اكبس «🔄 حدّث الأسئلة» إذا مستعجل")
+    x.rep("H('div',{class:'card',style:'background:#fdecea;border-color:#e8a29a'},H('h3',{style:'color:#8a1c12'},'⚠️ الأسئلة اللي عندك قديمة'),H('div',{class:'mut',style:'line-height:1.8;color:#5b1a12'},'انصلح غلط كبير: مباريات كؤوس قديمة كان فيها لاعبين من زمن ثاني (زي غريزمان بمباراة سنة 1925)، وطلعت منها أسئلة غلط. جهّزها من جديد مرة وحدة، وتقدّمك ما بيروح.')", "H('div',{class:'card',style:'background:#fff8e1;border-color:#e2c46a'},H('h3',{style:'color:#6b4e00'},'🔄 في نسخة أحدث من الأسئلة'),H('div',{class:'mut',style:'line-height:1.8;color:#5a4300'},ABT?'اختياري، والأسئلة اللي عندك شغّالة. وقت ما تكون مش مستعجل اكبس الزر وخلّي الصفحة مفتوحة لحد ما يخلص. تقدّمك ما بيروح.':'بتتجهّز لحالها أول ما تفتح المكتبة؛ وإذا ضل هالكرت ظاهر، اكبس الزر مرة وحدة. تقدّمك ما بيروح.')")
+    x.rep("🆕 في بيانات جديدة من آخر مرة — اكبس «🔄 حدّث الأسئلة»", "🆕 في بيانات جديدة من آخر مرة. اكبس «🔄 حدّث الأسئلة» وقت ما بدك")
     x.rep("function ckey(n){let s=T(n);", "function ckey(n){const k=ckey0(n);return (window.__TMCKA&&window.__TMCKA[k])||k}\nfunction ckey0(n){let s=T(n);")
     x.rep("META.decks=out;META._norm=1}", "META.decks=out;if(window.__TMCN)out.forEach(d=>{const c=window.__TMCN(d.name);if(c&&c!==d.name){CN0.set(c,d.name);d.name0=d.name;d.name=c}});META._norm=1}\nconst CN0=new Map();")
     x.rep("function dcat(n){", "function dcat(n){n=CN0.get(n)||n;")
@@ -585,5 +633,7 @@ def apply(s):
     hist(x)
     cups(x)
     auto(x)
+    qpool(x)
+    snaplight(x)
     nav(x)
     return x.s
