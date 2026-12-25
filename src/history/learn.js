@@ -33,14 +33,14 @@ function lnUnits(){if(LNU)return LNU;const E=(window.__TMED&&window.__TMED.edst&
   const era=u=>u.end>=2000?0:u.end>=1990?1:2;U.sort((a,b)=>era(a)-era(b)||a.ri-b.ri||a.ti-b.ti||b.end-a.end);U.forEach((u,i)=>u.o=i);return LNU=U}
 /* الموسم الحالي: هدافين وصنّاع كل بطولة من 📈 */
 async function lnNowUnit(){const T=(await lnKv('topNow'))||{};const arN=n=>{try{return (window.__TMAR&&window.__TMAR(n))||n}catch(e){return n}};const arC=n=>{try{return (window.__CLUBAR&&window.__CLUBAR(n))||n}catch(e){return n}};const L=[];const U=[];
-  Object.keys(T).forEach(k=>{const x=T[k];if(!x||!x.g||!x.g.length)return;const nm=x.nm||k;const g=x.g[0];L.push({i:'g'+k,k:'now',y:k,t:'هلّق',p:'⚽ مين هداف '+nm+' هلّق؟',a:arN(g.n)+' ('+g.v+')'+(x.g[1]?' — بعده '+arN(x.g[1].n)+' ('+x.g[1].v+')':''),core:1});if(x.a&&x.a[0])L.push({i:'a'+k,k:'now',y:k,t:'هلّق',p:'🅰️ مين أكثر واحد صنع أهداف بـ'+nm+' هلّق؟',a:arN(x.a[0].n)+' ('+x.a[0].v+')'})});
+  Object.keys(T).forEach(k=>{const x=T[k];if(!x||!x.g||!x.g.length)return;const nm=x.nm||k;const g=x.g[0];L.push({i:'g'+k,k:'now',y:k,t:'هلّق',p:'⚽ مين هداف '+nm+' هلّق؟',a:arN(g.n)+' ('+g.v+')'+(x.g[1]?' — بعده '+arN(x.g[1].n)+' ('+x.g[1].v+')':''),core:1});if(x.a&&x.a[0])L.push({i:'a'+k,k:'now',y:k,t:'هلّق',p:'🅰️ مين أكثر واحد صنع أهداف '+lnB(nm)+' هلّق؟',a:arN(x.a[0].n)+' ('+x.a[0].v+')'})});
   if(L.length)U.push({id:'now:top',k:'now',name:'الموسم الحالي',lab:'هدافين وصنّاع هلّق',now:L,o:-3});
   /* الدوريات الخمس: الترتيب ومدربين كل الأندية (أسئلة التجارب) */
   ['ES1','GB1','IT1','L1','FR1'].forEach((k,ix)=>{const x=T[k];if(!x||!x.ta||x.ta.length<6)return;const nm=x.nm||k;const ta=x.ta;const n=ta.length;const at=x.at||0;
     const CO=ta.filter(r=>r.co).map(r=>({i:'co'+r.id,k:'now',y:k,t:'هلّق',p:'👔 مين مدرب '+arC(r.c)+' هلّق؟',a:arN(r.co),core:1}));
     if(CO.length>=6)U.push({id:'now:co:'+k,k:'now',name:'الموسم الحالي',lab:'👔 مدربين '+nm,now:CO,o:-2,at});
     const tb=[{i:'t1',p:'🥇 مين متصدّر '+nm+' هلّق؟',a:arC(ta[0].c)+' ('+(ta[0].p==null?'':ta[0].p+' نقطة')+')',core:1},{i:'t2',p:'🥈 مين ثاني '+nm+' هلّق؟',a:arC(ta[1].c)},{i:'t3',p:'🥉 مين ثالث '+nm+' هلّق؟',a:arC(ta[2].c)},
-      {i:'t4',p:'🏅 مين الأربعة الأوائل بـ'+nm+' هلّق؟',a:ta.slice(0,4).map(r=>arC(r.c)).join('، ')},{i:'tl',p:'⬇️ مين آخر 3 بـ'+nm+' هلّق (منطقة الهبوط)؟',a:ta.slice(n-3).map(r=>r.r+'. '+arC(r.c)).join('، ')},
+      {i:'t4',p:'🏅 مين الأربعة الأوائل '+lnB(nm)+' هلّق؟',a:ta.slice(0,4).map(r=>arC(r.c)).join('، ')},{i:'tl',p:'⬇️ مين آخر 3 '+lnB(nm)+' هلّق (منطقة الهبوط)؟',a:ta.slice(n-3).map(r=>r.r+'. '+arC(r.c)).join('، ')},
       {i:'tm',p:'↔️ مين بنص جدول '+nm+' هلّق (المراكز '+(Math.floor(n/2)-1)+'–'+(Math.floor(n/2)+1)+')؟',a:ta.slice(Math.floor(n/2)-2,Math.floor(n/2)+1).map(r=>r.r+'. '+arC(r.c)).join('، ')}].map(o=>Object.assign(o,{k:'now',y:k,t:'هلّق'}));
     U.push({id:'now:tab:'+k,k:'now',name:'الموسم الحالي',lab:'📊 ترتيب '+nm,now:tb,o:-1,at,tab:ta.map(r=>r.r+'. '+arC(r.c)+(r.p!=null?' — '+r.p:'')+(r.co?' · 👔 '+arN(r.co):''))})});
   return U.length?U:null}
@@ -89,8 +89,8 @@ function lnFileUnit(o,ix){const nm=o.an;const L=[];const st=o.st;const cl=s=>lnC
   if(st.length>=2){L.push({i:'car',p:'📁 '+nm+': مسيرته بالترتيب؟',a:st.map(cl).join(' ← '),core:1});if(st.length>=3)L.push({i:'c1',p:'📁 '+nm+': أول نادي بمسيرته؟',a:cl(st[0])});
     const ls=st[st.length-1];L.push({i:'cl',p:'📁 '+nm+': آخر نادي بمسيرته المحفوظة؟',a:cl(ls)})}
   const CK=Object.keys(o.cl).sort((a,b)=>(o.cl[b].co.length+o.cl[b].tm.length)-(o.cl[a].co.length+o.cl[a].tm.length)).slice(0,4);
-  CK.forEach(c=>{const x=o.cl[c];if(x.co.length)L.push({i:'co'+lnHash(c),p:'👔 '+nm+': مين دربه بـ'+lnCl(c)+'؟',a:x.co.slice(0,5).map(v=>lnAr1(v[0])+(v[1]?' ('+v[1]+')':'')).join('، '),core:1});
-    if(x.tm.length>=3)L.push({i:'tm'+lnHash(c),p:'🤝 '+nm+': اذكر 5 لعبوا معه بـ'+lnCl(c),a:x.tm.slice(0,10).map(lnAr1).join('، ')})});
+  CK.forEach(c=>{const x=o.cl[c];if(x.co.length)L.push({i:'co'+lnHash(c),p:'👔 '+nm+': مين دربه '+lnB(lnCl(c))+'؟',a:x.co.slice(0,5).map(v=>lnAr1(v[0])+(v[1]?' ('+v[1]+')':'')).join('، '),core:1});
+    if(x.tm.length>=3)L.push({i:'tm'+lnHash(c),p:'🤝 '+nm+': اذكر 5 لعبوا معه '+lnB(lnCl(c)),a:x.tm.slice(0,10).map(lnAr1).join('، ')})});
   if(o.tr.length){const by={};o.tr.forEach(e=>{const c=e.t.split(' ').slice(0,-1).join(' ');(by[c]=by[c]||[]).push(e.t.split(' ').pop())});L.push({i:'tr',p:'🏆 '+nm+': شو البطولات اللي فاز فيها ناديه وهو فيه؟',a:Object.keys(by).map(c=>c+' ('+by[c].join('، ')+')').join(' · '),core:1})}
   if(o.mn.length)L.push({i:'mn',p:'⭐ '+nm+': وين انذكر بالمكتبة كهداف؟',a:o.mn.slice(0,4).join(' · ')});
   return {id:'P:'+o.k,k:'pf',name:'📁 ملف',lab:nm,now:L.map(x=>Object.assign(x,{k:'pf',y:o.k,t:nm})),pf:o,o:ix}}
@@ -105,7 +105,7 @@ function lnVDb(){return new Promise(res=>{let r;try{r=indexedDB.open('tm-viewer'
 async function lnVAll(store){const d=await lnVDb();if(!d)return [];try{if(!d.objectStoreNames.contains(store))return [];return await new Promise(res=>{const q=d.transaction(store).objectStore(store).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}finally{d.close()}}
 async function lnVGet(key){const d=await lnVDb();if(!d)return null;try{if(!d.objectStoreNames.contains('tours'))return null;return await new Promise(res=>{const q=d.transaction('tours').objectStore('tours').get(key);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}finally{d.close()}}
 let LNIDX=null;async function lnIdx(){if(LNIDX)return LNIDX;const M={};(await lnVAll('idx')).forEach(r=>{try{const d=r.data||{};const s=window.__TMEDST&&window.__TMEDST(d.meta,d.matches||[]);if(s&&s.comp&&s.year){const k=s.comp+'|'+s.year;(M[k]=M[k]||[]).push(r.key)}}catch(e){}});return LNIDX=M}
-const lnCl=n=>{let a='';try{a=(window.__CLUBAR&&window.__CLUBAR(n))||''}catch(e){}return a&&lnHasAr(a)?a:(lnArQ(n)||n)};const lnPl=n=>lnAr1(n);
+const lnB=x=>/^[\u0600-\u06FF]/.test(x)?'ب'+x:'بـ'+x;const lnCl=n=>{let a='';try{a=(window.__CLUBAR&&window.__CLUBAR(n))||''}catch(e){}return a&&lnHasAr(a)?a:(lnArQ(n)||n)};const lnPl=n=>lnAr1(n);
 /* الاسم المختصر زي ما بيقولوه (طلب المستخدم 16/12): «دورادو» بدل «بابلو دورادو» */
 const LN_PART=/^(de|da|di|do|dos|das|del|della|van|von|der|den|le|la|el|al|ben|bin|mac|mc|du|ter|ten|st\.?|san|santa)$/i,LN_SUF=/^(j[uú]nior|jr\.?|neto|filho|sobrinho)$/i;
 const LN_KEEP=/^(Carlos Alberto|Roberto Carlos|Gabriel Jesus|Thiago Silva|Thiago Motta|Douglas Costa|Lu[ií]s Fabiano|J[uú]lio C[eé]sar|Paulo Sousa|Rui Costa|Jo[aã]o Pinto|Luis Enrique|Jos[eé] Mar[ií]a|Juan Carlos|Juan Pablo|Ra[uú]l Gonz[aá]lez|Vin[ií]cius J[uú]nior|Ronaldo Naz[aá]rio|Cristiano Ronaldo|Gerd M[uü]ller|Thomas M[uü]ller)$/i;

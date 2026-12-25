@@ -1,5 +1,5 @@
 import re,sys
-MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','nametok.js','l_tops_old.js','wc_rec.js','qfix.js']
+MODS=['hist_core.js','wc_euro.js','wc_src.js','cl_src.js','cl_ev_src.js','euro_src.js','src_extra.js','afcon.js','afcon_x.js','gold.js','fina.js','acl.js','gulf.js','arab.js','afac.js','copa.js','lib_cup.js','el.js','cwc.js','acc.js','caf.js','l_fac.js','l_cdr.js','l_cit.js','l_dfb.js','l_dfb_x.js','l_efl.js','l_frc.js','l_frc_old.js','l_usc.js','l_ic.js','l_sup.js','l_sup_old.js','l_new26.js','l_coach_old.js','l_coach_cup_old.js','l_pl.js','l_ll.js','l_sa.js','l_bl.js','l_l1.js','l_eng_old.js','l_old.js','l_prom.js','l_prom_old.js','l_prom_eng_old.js','l_rel.js','l_ru.js','show_facts.js','stad.js','kw.js','kw2.js','kw3.js','cover.js','arfix.js','nametok.js','l_tops_old.js','wc_rec.js','qfix.js']
 src=open('base0.js',encoding='utf8').read()
 lines=src.split('\n')
 assert lines[3436]=='}};', lines[3436][:20]
@@ -896,6 +896,57 @@ rep("if (!/[A-Za-z\\u00C0-\\u024F]/.test(n)) return '';\nif (autoC[n] == null) {
 # ===== 🎯 التدريب اليومي: «المنهاج» (mj_data.js من tools/mj/gen_mj.py) + الشاشة (coach.js) (25/12) =====
 s=s+'\n'+open('mod/mj_data.js',encoding='utf8').read()+'\n'+open('mod/coach.js',encoding='utf8').read()
 s=s+'\n'+open('mod/notes_done.js',encoding='utf8').read()+'\nwindow.__TMBUILD='+__import__('json').dumps(__import__('time').strftime('%Y-%m-%d %H:%M',__import__('time').gmtime()))+';\n'+open('mod/help.js',encoding='utf8').read()
+
+# ===== 🧯 تشكيلات مش حقيقية (lufake.js، 25/12): بننقلها على جنب وقت القراية بكل الأماكن، والقارئ ما عاد يحفظها =====
+rep("function unplayedClean(d){","function unplayedClean(d){try{window.__TMLUD(d)}catch(e){}")
+rep("async get(key) { await idb.open(); if (!idb.db) return mem.get(key); return idb.req('tours', o => o.get(key)); },","async get(key) { await idb.open(); if (!idb.db) return mem.get(key); const r = await idb.req('tours', o => o.get(key)); try { window.__TMLUD(r && r.data); } catch (e) {} return r; },")
+rep("function fixLineups(m) {\nconst L = m.lineups; if (!L || !L.home || !L.away) return;","function fixLineups(m) {\ntry { window.__TMLUX(m); return; } catch (e) {}\nconst L = m.lineups; if (!L || !L.home || !L.away) return;",2)
+rep("q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}finally{d.close()}}\nlet LNIDX=null","q.onsuccess=()=>{const r=q.result||null;try{window.__TMLUD(r&&r.data)}catch(e){}res(r)};q.onerror=()=>res(null)})}finally{d.close()}}\nlet LNIDX=null")
+rep("!(recent(m) && !hasLU(m.lineups))","!(recent(m) && (!hasLU(m.lineups) || window.__TMLUF(m)))")
+rep("const C = (await natKV(db, 'map')) || { v: 1, done: {}, m: {} };","const C = (c => c && c.v === 2 ? c : { v: 2, done: {}, m: {} })(await natKV(db, 'map'));")
+rep("} catch (e) { hits.lineupErr = String(e.message); }\nreturn {","} catch (e) { hits.lineupErr = String(e.message); }\ntry { if (window.__TMLUF({ lineups: lu, goals, cards, subs })) { lu = null; hits.luFake = true; } } catch (e) {}\nreturn {")
+rep("if (hasLU(lu)) { det.lineups = lu; LUF = 0;","try { if (window.__TMLUF({ lineups: lu, goals: det.goals, cards: det.cards, subs: det.subs })) lu = null; } catch (e) {}\nif (hasLU(lu)) { det.lineups = lu; LUF = 0;")
+rep("'التشكيلات غير متوفرة لهذه المباراة (إما غير منشورة على الموقع أو لم يتعرف عليها السكريبت).'","m.luWho ? 'في تشكيلة لفريق واحد بس، ومش واضح لأي فريق، عشان هيك ما بنعرضها.' : m.lineupsX ? 'ترانسفيرماركت ما عنده تشكيلة هالمباراة. (كان طالع هون لاعبين من زمن ثاني بالغلط، وانشالوا.)' : 'التشكيلة مش موجودة لهالمباراة بترانسفيرماركت، أو ما انقرت.'")
+rep("Q30V=11","Q30V=12")
+# --- أسماء كاملة بأسئلة تحدي 30: ترانسفيرماركت بيكتب عالملعب آخر اسم بس («Carroll»)، والاسم الكامل بالدكة والأهداف والبطاقات («Andy Carroll») ---
+# مرور واحد عالمواسم قبل ما تنعمل الأسئلة: رقم اللاعب ← اسمه الكامل. بيضل بالذاكرة وقت التجهيز بس، وما بينحفظ ولا بيتزامن.
+rep("let PNAMES=null;function pnames(){","""let PFULL=null;
+async function pitchFull(prog){PFULL=null;const F=new Map(),S=new Map();const d=await openDB('tm-viewer');if(!d)return 0;try{if(!d.objectStoreNames.contains('tours'))return 0;
+ const st=()=>d.transaction('tours').objectStore('tours');const keys=await new Promise(res=>{const q=st().getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])});
+ const full=p=>{if(!p||!p.name||p.id==null)return;const k=String(p.id);if(!F.has(k))F.set(k,p.name)},seen=p=>{if(p&&p.name&&p.id!=null){if(p.xy)S.set(String(p.id),p.name);else full(p)}};
+ let n=0;for(const k of keys){const v=await new Promise(res=>{const q=st().get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});
+  try{(v&&v.data&&v.data.matches||[]).forEach(m=>{if(!m)return;(m.goals||[]).forEach(g=>{if(g){full(g.p);full(g.a)}});(m.cards||[]).forEach(c=>c&&full(c.p));(m.subs||[]).forEach(x=>{if(x){full(x.in);full(x.out)}});const L=m.lineups;if(L)['home','away'].forEach(s=>{if(L[s])(L[s].starters||[]).concat(L[s].subs||[]).forEach(seen)})})}catch(e){}
+  if(++n%60===0){prog('⏳ بجيب الأسماء الكاملة للاعبين… '+Math.round(n/keys.length*100)+'%');await sleep(0)}}
+ const M=new Map();S.forEach((nm,id)=>{const f=F.get(id);if(f&&f!==nm)M.set(id,f)});PFULL=M;return M.size}finally{d.close()}}
+let PNAMES=null;function pnames(){""")
+rep("function canonNames(d){const M=pnames();const fx=p=>{if(p&&p.name&&p.id&&M[String(p.id)]&&M[String(p.id)]!==p.name){p.short=p.short||p.name;p.name=M[String(p.id)]}};",
+    "function canonNames(d){const M=pnames();const fx=p=>{if(p&&p.name&&p.id){const w=M[String(p.id)]||PFULL&&PFULL.get(String(p.id));if(w&&w!==p.name){p.short=p.short||p.name;p.name=w}}};")
+rep("PAGG=new Map();PNAMES=null;try{await natcProf()}catch(e){}prog('⏳ بقرأ مكتبة البطولات…');","PAGG=new Map();PNAMES=null;try{await natcProf()}catch(e){}try{st.names=await pitchFull(prog)}catch(e){}prog('⏳ بقرأ مكتبة البطولات…');")
+rep("mark('save');const decks=[];","PFULL=null;mark('save');const decks=[];")
+# «مين لبس رقم 9 قبل فلان؟»: نفس اللاعب باسمين (كامل ومختصر) كان ينحسب لاعبين
+rep("if(b.y-a.y!==1||nrm(a.p)===nrm(b.p))continue;B.add('NUM'","if(b.y-a.y!==1||nmSame(a.p,b.p))continue;B.add('NUM'")
+rep("let PNAMES=null;function pnames(){","function nmSame(a,b){const w=x=>nrm(x).split(/[\\s\\-'’.]+/).filter(t=>t.length>1),A=w(a),B=w(b);if(!A.length||!B.length)return nrm(a)===nrm(b);const [s,l]=A.length<=B.length?[A,B]:[B,A];return s.every(t=>l.includes(t))}\nlet PNAMES=null;function pnames(){")
+rep("'فيها أغلاط انصلحت (زي «Ray Wilkins بيلعب هالموسم») وناقصها الأنماط الجديدة. لازم تجهّزها من جديد مرة وحدة.'","'انصلح غلط كبير: مباريات كؤوس قديمة كان فيها لاعبين من زمن ثاني (زي غريزمان بمباراة سنة 1925)، وطلعت منها أسئلة غلط. جهّزها من جديد مرة وحدة، وتقدّمك ما بيروح.'")
+# --- الجزاء: «Handball by X» خصم لمسها بإيده، و«Penalty: Fouled player» هو اللي انعمل عليه الفاول (كسب الجزاء) — مش صانع ولا «تسبب بالخطأ» ---
+rep("if(!F||F.pfx||!Array.isArray(F.events))return 0;F.pfx=1;","if(!F||!Array.isArray(F.events))return 0;F.events.forEach(e=>{if(e&&e.causeT==='foul'&&/fouled player/i.test(String(e.desc||'')))e.causeT='won'});if(F.pfx)return 0;F.pfx=1;",5)
+rep("e.causeT=/hand/i.test(d)?'hand':/foul|tripped|pulled/i.test(d)?'foul':''","e.causeT=/hand/i.test(d)?'hand':/fouled player/i.test(d)?'won':/foul|tripped|pulled/i.test(d)?'foul':''",5)
+rep("q:'مين تسبب بركلة الجزاء اللي سجّل منها '+nm(e.scorer.name)","q:(e.causeT==='won'?'مين كسب ركلة الجزاء (انعمل عليه الفاول) اللي سجّل منها ':'مين تسبب بركلة الجزاء اللي سجّل منها ')+nm(e.scorer.name)")
+rep("add(id,4,'fcause','تسبب بركلة جزاء'+","add(id,4,'fcause',(e.causeT==='won'?'كسب ركلة جزاء':'تسبب بركلة جزاء')+")
+rep("${e.causeT==='hand'?'🖐':'⚠️'} تسبب بالجزاء: ${who(e.cause)}","${e.causeT==='won'?'🎯 كسب الجزاء: ':(e.causeT==='hand'?'🖐':'⚠️')+' تسبب بالجزاء: '}${who(e.cause)}")
+rep("if (!by.has(k)) by.set(k, { p: g.p, mins: [], as: [] });","if (!by.has(k)) by.set(k, { p: g.p, mins: [], as: [], pn: [] });\nif (g.won && g.won.name) by.get(k).pn.push(['🎯 كسب الجزاء: ', g.won.name]); if (g.cause && g.cause.name) by.get(k).pn.push(['🖐 الجزاء من لمسة يد: ', g.cause.name]);")
+rep("'🅰️ ', bdi(r.as.join('، '))) : null)).concat(RC);","'🅰️ ', bdi(r.as.join('، '))) : null, ...r.pn.map(x => h('small', { class: 'muted', style: 'display:block;padding-inline-start:22px;font-size:12px' }, x[0], bdi(x[1]))))).concat(RC);")
+rep("aid: String(g.a && g.a.id || ''), m: g.m || '', og: !!g.og, pen: !!g.pen }","aid: String(g.a && g.a.id || ''), m: g.m || '', og: !!g.og, pen: !!g.pen, pw: g.won && g.won.name || '', ph: g.cause && g.cause.name || '' }",2)
+rep("g.pen ? ' (جزاء)' : g.og ? ' (عكسي)' : ''","g.pen ? (g.pw ? [' (جزاء، كسبها ', h('span', { 'data-full': g.pw }, bdi(koAr(g.pw))), ')'] : g.ph ? [' (جزاء، لمسة يد ', h('span', { 'data-full': g.ph }, bdi(koAr(g.ph))), ')'] : ' (جزاء)') : g.og ? ' (عكسي)' : ''")
+# تفاصيل المباراة: زر «جيب مسيرات كل لاعبين المباراة» كان أعرض من شاشة الآيفون وبيقصّ كل التفاصيل من الشمال
+rep(".mdet{border-top:1px solid var(--line);padding:10px 12px 12px;background:var(--surface-2);display:grid;gap:10px}",".mdet{border-top:1px solid var(--line);padding:10px 12px 12px;background:var(--surface-2);display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.mdet .btn{white-space:normal;max-width:100%}")
+s=open('mod/lufake.js',encoding='utf8').read()+'\n'+s
+# ===== 🆔 أندية بنفس الاسم (clubid.js، 25/12): Racing وAl-Ahli SC وArsenal FC… كل نادي باسم مميّز وقت القراية =====
+_cf=lambda c:"t.oncomplete=()=>res(v===undefined&&(k==='carLive'||k==='favCar')&&window.__TMCARF?window.__TMCARF(q.result):q.result);"
+rep("async function tnKv(k,v){const d=await tnDb();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);","async function tnKv(k,v){const d=await tnDb();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);"+_cf(0))
+rep("async function lnKv(k,v){const d=await lnDb();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(q.result);","async function lnKv(k,v){const d=await lnDb();if(!d)return undefined;try{if(!d.objectStoreNames.contains('kv'))return undefined;return await new Promise(res=>{const t=d.transaction('kv',v===undefined?'readonly':'readwrite');const q=v===undefined?t.objectStore('kv').get(k):t.objectStore('kv').put(v,k);"+_cf(0))
+rep("const q=v===undefined?o.get(k):(v===null?o.delete(k):o.put(v,k));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}\nasync function clearBank","const q=v===undefined?o.get(k):(v===null?o.delete(k):o.put(v,k));q.onsuccess=()=>res(v===undefined&&(k==='carLive'||k==='favCar')&&window.__TMCARF?window.__TMCARF(q.result):q.result);q.onerror=()=>rej(q.error)})}\nasync function clearBank")
+rep("const q=db.transaction('kv').objectStore('kv').get('carLive');q.onsuccess=()=>{db.close();fin(q.result||null)}","const q=db.transaction('kv').objectStore('kv').get('carLive');q.onsuccess=()=>{db.close();fin(window.__TMCARF?window.__TMCARF(q.result||null):q.result||null)}")
+s=s+'\n'+open('mod/clubid.js',encoding='utf8').read()
 
 # ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====
 rep("جونيير مونتانيو (البيرو)","جونيير مونتانيو (كولومبيا)",2)

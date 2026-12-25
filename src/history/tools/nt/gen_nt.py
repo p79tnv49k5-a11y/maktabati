@@ -27,10 +27,12 @@ import json
 F={k.strip():v.strip() for k,v in full}
 ct=load(['ctok1.txt','ctok2.txt','ctok3.txt'])
 CFU={}
-for f in ('cfull.txt','cfull2.txt','cforce.txt'): # cforce بيغلب القائمة الأصلية (__CLUBAR0)
+for f in ('cfull.txt','cfull2.txt','cforce.txt','cmain1.txt','cmain2.txt','cmain3.txt','cmain4.txt'): # cforce وcmain بيغلبوا القائمة الأصلية (__CLUBAR0)، فقيمتهم بتبلّش بـ«!»
   for x in re.split(r'[|\n]',open(f,encoding='utf8').read()):
-    if '=' in x: k,v=x.split('=',1); CFU[k.strip()]=v.strip()
-FO=[x.split('=')[0].strip() for x in re.split(r'[|\n]',open('cforce.txt',encoding='utf8').read()) if '=' in x]
+    if '=' in x: k,v=x.split('=',1); CFU[k.strip()]=('!' if f[1] in 'fm' and f[:5]!='cfull' else '')+v.strip()
+for x in re.split(r'[|\n]',open('cmain5.txt',encoding='utf8').read()+'\n'+open('carname.txt',encoding='utf8').read()): # بالضبط هالاسم بس (بدون المختصر بعد ما ينشال FC وأخواتها)
+  if '=' in x: k,v=x.split('=',1); CFU[k.strip()]='!~'+v.strip()
+def clines(f): return ',\n'.join(json.dumps(x.strip(),ensure_ascii=False) for x in open(f,encoding='utf8') if x.strip())
 TR=json.load(open('trunc.json',encoding='utf8'))
 def trlines():
     G=[k+'='+v for k,v in TR.items() if '|' not in k+v and '=' not in k+v]
@@ -61,6 +63,9 @@ const CTOK=['''+'\n'+lines(ct)+'''
 ];
 const CARAB='''+json.dumps(open('carab.txt',encoding='utf8').read().strip().replace('\n','|'),ensure_ascii=False)+''';
 const CFULL='''+json.dumps(CFU,ensure_ascii=False).replace('", "','",\n"')+''';
+const CVAR=['''+'\n'+clines('cvar.txt')+'''
+];
+const TRCITY='''+json.dumps('|'.join(x.strip() for x in open('trcity.txt',encoding='utf8') if x.strip()),ensure_ascii=False)+''';
 // أسماء بيقصها ترانسفيرماركت بصفحة المباراة (Schweinste.) ← الاسم الكامل
 const TRUNC=['''+'\n'+trlines()+'''
 ];
@@ -94,7 +99,7 @@ const STAD={test:n=>/\\b(Stadium|Stadion|Stadio|Estadio|Estádio|Stadyumu|Arena|
 // __CLUBAR الأصلي بيعرف الأندية المشهورة؛ هون بنكمّل الباقي (و__CLUBAR0 للمقارنة بين الأندية بدون تغيير)
 const C0=window.__CLUBAR0||window.__CLUBAR||null;let UM={},UMt=0;
 const usr=n=>{const t=Date.now();if(t-UMt>4000){UMt=t;try{UM=JSON.parse(localStorage.getItem('tmArUser')||'{}')||{}}catch(e){UM={}}}return !!UM[n]};
-if(C0&&!window.__CLUBAR0){window.__CLUBAR0=C0;const FORCE=new Set('''+json.dumps(FO,ensure_ascii=False)+'''.map(ckey).concat(['racing club','racing','real santander']));
+if(C0&&!window.__CLUBAR0){window.__CLUBAR0=C0;['racing club','racing','real santander'].forEach(k=>FORCE.add(k));
 const w=function(n,ct){n=String(n||'').replace(/\\s+/g,' ').trim();if(!n||has(n))return C0(n,ct);if(!ct&&FORCE.has(ckey(n))&&!usr(n))return CF.get(ckey(n));const r=C0(n,ct);if(r)return r;if(usr(n)||STAD.test(n))return r;return window.__TMCLB(n)||r};
 w.key=C0.key;w.has=C0.has;window.__CLUBAR=w}
 window.__TMARFX=function(n){n=String(n||'').trim();if(!n)return '';

@@ -54,7 +54,7 @@ function sqDeck(d) {
     const s = C.ed[y]; if (!s) return; const L = lab(y); const kw = (s.kw || []).slice(0, 5);
     (s.qa || []).forEach(([q, a]) => add(y, q, a, 'st', { kw, hk: s.hk || '' }));
     const has = re => (s.qa || []).some(([q]) => re.test(q));
-    if (s.c && !has(/مدرب|درّب|درب/)) add(y, 'مين درّب البطل بـ' + nmC + ' ' + L + '؟', s.c, 'nb', { kw, co: s.c });
+    if (s.c && !has(/مدرب|درّب|درب/)) add(y, 'مين درّب البطل ب' + nmC + ' ' + L + '؟', s.c, 'nb', { kw, co: s.c });
     if (s.s && !has(/هداف/)) add(y, 'مين كان هداف ' + nmC + ' ' + L + '؟', s.s, 'nb', { kw });
     if (s.f && !has(/نتيجة النهائي|نتيجة نهائي/)) add(y, 'شو كانت نتيجة نهائي ' + nmC + ' ' + L + '؟', s.f, 'nb', { kw });
     if (s.h && /—/.test(s.h) && !has(/ملعب|وين انلعب/)) add(y, 'وين انلعب نهائي ' + nmC + ' ' + L + '؟', String(s.h).replace(/^🏟\s*النهائي:\s*/, ''), 'nb', { kw });
