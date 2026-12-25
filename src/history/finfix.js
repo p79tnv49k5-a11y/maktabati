@@ -74,6 +74,9 @@ window.__TMFINX=F=>{try{if(!F||!F.W||!F.R||F.fx===V)return F;
    const r=f||KS?realPen(p,f,KS):null;set('ft',f);set('ftUnknown',!f);set('pens',r);if(!r){F.penT=p;ch=true}}}
  F.fx=V;if(ch||had)F.fo=o}catch(x){}return F};
 
+/* بعد ما أداة النهائيات تكمّل نهائي محفوظ (ركلات أو طرد): بينحسب من جديد من الأصل */
+window.__TMFINU=F=>{if(F){F.fx=0;window.__TMFINX(F)}return F};
+
 /* ---------- أسماء المباريات والنتيجة ---------- */
 const NM={a:['الذهاب','الإياب'],f:['الذهاب','الإياب','الفاصلة'],r:['أول مباراة','الإعادة'],r3:['أول مباراة','الإعادة الأولى','الإعادة الثانية']};
 const TG={a:['ذهاب نهائي','إياب نهائي'],f:['ذهاب نهائي','إياب نهائي','المباراة الفاصلة بنهائي'],r:['أول مباراة بنهائي','إعادة نهائي'],r3:['أول مباراة بنهائي','الإعادة الأولى لنهائي','الإعادة الثانية لنهائي']};
@@ -93,10 +96,17 @@ window.__TMFINS=(F,fmt)=>{const f=fmt||((a,b)=>a+'–'+b);if(!F||!F.W)return{s:'
  return{s,d,t:(s+(s&&d?' ':'')+d).trim()}};
 
 /* ---------- قائمة الأبطال موسم بموسم (صفحة erfolge) ---------- */
-window.__TMERF=st=>{const R=[];AR(st&&st.rows).forEach(r=>{if(!Array.isArray(r))return;const c=r.find(x=>x&&x.t&&/\/(verein|nationalmannschaft)\/\d+/.test(String(x.h||'')));if(!c)return;const sc=r.find(x=>x&&x.t&&/saison_id\/\d+/.test(String(x.h||'')))||r[0];const t=String(sc&&sc.t||'').trim(),sid=+((String(sc&&sc.h||'').match(/saison_id\/(\d{4})/)||[])[1]||0);
+window.__TMERF=st=>{const R=[];AR(st&&st.rows).forEach(r=>{if(!Array.isArray(r))return;const c=r.find(x=>x&&x.t&&/\/(verein|nationalmannschaft)\/\d+/.test(String(x.h||'')));if(!c)return;/* بالدوريات الموسم مكتوب بدون رابط، والرابط على النادي */const sc=/^\d{2,4}(\/\d{2})?$/.test(String(r[0]&&r[0].t||'').trim())?r[0]:r.find(x=>x&&x.t&&/saison_id\/\d+/.test(String(x.h||'')))||r[0];const t=String(sc&&sc.t||'').trim(),sid=+((String(sc&&sc.h||'').match(/saison_id\/(\d{4})/)||String(c.h).match(/saison_id\/(\d{4})/)||[])[1]||0);
   let y=0,m;if(/^\d{4}$/.test(t))y=+t;else if((m=t.match(/^(\d{2}|\d{4})\/(\d{2})$/)))y=sid?sid+1:m[1].length===4?+m[1]+1:(+m[2]>40?1900:2000)+(+m[2]);else if(sid)y=sid;if(!y)return;
   const co=r.find(x=>x&&x.t&&/\/trainer\//.test(String(x.h||'')));let im='';r.forEach(x=>AR(x&&x.i).forEach(i=>{if(!im&&i&&i.s&&i.c!=='f'&&/wappen|\/\d+\.png/.test(i.s))im=i.s}));
   R.push({y,s:t,n:String(c.t).trim(),id:(String(c.h).match(/\/(?:verein|nationalmannschaft)\/(\d+)/)||[])[1]||'',c:co?String(co.t).trim():'',img:im})});return R};
+
+/* الأكثر تتويجًا (فرق ومدربين) من نفس القائمة، لصفحة «أرقام البطولة عبر التاريخ». المدربين بس إذا مدرب كل نسخة تقريبًا معروف */
+const ERLB={AGUC:{2025:2024,2018:2017,2011:2010,2005:2004,2004:2003,1999:1998},EURO:{2021:2020}};
+window.__TMERFC=(st,code)=>{code=String(code||'');if(/^(CCL|ARBC)$/.test(code))return null;let L=window.__TMERF(st);if(code==='CAFC')L=L.filter(x=>x.y>=2004);if(!L.length)return null;
+ const grp=f=>{const M=new Map();L.slice().sort((a,b)=>b.y-a.y).forEach(x=>{const k=f(x);if(!k)return;let g=M.get(k);if(!g)M.set(k,g={x,v:0,T:new Set()});g.v++;g.T.add(x.n);if(!g.im&&x.img)g.im=x.img});return[...M.values()].sort((a,b)=>b.v-a.v||b.x.y-a.x.y)};
+ const row=(n,k,g,sub)=>({name:n,href:'',kind:k,img:k==='team'?g.im||'':'',imgC:k==='team'?'c':'',nat:'',flag:'',nums:[],ed:'',v:g.v,sub}),lb=x=>(ERLB[code]||{})[x.y]||x.s;
+ return{team:grp(x=>x.id||x.n).map(g=>row(g.x.n,'team',g,'آخر لقب '+lb(g.x))),co:L.filter(x=>x.c).length>=L.length*.9?grp(x=>x.c).map(g=>row(g.x.c,'co',g,[...g.T])):[]}};
 
 /* ---------- مين تأهل ---------- */
 const kt=t=>String(t&&(t.id||t.name)||'');const RD=/replay|decider|إعادة|فاصلة/i;const rn=m=>String(m&&(m.roundLeg||m.round)||''),rb=m=>String(m&&m.round||'').replace(/\s*[-–,(]*\s*\b(1st|2nd|first|second)\s+leg\b\)?/i,'').trim();

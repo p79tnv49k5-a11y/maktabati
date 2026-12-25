@@ -953,7 +953,7 @@ import sys as _sys;_sys.path.insert(0,'.')
 import finhook as _fh
 s=_fh.apply(s)
 _rd=lambda n:open('mod/'+n,encoding='utf8').read()+'\n'
-s=_rd('finties.js')+_rd('finfix.js')+_rd('statfix.js')+_rd('clubrec.js')+s
+s=_rd('finties.js')+_rd('finfix.js')+_rd('statfix.js')+_rd('clubrec.js')+_rd('edfix.js')+_rd('awfix.js')+s
 
 # ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====
 rep("جونيير مونتانيو (البيرو)","جونيير مونتانيو (كولومبيا)",2)

@@ -106,13 +106,15 @@ window.__TMARFX=function(n){n=String(n||'').trim();if(!n)return '';
 // علامات لزقت بالاسم من تشكيلات قديمة: «★باتيستوتا»، «مارادوناC» (كابتن)، «Andrew Robertsonأندرو روبرتسون»
 if(/[★☆]|C$|[A-Za-z][\u0621-\u064a]/.test(n)){if(has(n)){const q=n.replace(/[★☆]/g,'').replace(/([\u0621-\u064a])C$/,'$1').replace(/^[^\u0621-\u064a]*[A-Za-z](?=[\u0621-\u064a]{3})/,'').trim();if(q!==n&&q&&!/[A-Za-z]/.test(q))return q}else{const q=n.replace(/[★☆]/g,'').replace(/([a-z\u00e0-\u017e])C$/,'$1').trim();if(q!==n&&q)return window.__TMARFX(q)||(window.__TMARN&&window.__TMARN(q))||(window.__TMAUTOAR&&window.__TMAUTOAR(q))||''}}
 const F=window.__TMARFIX||{};if(Object.prototype.hasOwnProperty.call(F,n)&&F[n])return F[n];const U=window.__TMUCF;if(U&&U[n])return U[n];
+// أسماء مكتوبة على طريقة ويكيبيديا (أرشيف الجوائز): «Chelsea F.C.» و«Egypt national football team»
+if(/\\.(\\s|$)| national |&amp;/.test(n)){const q=n.replace(/&amp;/g,'&').replace(/\\s+(men's |women's )?national (association )?(football|soccer) team$/i,'').replace(/(^|\\s)((?:[A-Z]\\.){2,4})(?=\\s|$)/g,(m,p,g)=>/^(A\\.F\\.C\\.|F\\.C\\.|S\\.C\\.|C\\.F\\.|S\\.K\\.|J\\.K\\.|F\\.K\\.|S\\.L\\.|C\\.D\\.|U\\.D\\.|A\\.C\\.|A\\.S\\.|B\\.K\\.|S\\.S\\.|K\\.V\\.|K\\.S\\.|R\\.C\\.)$/.test(g)?p+g.replace(/\\./g,''):m).trim();if(q&&q!==n)return window.__TMARFX(q)||(window.__TMAR&&window.__TMAR(q))||(window.__TMARN&&window.__TMARN(q))||''}
 const now=Date.now();if(!N||F0!==F||now-ct>400){ct=now;const ks=Object.keys(F);if(ks.length!==CN||F0!==F){CN=ks.length;F0=F;C=new Map();N=new Map();ks.forEach(k=>{const z=nf(k);if(z&&!N.has(z))N.set(z,F[k])})}}
 let r=C.get(n);if(r!==undefined)return r;C.set(n,'');r='';try{r=N.get(nf(n))||'';
 if(!r&&TR.has(n)){const x=TR.get(n);r=window.__TMARFX(x)||(window.__TMARN&&window.__TMARN(x))||(window.__TMAUTOAR&&window.__TMAUTOAR(x))||''}
 if(!r&&/^[A-Z]{3,5}$/.test(n)&&C0&&!(window.__TMARTEAM&&window.__TMARTEAM(n)))r=C0(n)||'';
 if(!r&&!STAD.test(n)&&!(C0&&C0(n)))r=window.__TMCLB(n);
 if(!r&&!(C0&&C0(n)&&/\\s/.test(n)))r=window.__TMNAME(n)||'';
-if(!r&&!has(n)&&!(C0&&C0(n))&&!STAD.test(n)){const w=n.split(/\\s+/);if(w.length>1&&!/\\.$/.test(w[0])&&window.__TMARN){const a=base(w[0]);if(a){const q=w.slice(1).join(' ');let b='';if(C0&&C0(q))b=q.split(/\\s+/).map(x=>base(x)||PART[x.toLowerCase()]||word2(x)).join(' ');else b=window.__TMARN(q);if(b&&has(b))r=a+' '+b}}}}catch(e){}C.set(n,r);return r};
+if(!r&&!has(n)&&!(C0&&C0(n))&&!STAD.test(n)){const w=n.split(/\\s+/);if(w.length>1&&!/\\.$/.test(w[0])&&window.__TMARN){const a=base(w[0]);if(a){const q=w.slice(1).join(' ');let b='';if(C0&&C0(q))b=q.split(/\\s+/).map(x=>base(x)||PART[x.toLowerCase()]||word2(x)).join(' ');else b=window.__TMARN(q);if(b&&has(b)){/* «De Bruyne» محفوظة عنده «كيفن دي بروين»: الاسم الأول ما بيتكرر، وإذا المحفوظ اسم شخص كامل ثاني (أو نادي) بناخد الكنية لحالها */const B=b.split(/\\s+/),nq=q.split(/[\\s\\-]+/).length;if(B[0]===a&&B.length>1)r=b;else if(B.length>nq&&!/^(بن|أبو|ابن|عبد|آل|عزت|ال)$/.test(B[0])){const z=q.split(/\\s+/).map(x=>base(x)||PART[x.toLowerCase()]||word2(x)).join(' ');r=a+' '+(has(z)?z:b)}else r=a+' '+b}}}}}catch(e){}C.set(n,r);return r};
 })();
 '''
 open('/home/user/maktabati/src/history/nametok.js','w',encoding='utf8').write(out)

@@ -37,7 +37,7 @@ class Src:
 def q30(x):
     """تحدي 30"""
     rep, cut = x.rep, x.cut
-    x.free('cutT', 'eachW', 'HBEST', 'TKL', 'TK_DONE', 'histReset', 'tkPut', 'tkOf', 'tourTop', 'kingQ', 'lgTag', 'fnTag', 'tieTx', 'edS', 'EDSN',
+    x.free('TSPL', 'ttFrom', 'cutT', 'eachW', 'HBEST', 'TKL', 'TK_DONE', 'histReset', 'tkPut', 'tkOf', 'tourTop', 'kingQ', 'lgTag', 'fnTag', 'tieTx', 'edS', 'EDSN',
            'cntAr', 'ERFL', 'TTC', 'erfPut', 'erfOf', 'titlesFor', 'genTitles', 'finYS', 'finImgs')
     # --- ملفات كاملة مكان القديمة ---
     head, tail = rd('gentour.js').split('/*@BODY@*/\n')
@@ -204,10 +204,277 @@ async function genRecords(B){const D=await recDB();""")
         "q:two?'اذكر لاعبين لعبوا لواحد من '+lab+' أو للاثنين':'اذكر لاعبين لعبوا بـ'+lab,L:[...L.values()].sort((a,b)=>(two?b.h.size-a.h.size:0)||b.p.star-a.p.star).map(x=>nm(x.p.name)+' — '+[...x.h.values()].map(nm).join(' و'))}")
 
 
+def tools(x):
+    """🏅 أداة النهائيات، وقارئ النهائيات المشترك (FINSRC، أربع نسخ بالمكتبة): كل نهائي بيمرّ على __TMFINX"""
+    rep = x.rep
+    # --- القارئ ---
+    rep("penFixF(F)});return o}", "penFixF(F);if(F&&window.__TMFINX)window.__TMFINX(F)});return o}", 4)
+    rep("function year(F){const s=String(F.season||'');", "function year(F){const q=window.__TMFINY?window.__TMFINY(F):0;if(q)return q;const s=String(F.season||'');", 4)
+    rep("(S.side==='W'?'🏆 ':'🥈 ')", "(S.side==='W'||F.sh?'🏆 ':'🥈 ')", 8)
+    rep("won:S.side==='W'", "won:S.side==='W'||!!F.sh", 4)
+    # --- الحفظ والتحديث ---
+    rep("if(F&&penFixF(F))n++});return n}", "if(F&&penFixF(F))n++;if(F)window.__TMFINX(F)});return n}")
+    rep("const F=await collectFinal(f);penFixF(F);DB.finals[f.id]=F;", "const F=await collectFinal(f);penFixF(F);window.__TMFINX(F);DB.finals[f.id]=F;")
+    rep("(f.ids&&f.ids.length>1&&!DB.finals[f.id].legs)", "(f.ids&&f.ids.length>1&&(!DB.finals[f.id].legs||DB.finals[f.id].lgx))")
+    rep("function psoNeed(F,man){return !!(F&&F.id&&", "function psoNeed(F,man){return !!(F&&F.id&&!(F.legs&&F.legs.length>1)&&")
+    rep("if(String(L.id)===String(F.id))r2=R;else{", "if(String(L.id)===String(F.id))r2=R;else if(!L.id)r2={};else{")
+    rep("shootSet(F,R);if(R.pens&&!F.pens)F.pens=R.pens}", "shootSet(F,R);if(R.pens&&!F.pens){F.pens=R.pens;if(F.fo)F.fo.pens=R.pens}}")
+    rep("F.upv=UPV;return true}", "F.upv=UPV;window.__TMFINU(F);return true}")
+    rep("if(R.pens&&!F.pens)F.pens=R.pens;shootSet(F,R);", "if(R.pens&&!F.pens){F.pens=R.pens;if(F.fo)F.fo.pens=R.pens}shootSet(F,R);window.__TMFINU(F);")
+    rep("function sYear(F){const s=", "function sYear(F){const q=window.__TMFINY(F,compName());if(q)return q;const s=")
+    rep("function wYear(F){const d=String(F.date||'');", "function wYear(F){const q=window.__TMFINY(F,compName());if(q)return q;const d=String(F.date||'');")
+    # --- العرض: النتيجة من ناحية البطل ومعها كيف انحسمت ---
+    rep("function scoreText(F,ar){if(F.ftUnknown&&F.pens)", "function scoreText(F,ar){if(ar)return window.__TMFINS(F,(a,b)=>a+' : '+b).t||F.result||'';if(F.np)return 'not played';if(F.aw)return 'awarded';if(F.ftUnknown&&F.pens)")
+    rep("t+=(ar?' — ترجيح ':' — pens ')+pa+' : '+pb}return t}", "t+=' — pens '+pa+' : '+pb}if(F.legs&&F.legs.length>1)t+=F.lgk==='r'?' (replay)':F.lgk==='f'&&!/مجموع/.test(F.why||'')?' (play-off)':' (agg.)';if(F.sh)t+=' (shared)';return t}")
+    rep("small=B('on penalties','بركلات الترجيح')}else{", "small=F.penT?B('incl. penalties','الأهداف والركلات مع بعض'):B('on penalties','بركلات الترجيح')}else if(F.np||F.aw){big='—';small=F.np?B('not played','ما انلعب'):B('awarded','بقرار، بدون ما ينلعب')}else{")
+    i = x.s.index("if(F.legs&&F.legs.length>1){const lt=F.legs.map((l,i)=>{if(!l.ft)return '';")
+    j = x.s.index("\n", i)
+    assert "مجموع المباراتين" in x.s[i:j] and j - i < 700, 'finhook legs'
+    x.s = x.s[:i] + """if(F.legs&&F.legs.length>1){const n=F.legs.length,k=F.lgk||'a',sum=k==='a'||/مجموع/.test(F.why||''),N=window.__TMLEGN(k,n),E=k==='r'?(n>2?['1st match','1st replay','2nd replay']:['1st match','Replay']):['1st leg','2nd leg','Play-off'];const lt=F.legs.map((l,i)=>{if(!l.ft||(!sum&&i===n-1))return '';const wHl=String(l.h)===String(F.W.id);return B(E[i]||'Replay',N[i]||'الإعادة')+' '+(wHl?l.ft[0]:l.ft[1])+'-'+(wHl?l.ft[1]:l.ft[0])}).filter(Boolean).join(' · ');small=(sum?B('aggregate',n>2?'مجموع المباريات':'مجموع المباراتين'):k==='r'?B('replay','مباراة الإعادة'):B('play-off','المباراة الفاصلة'))+(F.why==='الأهداف خارج الأرض'?' · '+B('away goals','هدف برّا الأرض'):/ما إجا/.test(F.why||'')?' · '+esc(F.why):'')+(lt?' — '+lt:'')+(small?' · '+small:'')}
+  if(F.sh)small=(small?small+' · ':'')+B('title shared','🤝 اللقب مشترك');""" + x.s[j:]
+    rep("${team(F.R,rA,'🥈 '+B('Runner-up','الوصيف'))}", "${team(F.R,rA,F.sh?'🏆 '+B('Champion','البطل'):'🥈 '+B('Runner-up','الوصيف'))}")
+    rep("${F.warn?`<div class=\"fnwarn\">⚠️ ${esc(F.warn)}</div>`:''}", "${F.warn?`<div class=\"fnwarn\">⚠️ ${esc(F.warn)}</div>`:''}${F.lgx?`<div class=\"fnsmall\">ℹ️ الأهداف والتشكيلتين من ${esc(window.__TMLEGN(F.lgk,F.legs.length)[0])} بس. اكبس «▶ اجمع» وبتكمل باقي المباريات.</div>`:''}")
+    rep("${['🏟 مباراة الذهاب','🏟 مباراة الإياب','🔁 الإعادة'][e.lg-1]||''}", "${'🏟 '+(window.__TMLEGN(F.lgk,(F.legs||[]).length)[e.lg-1]||'')}")
+    # --- أسئلة الأداة ---
+    rep("const wH=F.W.id===hId;\n  return{y:F.season||'',yr:sYear(F),", """const wH=F.W.id===hId;const U=window.__TMFINL(F),two=(F.legs||[]).length>1,sum=two&&(F.lgk==='a'||/مجموع/.test(F.why||'')),lt=e=>(U.find(u=>u.i===(+(e&&e.lg)||1))||U[0]).t;
+  return{y:F.season||'',yr:sYear(F),lt:lt(),st:!two?'كانت نتيجة نهائي':sum?'كان مجموع مباريات نهائي':F.lgk==='r'?'كانت نتيجة إعادة نهائي':'كانت نتيجة المباراة الفاصلة بنهائي',sn:!two?'':sum?'مجموع المباريات':F.lgk==='r'?'بالإعادة':'بالمباراة الفاصلة',sh:F.sh?1:0,np:F.np||F.aw?1:0,""")
+    rep("g:(F.events||[]).filter(e=>e.scorer).map(e=>({m:e.min||'',", "g:(F.events||[]).filter(e=>e.scorer).map(e=>({m:e.min||'',l:lt(e),")
+    # نفس الكود موجود مرتين (الأداة، والنسخ المحفوظة)
+    rep("function tn(f,k){return N(f[k])}\n", "function tn(f,k){return N(f[k])}\nfunction at(f,g){return ((g&&g.l)||f.lt||'نهائي')+' <b>'+esc(yl(f))+'</b>'}\n", 2)
+    rep("champ:function(f,L){var c=", "champ:function(f,L){if(f.sh||f.np)return null;var c=", 2)
+    rep("runner:function(f,L){var c=", "runner:function(f,L){if(f.sh||f.np)return null;var c=", 2)
+    rep("q:'⚽ شو كانت نتيجة نهائي <b>'+esc(yl(f))+'</b>: '", "q:'⚽ شو '+(f.st||'كانت نتيجة نهائي')+' <b>'+esc(yl(f))+'</b>: '", 2)
+    rep("year:function(f,L){var rv=", "year:function(f,L){if(f.sh||f.np)return null;var rv=", 2)
+    rep("+(f.pens?' ('+(AR()?'ترجيح ':'pens ')+'<span dir=\"ltr\" style=\"unicode-bidi:isolate\">'+esc(rv(f.pens))+'</span>)':'')+' '+esc(tn(f,'R'))+'</div>'", "+(f.pens?' ('+(AR()?'ترجيح ':'pens ')+'<span dir=\"ltr\" style=\"unicode-bidi:isolate\">'+esc(rv(f.pens))+'</span>)':'')+' '+esc(tn(f,'R'))+(f.sn?' <span class=\"fnsmall\">('+f.sn+')</span>':'')+'</div>'", 2)
+    rep("q:'🏟 وين انلعب نهائي <b>'+esc(yl(f))+'</b> ('", "q:'🏟 بأي ملعب '+(/^(ذهاب|إياب|نهائي)/.test(f.lt||'نهائي')?'انلعب ':'انلعبت ')+at(f)+' ('", 2)
+    rep("لـ<b>'+esc(tn(f,g.t))+'</b> بنهائي <b>'+esc(yl(f))+'</b>؟'", "لـ<b>'+esc(tn(f,g.t))+'</b> بـ'+at(f,g)+'؟'", 2)
+    rep("(g.m?' (الدقيقة '+esc(g.m)+\"')\":'')+' بنهائي <b>'+esc(yl(f))+'</b>؟'", "(g.m?' (الدقيقة '+esc(g.m)+\"')\":'')+' بـ'+at(f,g)+'؟'", 2)
+    rep("q:'🥅 مين سجّل أول هدف بنهائي <b>'+esc(yl(f))+'</b>؟'", "q:'🥅 مين سجّل أول هدف بـ'+at(f)+'؟'", 2)
+    rep("مين كان <b>أفضل لاعب</b> بنهائي <b>'+esc(yl(f))+'</b> ('", "مين كان <b>أفضل لاعب</b> بـ'+at(f)+' ('", 2)
+    rep("(لعب بنهائي '+esc(yl(f))+' مع '", "(لعب بـ'+(f.lt||'نهائي')+' '+esc(yl(f))+' مع '", 2)
+    rep("كان <b>أساسي</b> مع <b>'+esc(tn(f,k))+'</b> بنهائي <b>'+esc(yl(f))+'</b>؟'", "كان <b>أساسي</b> مع <b>'+esc(tn(f,k))+'</b> بـ'+at(f)+'؟'", 2)
+    rep("<b>دخل بديل</b> مع <b>'+esc(tn(f,k))+'</b> بنهائي <b>'+esc(yl(f))+'</b>'", "<b>دخل بديل</b> مع <b>'+esc(tn(f,k))+'</b> بـ'+at(f)", 2)
+    rep("<b>على الدكة</b> (احتياط) مع <b>'+esc(tn(f,k))+'</b> بنهائي <b>'+esc(yl(f))+'</b>؟'", "<b>على الدكة</b> (احتياط) مع <b>'+esc(tn(f,k))+'</b> بـ'+at(f)+'؟'", 2)
+    rep("مين كان حارس <b>'+esc(tn(f,k))+'</b> الأساسي بنهائي <b>'+esc(yl(f))+'</b>؟'", "مين كان حارس <b>'+esc(tn(f,k))+'</b> الأساسي بـ'+at(f)+'؟'", 2)
+    rep("مع '+esc(tn(f,p.t))+' بنهائي <b>'+esc(yl(f))+'</b>؟'", "مع '+esc(tn(f,p.t))+' بـ'+at(f)+'؟'", 2)
+
+
+def viewer(x):
+    """🗺 صفحة الموسم: كرت المباراة، مجموع المباراتين، الخريطة، أرقام البطولة عبر التاريخ"""
+    rep, cut = x.rep, x.cut
+    x.free('koRn', 'koRep', 'koLns', 'koTieOf', 'koHow')
+    # --- النهائيات المحفوظة جوّا صفحة الموسم ---
+    rep("g.onsuccess = () => { db.close(); res(g.result || null); };",
+        "g.onsuccess = () => { db.close(); const o = g.result || null; try { Object.values((o && o.finals) || {}).forEach(F => { if (!F) return; window.__TMFINX(F); if (!F._C) Object.defineProperty(F, '_C', { value: String(o.name || code), writable: true, configurable: true, enumerable: false }); }); } catch (e) {} res(o); };")
+    # الأكثر تتويجًا وأنجح المدربين: من قائمة الأبطال الكاملة (عمود «Title» بصفحة المدربين ناقص مدربين)
+    rep("out.fin = F; } catch (e) {}\nreturn out;", "out.fin = F; } catch (e) {}\ntry { const E = out.st.erfolge && window.__TMERFC(out.st.erfolge, id); if (E) { out.st.erfolge = Object.assign({}, out.st.erfolge, { cnt: E.team }); if (E.co.length) out.st.erfolgreicheTrainer = { key: 'erfolgreicheTrainer', rows: [[]], cnt: E.co }; else delete out.st.erfolgreicheTrainer; } } catch (e) {}\nreturn out;")
+    rep("function histRows(st) {\n", "function histRows(st) {\nif (st && st.cnt) return st.cnt;\n")
+    rep("() => { const i = (d.stats || []).indexOf(H0.st[k]);", "() => { const i = (d.stats || []).findIndex(z => z && z.key === k);")
+    rep("return /[\\u0600-\\u06ff]/.test(a) ? a : o.nat; })())) : null), h('span', { class: 'th-v' }", "return /[\\u0600-\\u06ff]/.test(a) ? a : o.nat; })())) : null, o.sub && o.sub.length ? h('small', null, Array.isArray(o.sub) ? o.sub.map(n => koAr(n)).join('، ') : o.sub) : null), h('span', { class: 'th-v' }")
+    cut("function finPanels(F, hasErf) {\n", "const two = co.filter(o => CC[o.name].size > 1);\n", """function finPanels(F, erf) {
+const L = Object.values((F && F.finals) || {}).filter(x => x && !x.np && x.W && x.W.name && x.R && x.R.name); if (L.length < 3) return [];
+const W = {}, Rr = {}, NM = {}, C = {}, CC = {}, last = {}, hasErf = !!erf, won = new Set(hasErf ? window.__TMERF(erf).map(r => r.id) : []), ky = S => String(S.id || S.name);
+L.sort((a, b) => window.__TMFINY(a) - window.__TMFINY(b)).forEach(x => { const y = window.__TMFINY(x) || 0; const win = S => { const k = ky(S); NM[k] = S.name; W[k] = (W[k] || 0) + 1; if (!last[k] || y > last[k]) last[k] = y; if (S.coach) { C[S.coach] = (C[S.coach] || 0) + 1; (CC[S.coach] = CC[S.coach] || new Set()).add(koAr(S.name)); } }; win(x.W); if (x.sh) win(x.R); else { const k = ky(x.R); NM[k] = x.R.name; Rr[k] = (Rr[k] || 0) + 1; } });
+const tm = Object.keys(W).sort((a, b) => W[b] - W[a] || (last[b] || 0) - (last[a] || 0)).map(k => ({ name: NM[k], kind: 'team', v: W[k], nat: '', img: '', sub: (Rr[k] ? 'خسر ' + (Rr[k] === 1 ? 'نهائي واحد' : Rr[k] === 2 ? 'نهائيين' : Rr[k] + (Rr[k] < 11 ? ' نهائيات' : ' نهائي')) : '') + (last[k] ? (Rr[k] ? ' · ' : '') + 'آخر لقب ' + last[k] : '') }));
+const co = Object.keys(C).sort((a, b) => C[b] - C[a]).map(n => ({ name: n, kind: 'co', v: C[n], img: '', sub: [...CC[n]].join('، ') }));
+""")
+    rep("const never = Object.keys(Rr).filter(n => !W[n]).sort((a, b) => Rr[b] - Rr[a]).map(n => ({ name: n, kind: 'team', v: Rr[n], img: '' }));", "const never = Object.keys(Rr).filter(k => !W[k] && !won.has(k)).sort((a, b) => Rr[b] - Rr[a]).map(k => ({ name: NM[k], kind: 'team', v: Rr[k], img: '' }));")
+    rep("o.kind === 'co' ? h('b', { 'data-full': o.name }, o.name) : h('b', null, o.name), o.sub ?", "o.kind === 'co' ? h('b', { 'data-full': o.name }, koAr(o.name)) : h('b', null, koAr(o.name)), o.sub ?")
+    rep("mk('👔 المدربين الفائزين', 'لقب', co)", "hasErf ? null : mk('👔 المدربين الفائزين (من ' + L.length + ' نهائي جمعتهم)', 'لقب', co)")
+    rep("finPanels(H0.fin, !!H0.st.erfolge)", "finPanels(H0.fin, H0.st.erfolge)")
+    # --- 🏆 نتيجة البطولة ---
+    i = x.s.index("const pick = list => {\nconst ms = list.filter(done); if (!ms.length) return null;")
+    j = x.s.index("return ga > gb ? { w: A, l: B } : { w: B, l: A };\n};", i)
+    assert j - i < 1100, 'finhook podium'
+    x.s = x.s[:i] + """const pick = list => {
+const ms = list.filter(done); if (!ms.length) return null; const z = ms[ms.length - 1], pk = m => [tkey(m.home), tkey(m.away)].sort().join('|');
+const T = window.__TMTIE(ms.filter(m => pk(m) === pk(z)));
+return T && T.w ? { w: T.W, l: T.L } : { tie: true, A: z.home, B: z.away };
+};""" + x.s[j + len("return ga > gb ? { w: A, l: B } : { w: B, l: A };\n};"):]
+    rep("'انتهى النهائي بالتعادل ولم تُقرأ ركلات الترجيح، فلم يُحدَّد البطل تلقائيًا.'", "'النهائي خلص تعادل، وكيف انحسم مش محفوظ.'")
+    # --- كرت المباراة: كل إشي بالعربي، وركلات الترجيح لحالها ---
+    rep("const pen = m.score.pen ? `(${m.score.pen[0]}:${m.score.pen[1]} pen)` : '';\n", "")
+    rep("h('div', { class: 'score' }, h('span', null, x + ' : ' + y), m.score.ht || pen ? h('small', null, [m.score.ht ? `HT ${m.score.ht[0]}:${m.score.ht[1]}` : '', pen].filter(Boolean).join('  ')) : null)",
+        "h('div', { class: 'score' }, h('span', null, x + ' : ' + y), m.score.ht ? h('small', { dir: 'rtl' }, 'الشوط الأول ', h('bdi', { dir: 'ltr' }, m.score.ht[0] + ':' + m.score.ht[1])) : null, koAet(m) ? h('small', { dir: 'rtl' }, 'بعد التمديد') : null, m.score.ftU ? h('small', { dir: 'rtl' }, 'مع ركلات الترجيح') : m.score.pen ? h('small', { dir: 'rtl' }, 'ترجيح ', h('bdi', { dir: 'ltr' }, m.score.pen[0] + ':' + m.score.pen[1])) : m.score.penT ? h('small', { dir: 'rtl' }, 'انحسمت بالترجيح') : null)")
+    # --- مجموع المباراتين، أو الإعادة، أو الفاصلة ---
+    cut("function aggLine(pair) {\n", "function pairedCards(ms) {\n", """function aggLine(pair, rep) {
+if (pair.length < 2 || !pair.every(isPlayed)) return null;
+const T = window.__TMTIE(pair, { rep }); if (!T) return null; const n = T.ms.length, sum = T.k === 'a' || T.h === 'sum', S = sum ? T.tot : T.l;
+const lab = sum ? (n > 2 ? '🔁 مجموع المباريات:' : '🔁 مجموع المباراتين:') : T.k === 'r' ? '🔁 مباراة الإعادة:' : '🔁 المباراة الفاصلة:', r = koRank(pair[0]);
+const note = T.h === 'pen' ? '· ' + (T.pen ? 'ترجيح ' + Math.max(...T.pen) + '–' + Math.min(...T.pen) : 'بركلات الترجيح') : T.h === 'away' ? '· بهدف برّا الأرض' : '';
+return h('div', { class: 'agg' }, h('span', null, lab),
+h('span', { class: 'aggt', dir: 'ltr' }, crest(T.A, 16), h('bdi', null, tname(T.A)), h('b', { class: 'aggs' }, S ? S[0] + ' – ' + S[1] : '؟'), h('bdi', null, tname(T.B)), crest(T.B, 16)),
+T.w ? h('span', { class: 'muted small' }, r === 9 ? '· 🏆 البطل ' : /third|3rd|place|platz/i.test(roundOf(pair[0])) ? '· فاز ' : '· تأهّل ', h('bdi', null, tname(T.W))) : null,
+note ? h('span', { class: 'muted small' }, note) : null);
+}
+""")
+    rep("function pairedCards(ms) {\nconst out = [];\n", "function pairedCards(ms) {\nconst out = [], rp = koRep(ms);\n")
+    rep("const ko = pr.length === 2 && (pr.some(m => m.leg) || KO_RE.test(roundOf(pr[0])));\nif (ko) { const a = aggLine(pr); if (a) box.append(a); }", "const ko = pr.some(m => m.leg) || KO_RE.test(roundOf(pr[0]));\nif (ko) { const a = aggLine(pr, rp(pr[0])); if (a) box.append(a); }")
+    # --- 🗺 الخريطة ---
+    rep("function koSeason(d) {\n", """/* المواجهة: نوعها (ذهاب وإياب، إعادة، فاصلة) ومين تأهل من __TMTIE (finfix.js) */
+const koRn = m => String((m && m.round) || '').replace(/\\s*(replay|deciders?)\\s*$/i, '').trim();
+/* الدور من مباراة وحدة؟ إذا أغلب مواجهاته هيك، فالمباراة الثانية إعادة مش إياب */
+function koRep(L) { const P = new Map(), C = {}; L.forEach(m => { if (!m || !m.home || !m.away) return; const r = koRn(m), k = r + '|' + [tkey(m.home), tkey(m.away)].sort().join('|'), o = P.get(k) || { r, n: 0 }; o.n++; P.set(k, o); }); P.forEach(o => { (C[o.r] = C[o.r] || [0, 0])[o.n > 1 ? 1 : 0]++; }); return m => { const c = C[koRn(m)] || [0, 0]; return c[0] > c[1]; }; }
+const koLns = (k, n) => n < 2 ? [''] : k === 'r' ? (n > 2 ? ['أول مباراة', 'الإعادة الأولى', 'الإعادة الثانية', 'الإعادة الثالثة'] : ['أول مباراة', 'الإعادة']) : ['ذهاب', 'إياب', 'الفاصلة', 'الفاصلة الثانية'];
+/* كيف انحسمت، بكلمتين للكرت */
+const koHow = t => t.w ? (t.pen ? 'ترجيح ' + t.pen : t.pu ? 'مع ركلات الترجيح' : t.kd === 'r' ? 'بالإعادة' : t.kd === 'f' && !t.sum ? 'بالفاصلة' : t.ag ? 'هدف برّا الأرض' : t.aet ? 'بعد التمديد' : t.legs > 1 ? (t.legs > 2 ? 'مجموع المباريات' : 'مجموع المباراتين') : '') : t.left ? 'لسا باقي مباراة' : '';
+function koTieOf(legs, rep, nx) {
+  const PL = legs.filter(m => koFt(m) && (typeof isPlayed !== 'function' || isPlayed(m))); if (!PL.length) return null;
+  const TI = window.__TMTIE(PL, { rep, nx: nx ? k => nx.has(k) : null }); if (!TI) return null; const left = legs.length - PL.length, T0 = TI.A, T1 = TI.B, k0 = tkey(T0), k1 = tkey(T1);
+  let w = TI.w, how = TI.h === 'sum' || TI.h === 'last' || TI.h === 'one' ? 'goals' : TI.h; if (left && how !== 'next') w = 0;
+  const kd = left ? (rep ? 'r' : 'a') : TI.k, sum = kd === 'a' || TI.h === 'sum', one = legs.length === 1, last = TI.last, raw = m => { const f = koFt(m); return f && tkey(m.home) !== k0 ? [f[1], f[0]] : f; };
+  const S = one || !sum ? raw(last) : TI.tot || (left ? raw(PL[0]) : null), g = S || [null, null], ms = left ? legs.slice().sort((a, b) => String(a.date || '9').localeCompare(String(b.date || '9'))) : TI.ms;
+  const coOf = k => { for (let i = ms.length - 1; i >= 0; i--) { const c = koCo(ms[i], k); if (c) return c; } return ''; };
+  const A = { t: T0, k: k0, co: coOf(k0), g: g[0] }, B = { t: T1, k: k1, co: coOf(k1), g: g[1] }, W = w === 2 ? B : A, L = w === 2 ? A : B, p = w && how === 'pen' && TI.pen ? TI.pen : null, u = !!(last.score && last.score.ftU);
+  return { W, L, w: !!w, how: w ? how : '', ag: !!w && how === 'away', legs: legs.length, left, kd, sum, sc: S ? W.g + '–' + L.g : '؟–؟', pen: p && !(u && (one || !sum)) ? (w === 2 ? p[1] + '–' + p[0] : p[0] + '–' + p[1]) : '', pu: !!w && how === 'pen' ? !p || u : u, aet: koAet(last), st: (last.stadium && last.stadium.name) || '', date: last.date || '', replay: kd !== 'a' && !one, ln: koLns(kd, legs.length), ms: ms.map(koMsOf) };
+}
+function koSeason(d) {
+""")
+    cut("    const nx = r < 9 ? inR(r + 1) : null; const ties = [];\n", "    if (ties.length) out[r] = { ties };\n", """    const nx = r < 9 ? inR(r + 1) : null, ties = [], rp = koRep(L);
+    P.forEach(legs => { const t = koTieOf(legs, rp(legs[0]), nx); if (t) ties.push(t); });
+""")
+    rep("h('div', { class: 'ko-sc' }, t.sc, t.pen ? h('small', null, 'ترجيح ' + t.pen) : t.aet ? h('small', null, 'بعد التمديد') : t.legs > 1 ? h('small', null, t.replay ? 'بإعادة' : t.ag ? 'مجموع · خارج الأرض' : 'مجموع المباراتين') : null, !t.w ? h('small', null, '⚠️ الفايز مش واضح') : null)",
+        "h('div', { class: 'ko-sc' }, t.sc, koHow(t) ? h('small', null, koHow(t)) : null, !t.w && !t.left ? h('small', null, '⚠️ الفايز مش واضح') : null)")
+    rep("h('span', { class: 'ko-ln' }, L.length > 1 ? (i === 0 ? 'ذهاب' : i === 1 ? 'إياب' : 'إعادة') : '⚽')", "h('span', { class: 'ko-ln' }, L.length > 1 ? ((t.ln || [])[t.ms.indexOf(m)] || '') : '⚽')")
+    rep("m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.x ? ' (تمديد)' : ''", "m.p ? ' (ترجيح ' + m.p[0] + '–' + m.p[1] + ')' : m.u ? ' (مع ركلات الترجيح)' : m.x ? ' (تمديد)' : ''")
+    rep("const ML = t.ms || []; const nm = li => li === 0 ? 'ذهاب' : li === 1 ? 'إياب' : 'إعادة';", "const ML = t.ms || []; const nm = li => (t.ln || [])[li] || '';")
+    rep("' · ' + (li === 0 ? 'ذهاب' : li === 1 ? 'إياب' : 'إعادة')", "' · ' + ((t.ln || [])[li] || '')")
+    rep("String(x.g != null && t.legs > 1 ? x.g : (w ? t.sc.split('–')[0] : t.sc.split('–')[1]))", "String(x.g != null ? x.g : (w ? t.sc.split('–')[0] : t.sc.split('–')[1]))")
+    rep("const tag = two ? '🔁 المجموع: ' + koTm(t.W.t) + ' ' + t.sc + ' ' + koTm(t.L.t) + (t.pen ? ' · ترجيح ' + t.pen : t.ag ? ' · بأهداف خارج الأرض' : '') : t.pen ? 'ترجيح ' + t.pen : t.aet ? 'بعد التمديد' : '';",
+        "const hw = koHow(t), tag = two ? '🔁 ' + (t.sum ? 'المجموع: ' : t.kd === 'r' ? 'الإعادة: ' : 'الفاصلة: ') + koTm(t.W.t) + ' ' + t.sc + ' ' + koTm(t.L.t) + (t.left ? ' · لسا باقي مباراة' : t.pen || t.pu || t.ag ? ' · ' + hw : '') : hw;")
+    rep("h('span', { class: 'kb-lp' }, li === 0 ? 'ذهاب' : li === 1 ? 'إياب' : 'إعادة')", "h('span', { class: 'kb-lp' }, (t.ln || [])[li] || '')")
+    rep("ht ? h('small', null, 'HT ' + ht[0] + ':' + ht[1]) : null, m.p ? h('small', null, 'ترجيح ' + m.p[0] + '–' + m.p[1]) : m.x ? h('small', null, 'تمديد') : null", "ht ? h('small', null, 'الشوط الأول ', h('bdi', { dir: 'ltr' }, ht[0] + ':' + ht[1])) : null, m.p ? h('small', null, 'ترجيح ', h('bdi', { dir: 'ltr' }, m.p[0] + ':' + m.p[1])) : m.u ? h('small', null, 'مع ركلات الترجيح') : m.x ? h('small', null, 'تمديد') : null")
+    rep("(t.pen || t.ag || t.aet) ? h('div', { class: 'kb-t2' }, t.pen ? 'ترجيح ' + t.pen : t.ag ? 'خارج الأرض' : 'بعد التمديد') : null", "t.pen || t.pu || t.ag || t.aet || t.kd !== 'a' && t.legs > 1 ? h('div', { class: 'kb-t2' }, hw) : null")
+    rep("h('div', { class: 'ko-rl' }, i === 0 ? 'الذهاب' : i === 1 ? 'الإياب' : 'الإعادة')", "h('div', { class: 'ko-rl' }, String((t.ln || [])[i] || '').replace(/^(ذهاب|إياب)$/, 'ال$1'))")
+    rep("const tag = t.pen ? 'ترجيح ' + t.pen : t.aet ? 'تمديد' : t.legs > 1 ? (t.replay ? 'بإعادة' : t.ag ? 'خارج الأرض' : 'ذهاب وإياب') : '';", "const tag = koHow(t);")
+    rep("tag ? h('small', null, tag) : null, !t.w ? h('small', null, '⚠️') : null)", "tag ? h('small', null, tag) : null, !t.w && !t.left ? h('small', null, '⚠️') : null)")
+    rep("f: koFt(m), p: koPen(m), x: koAet(m),", "f: koFt(m), p: koPen(m), u: !!(m.score && (m.score.ftU || (m.score.penT && !m.score.pen))), x: koAet(m),")
+    # المركز الثالث
+    rep("t.W = hw ? H : A; t.L = hw ? A : H; t.w = true; }\n  return t.w ? t : null;", "t.W = hw ? H : A; t.L = hw ? A : H; t.w = true; }\n  if (p && p[0] !== p[1]) t.pen = Math.max(...p) + '–' + Math.min(...p); if (m.score && m.score.ftU) { t.pu = true; t.pen = ''; } t.sc = t.W.g + '–' + t.L.g;\n  return t.w ? t : null;")
+    # الغريب والمميز: مباراة وقتها مش معروف ما بتنحسب بالأهداف
+    rep("all.forEach(([m]) => { const f = koFt(m); if (!f) return; const tot = f[0] + f[1], mg = Math.abs(f[0] - f[1]);\n    const P = new Map();", "all.forEach(([m]) => { const f = m.score && m.score.ftU ? [0, 0] : koFt(m); if (!f) return; const tot = f[0] + f[1], mg = Math.abs(f[0] - f[1]);\n    const P = new Map();")
+    rep("const lost = res.filter(o => o.fo < o.ag), conc = res.reduce((n, o) => n + o.ag, 0);", "const lost = res.filter(o => o.fo < o.ag), conc = CM.some(([m]) => m.score && m.score.ftU) ? 99 : res.reduce((n, o) => n + o.ag, 0);")
+    # 👔 أنجح مدرب: مين درّب البطل
+    i = x.s.index("if (FIN.length) { const tot = {}; const nmOf = {}; let pen = null, last = FIN[FIN.length - 1];")
+    j = x.s.index("      ks.forEach(tk => { const o = get(nmOf[tk]);", i)
+    assert j - i < 1500, 'finhook coach'
+    x.s = x.s[:i] + """if (FIN.length) { const nmOf = {}; FIN.forEach(m => ['home', 'away'].forEach(sd => { const c = m.lineups && m.lineups[sd] && m.lineups[sd].coach, n = c ? (typeof c === 'string' ? c : c.name || '') : ''; if (okN(n)) nmOf[tkey(m[sd])] = n; }));
+      const ks = Object.keys(nmOf), TI = new Set(FIN.flatMap(m => [tkey(m.home), tkey(m.away)])).size === 2 ? window.__TMTIE(FIN) : null, w = TI && TI.w ? tkey(TI.W) : '';
+""" + x.s[j:]
+    # نهائيات الملعب
+    rep("sc:m.score&&m.score.ft?m.score.ft.join('–'):'',pen:m.score&&m.score.pen?m.score.pen.join('–'):''", "sc:m.score&&m.score.ft&&!m.score.ftU?m.score.ft.join('–'):'',pen:m.score&&m.score.pen?m.score.pen.join('–'):m.score&&m.score.penT?'؟':''")
+    rep("xAr(f.h)+' '+f.sc+' '+xAr(f.a)+(f.pen?' (ترجيح '+f.pen+')':'')", "xAr(f.h)+' '+(f.sc||'×')+' '+xAr(f.a)+(f.pen==='؟'?' (بالترجيح)':f.pen?' (ترجيح '+f.pen+')':'')")
+    # 🏅 كرت النهائي
+    i = x.s.index("if(F.pens){sm.push('ترجيح '+(wH?F.pens[0]:F.pens[1])")
+    j = x.s.index("\n", i)
+    assert j - i < 260 and x.s[i:j].endswith("sm.unshift('مجموع المباراتين');"), 'finhook xfin'
+    x.s = x.s[:i] + "if(F.np||F.aw){big='—';sm=[]}{const S0=window.__TMFINS(F,(a,b)=>a+'-'+b);sm=S0.d?[S0.d]:F.penT?['مع ركلات الترجيح']:sm}" + x.s[j:]
+    rep("tm(R,'🥈 الوصيف')),", "tm(R,F.sh?'🏆 البطل':'🥈 الوصيف')),")
+    rep("F.warn?h('div',{style:'font-size:12.5px;color:#9a5b00'},'⚠️ '+F.warn):null,mo,goals,lu)", "F.warn?h('div',{style:'font-size:12.5px;color:#9a5b00'},'⚠️ '+F.warn):null,F.lgx?h('div',{style:'font-size:12.5px;color:#6b7a72'},'ℹ️ الأهداف والتشكيلتين من '+window.__TMLEGN(F.lgk,F.legs.length)[0]+' بس'):null,mo,goals,lu)")
+    # --- 🧠 أسئلة الموسم ---
+    rep("const ms = d.matches.filter(m => isPlayed(m) && (!round || m.round === round));\nconst det", "const ms = d.matches.filter(m => isPlayed(m) && !m.score.ftU && (!round || m.round === round));\nconst det")
+    rep("const g = m.goals.find(x => !x.og && x.p); if (!g) return null; const a = g.p.name;", "const g = m.goals[0]; if (!g || g.og || !g.p) return null; const a = g.p.name;")
+    for a, b in (("'من سجّل هدف الدقيقة ' + gg.m + ' في مباراة '", "'مين سجّل هدف الدقيقة ' + gg.m + ' بمباراة '"), ("'من سجّل الهدف الأول في مباراة '", "'مين سجّل أول هدف بمباراة '"), ("'من صنع هدف '", "'مين صنع هدف '"), ("' في الدقيقة ' + g.m + ' بمباراة '", "' (الدقيقة ' + g.m + ') بمباراة '"),
+                 ("'على أي ملعب أُقيمت مباراة '", "'بأي ملعب انلعبت مباراة '"), ("'ما نتيجة مباراة '", "'كم كانت نتيجة مباراة '"), ("'من فاز في مباراة '", "'مين فاز بمباراة '"), ("['من مدرب ' , bdi(tname(m[k])), ' في مباراة ']", "['مين كان مدرب ' , bdi(tname(m[k])), ' بمباراة ']"),
+                 ("'من حكم مباراة '", "'مين حكّم مباراة '"), ("'من نال بطاقة ' + (r ? 'حمراء' : 'صفراء') + ' بالدقيقة ' + c.m + ' في مباراة '", "'مين أخذ كرت ' + (r ? 'أحمر' : 'أصفر') + ' بالدقيقة ' + c.m + ' بمباراة '"),
+                 ("'من دخل بديلاً عن '", "'مين دخل مكان '"), ("' بالدقيقة ' + sb.m + ' في مباراة '", "' بالدقيقة ' + sb.m + ' بمباراة '"), ("['من لاعب ' , bdi(tname(m[k])), ' صاحب القميص رقم ' + p.num + ' في مباراة ']", "['مين لبس رقم ' + p.num + ' مع ', bdi(tname(m[k])), ' بمباراة ']")):
+        rep(a, b)
+    rep("a: R.filter(o => o.v === R[0].v).map(o => nm(o.name)).join('، ') + ' — ' + R[0].v + ' ألقاب', co: R[0].name", "a: R.filter(o => o.v === R[0].v).map(o => nm(o.name)).join('، ') + ' — ' + cntAr2(R[0].v), co: R[0].name")
+    rep("a: R.filter(o => o.v === R[0].v).slice(0, 4).map(o => nm(o.name)).join('، ') + ' — ' + R[0].v + ' ألقاب'", "a: R.filter(o => o.v === R[0].v).map(o => nm(o.name)).join('، ') + ' — ' + cntAr2(R[0].v)")
+    rep("async function sqExtra(d) {\n", "const cntAr2 = n => n === 1 ? 'لقب واحد' : n === 2 ? 'لقبين' : n + (n < 11 ? ' ألقاب' : ' لقب');\nasync function sqExtra(d) {\n")
+
+
+def awards(x):
+    """🎖 أرشيف الجوائز المصلّح (awfix.js) بكل مكان بينقرا منه، وأسئلته بدون تكرار (genaw.js)"""
+    x.free('EDASK', 'EDASQ', 'EDKEEP', 'askReset', 'askN0', 'askNm', 'edAskd', 'askFin', 'askKs', 'askT', 'askEd', 'edDrop', 'AW_TM', 'awAsked')
+    x.cut('async function genAwards(B){', 'async function genLive(B){', rd('genaw.js') + '\n')
+    x.rep("async function eachIn(dbn,store,fn){", "async function eachIn(dbn,store,fn){let AWF=null;if(dbn==='tmAwardsCollect'&&window.__TMAWX){const f1=fn;AWF={seen:new Set(),f:f1};fn=(k,v)=>{AWF.seen.add(String(k));return f1(k,window.__TMAWX(k,v))}}")
+    x.rep("if(n%5===0)await sleep(0)}d.close();return n}", "if(n%5===0)await sleep(0)}d.close();if(AWF)for(const [k,v] of window.__TMAWMORE(AWF.seen)){try{await AWF.f(k,v)}catch(e){}n++}return n}")
+    x.rep("const B=Bank();imgReset();histReset();", "const B=Bank();imgReset();histReset();await askReset();")
+    x.rep("{k:'b',y:yS,g,c:'قصة النسخة',v:2,q,a});n++})})}", "{k:'b',y:yS,g,c:'قصة النسخة',v:2,q,a});askEd(k,y,dk,q,a);n++})})}")
+    x.rep("\n  try{const urls=[...IMGC.entries()].filter(", "\n  try{st.dup=edDrop(B)}catch(e){}\n  try{const urls=[...IMGC.entries()].filter(")
+    x.rep("get(k);g.onsuccess=()=>res(g.result||null)", "get(k);g.onsuccess=()=>res((window.__TMAWX?window.__TMAWX(k,g.result):g.result)||null)")
+    x.rep("const o = g.result; if (!o || !o.x || !o.x.length) return res(null);", "const o = window.__TMAWX ? window.__TMAWX(aid + '|' + y, g.result) : g.result; if (!o || !o.x || !o.x.length) return res(null);")
+    x.rep("if(c){o[c.key]=c.value;c.continue()}else r(o)}", "if(c){o[c.key]=window.__TMAWX?window.__TMAWX(c.key,c.value):c.value;c.continue()}else{if(window.__TMAWMORE)window.__TMAWMORE(new Set(Object.keys(o))).forEach(([k,v])=>{o[k]=v});r(o)}}")
+    x.rep("COL.mem[k]=o;flat[k]=o;idbPut(k,o);", "COL.mem[k]=flat[k]=window.__TMAWX?window.__TMAWX(k,o):o;idbPut(k,o);")
+    x.rep("it.uo?['🥇','🔹','🔹']:['🥇','🥈','🥉']", "it.uo?['🥇','🔹','🔹']:it.two||it.tie?['🥇','🥇','🥉']:['🥇','🥈','🥉']", 2)
+    x.rep("const med=a.uo?['🥇','🔹','🔹']:['🥇','🥈','🥉']", "const med=a.uo?['🥇','🔹','🔹']:a.tw?['🥇','🥇','🥉']:['🥇','🥈','🥉']")
+    x.rep("['🥇','🥈','🥉'][i]+' ',hImg(w.i,D,ind?'ph':'cr',w.n)", "(a.tw?['🥇','🥇','🥉']:['🥇','🥈','🥉'])[i]+' ',hImg(w.i,D,ind?'ph':'cr',w.n)")
+    x.rep("uo:v.uo?1:0,X:", "uo:v.uo?1:0,tw:v.two||v.tie?1:0,X:")
+    x.rep("const W=items[aid].map(it=>({y:+it.y,s:T(it.s||it.y),w:T(it.l[0]&&(it.l[0].e||it.l[0].a))})).filter(x=>x.w&&x.y).sort((a,b)=>a.y-b.y);",
+          "const W=items[aid].flatMap(it=>{const t=it.two||it.tie?1:0;return it.l.slice(0,t?2:1).map(l=>({y:+it.y,s:T(it.s||it.y),w:T(l&&(l.e||l.a)),t}))}).filter(x=>x.w&&x.y).sort((a,b)=>a.y-b.y);const GP={};W.forEach((x,i)=>{const g=i?x.y-W[i-1].y:0;if(g>0)GP[g]=(GP[g]||0)+1});const STEP=+(Object.keys(GP).sort((a,b)=>GP[b]-GP[a])[0]||1);")
+    x.rep("first.forEach((i,k)=>{if(i<1)return;const x=W[i],p=W[i-1];", "first.forEach((i,k)=>{if(i<1)return;const x=W[i],p=W[i-1];if(p.t||x.t||x.y-p.y>STEP)return;")
+    x.rep("for(let j=i-1;j>=0;j--){const nj=natOf(W[j].w);if(!nj)return;", "for(let j=i-1;j>=0;j--){const nj=natOf(W[j].w);if(!nj||W[j+1].y-W[j].y>STEP)return;")
+    x.rep("{y:v.y,s:v.s,l:v.l.slice(0,2)}", "{y:v.y,s:v.s,l:v.l.slice(0,2),t:v.tie||v.two?1:0}")
+    x.rep("if(id2&&id2!==id)add(id2,5,'aw2','حلّ ثاني بـ'+t+' '+T(it.s||it.y))", "if(id2&&id2!==id){if(it.t){const L=per.get(id2)||[];L.push(T(it.s||it.y));per.set(id2,L)}else add(id2,5,'aw2','حلّ ثاني بـ'+t+' '+T(it.s||it.y))}")
+    x.rep("'فاز بـ'+t+' '+ys.length+' مرات ('+ys.join('، ')+')'", "'فاز بـ'+t+' '+(ys.length===2?'مرتين':ys.length+(ys.length<11?' مرات':' مرة'))+' ('+ys.join('، ')+')'")
+
+
+def league(x):
+    """الدوريات: بطل الموسم الكامل بيتسجل مرة وحدة؛ ومرحلة الدوري بالأبطال إلها متصدّر، مش بطل"""
+    x.rep("if(isLg)genLeague(ms,C,S,cur,add,q=>{RR=0;BG=q?1:0});", "const LF=q=>{RR=0;BG=q?1:0};if(isLg)genLeague(ms,C,S,cur,add,LF,ci.key);const LC=LF.w||'';")
+    x.rep("function genLeague(ms,C,S,cur,add,flag){", "function genLeague(ms,C,S,cur,add,flag,key){const y3=+((String(S).match(/\\d{4}/)||[])[0]||0),W3=y3&&y3<(key==='GB1'||key==='GB2'?1981:key==='IT1'||key==='FR1'?1994:1995)?2:3;")
+    x.rep("if(+f[0]>+f[1]){h.w++;h.p+=3;a.l++}else if(+f[0]<+f[1]){a.w++;a.p+=3;h.l++}else{h.d++;a.d++;h.p++;a.p++}});\n  ms.forEach(", "if(+f[0]>+f[1]){h.w++;h.p+=W3;a.l++}else if(+f[0]<+f[1]){a.w++;a.p+=W3;h.l++}else{h.d++;a.d++;h.p++;a.p++}});\n  ms.forEach(")
+    x.rep("flag(0);if(done){add({k:'b',c:'الدوري',v:1,q:'مين بطل '+C+' '+S+'؟'", "flag(0);if(done){flag.w=T6[0].n;add({k:'b',c:'الدوري',v:1,q:'مين بطل '+C+' '+S+'؟'")
+    x.rep("if(league){const L=rows;add({k:'b',c:'الدوري',v:1,q:'مين بطل '+C+' '+S+'؟'", "if(league){const L=rows;if(T(data.meta&&data.meta.kind)!=='wettbewerb'||ms.some(m=>rnd2(m.round).o>=6)){if(ms.some(m=>rnd2(m.round).o<=1&&!sc(m)))return;add({k:'b',c:'مرحلة الدوري',v:1,q:'مين تصدّر مرحلة الدوري بـ'+C+' '+S+'؟',a:nm(L[0].n),x:L[1]?'والثاني: '+nm(L[1].n):''});add({k:'l',c:'مرحلة الدوري',v:2,q:'اذكر أول 8 بمرحلة الدوري بـ'+C+' '+S,L:L.slice(0,8).map(r=>nm(r.n))});if(L.length>=16)add({k:'l',c:'مرحلة الدوري',v:3,q:'اذكر آخر 3 بمرحلة الدوري بـ'+C+' '+S,L:L.slice(-3).map(r=>nm(r.n))});return}add({k:'b',c:'الدوري',v:1,q:'مين بطل '+C+' '+S+'؟'")
+
+
+EDQA = r"""function edAutoQA(k,y,s){const C=EDST[k],nm=C.nameOf?C.nameOf(y):C.name,yl=C.yr?C.yr(+y):String(y),cl=k==='CL',lh=(C.lab||{}).h||'';const has=re=>s.qa.some(([q])=>re.test(q));const o=[];
+  const ok=v=>v!=null&&typeof v!=='object'&&!/^[\s—–-]*$/.test(String(v)),one=['FINA','USC','GBCS','SUC','SCI','DFL','FRS','IC'].includes(k),lg=['GB1','ES1','IT1','L1','FR1'].includes(k);
+  if(ok(s.h)&&!lg){const v=String(s.h).trim();
+    if(!lh||lh==='المستضيف'||lh==='الاستضافة'){if(!has(/استضاف/))o.push(['مين استضاف '+nm+' '+yl+'؟',s.h])}
+    else if(!/^(إنجلترا|إسبانيا|إيطاليا|ألمانيا|فرنسا)$/.test(v)&&!/^\d{1,2}[^،—]*\d{4}$/.test(v)&&!has(/وين انلعب/))o.push([(one?'وين انلعب'+(k==='FINA'?'ت ':' '):'وين انلعب نهائي ')+nm+' '+yl+'؟',s.h])}
+  const f=ok(s.f)?String(s.f).trim():'',nf=/^(ما في نهائي|دوري[ :—-]|دور نهائي|البطل\s*:|بطلين|ما انلعب|أُلغيت)/.test(f)||/مجموعة نهائية|أخذه تلقائي/.test(f);
+  if(f&&!nf&&!has(/نتيجة|فاز بنهائي|مين فاز ب|قديش غلب/))o.push([(one?'كيف انتهت مباراة ':'شو صار بنهائي ')+nm+' '+yl+'؟',s.f]);
+  if(f&&nf&&!lg&&!/^(البطل\s*:|بطلين|ما انلعب|أُلغيت)/.test(f)&&!has(/^مين (بطل|أخذ|فاز)/))o.push(['مين أخذ '+nm+' '+yl+'؟',s.f]);
+  if(ok(s.c)&&!has(/مدرب/))o.push(['مين مدرب بطل '+nm+' '+yl+'؟',s.c]);
+  if(ok(s.s)&&!has(C.sQ?/الكرة الذهبية|أفضل لاعب/:/مين هداف/))o.push([(C.sQ||'مين هداف ')+nm+' '+yl+'؟',s.s]);
+"""
+
+
+def cards(x):
+    """📖 كروت القصص بدون سطور فاضية، وأسئلتها بمعناها (وين انلعب، مش «مين استضاف» كأس محلية)"""
+    x.cut("function edAutoQA(k,y,s){", "  if(s.n&&!has(/كم منتخب|كم نادي/))o.push(", EDQA)
+    x.rep("const L=['🏟 '+(lb.h||'الاستضافة')+': '+s.h].concat(s.n!=null?['👥 '+(lb.n||'عدد المنتخبات')+': '+s.n]:[],['🏆 النهائي: '+s.f,'👔 مدرب البطل: '+s.c,'👟 '+(lb.s||'الهداف')+': '+s.s]).concat(s.fx.map(f=>'💡 '+f),", "const X0=window.__TMEDF(s,lb);const L=X0.F.map(x=>x[0]+' '+x[1]+': '+x[2]).concat(X0.fx.map(f=>'💡 '+f),")
+    x.rep("(s.ln||[]).map(f=>'🔗 '+f),['— خطّاف للذاكرة —',s.hk]);", "(s.ln||[]).map(f=>'🔗 '+f),s.hk?['— خطّاف للذاكرة —',s.hk]:[]);")
+    x.rep("H('div',{class:'ln'},'🏟 '+(L.h||'الاستضافة')+': '+(s.h||'—')),H('div',{class:'ln'},'🏆 النهائي: '+(s.f||'—')),H('div',{class:'ln'},'👔 مدرب البطل: '+(s.c||'—')),H('div',{class:'ln'},'👟 '+(L.s||'الهداف')+': '+(s.s||'—')),", "window.__TMEDF(s,L).F.filter(x=>x[0]!=='👥').map(x=>H('div',{class:'ln'},x[0]+' '+x[1]+': '+x[2])),")
+    x.rep("s.fx&&s.fx.length?H('ul',null,s.fx.map(f=>H('li',null,'💡 '+f))):null,", "(X=>X.length?H('ul',null,X.map(f=>H('li',null,'💡 '+f))):null)(window.__TMEDF(s).fx),")
+    x.rep("if(s.h)L.push(['f',(s.lab&&s.lab.h||'الاستضافة')+': ',s.h]);if(s.f)L.push(['f','النهائي: ',s.f]);if(s.c&&s.c!=='—')L.push(['f','مدرب البطل: ',s.c]);if(s.s&&s.s!=='—')L.push(['f',(s.lab&&s.lab.s||'الهداف')+': ',s.s]);", "window.__TMEDF(s).F.forEach(x=>L.push(['f',x[1]+': ',x[2]]));")
+    x.rep("fact('🏟', (s.lab && s.lab.h) || 'الاستضافة', s.h), s.n != null ? fact('👥', (s.lab && s.lab.n) || 'عدد المنتخبات', String(s.n)) : null, fact('🏆', 'النهائي', s.f), fact('👔', 'مدرب البطل', s.c), fact('👟', (s.lab && s.lab.s) || 'الهداف', s.s),", "window.__TMEDF(s).F.map(x => fact(...x)),")
+    x.rep("h('ul', { class: 'edf' }, s.fx.map(x => h('li', null, x))),", "(X => X.length ? h('ul', { class: 'edf' }, X.map(x => h('li', null, x))) : null)(window.__TMEDF(s).fx),")
+    x.rep("if(s[k]!=null&&typeof s[k]!=='object')add('i',lab[k]+': '+s[k])", "if(s[k]!=null&&typeof s[k]!=='object'&&!/^[\\s—–-]*$/.test(String(s[k])))add('i',lab[k]+': '+s[k])")
+
+
+def hist(x):
+    """🗓 صفحات التاريخ ونص التسجيل: سنة النسخة، والفايز الصح، والنتيجة كاملة"""
+    x.rep("const dy=+((String(F.date||'').match(/\\b(18|19|20)\\d\\d\\b/)||[])[0]||0);const y=dy||FS.year(F);if(!y)continue;D.fin.push(", "if(F.np)continue;const y=FS.year(F);if(!y)continue;D.fin.push(")
+    x.rep("sc:F.score||F.res||F.result||''})", "sc:window.__TMFINS(F).t})")
+    x.rep("if(!F||!F.W)continue;const y=+((String(F.date||'').match(/\\b(18|19|20)\\d\\d\\b/)||[])[0]||0)||FS.year(F);", "if(!F||!F.W||F.np)continue;const y=FS.year(F);")
+    x.rep("sc:F.score||F.res||'',src:'النهائيات'", "sc:window.__TMFINS(F).t,src:'النهائيات'")
+    x.rep("let f=ms.filter(m=>HFIN.test(R(m))&&!HNOT.test(R(m))).pop();if(!f)continue;", "const FM=ms.filter(m=>HFIN.test(R(m))&&!HNOT.test(R(m))),f=FM[FM.length-1];if(!f)continue;const TI=window.__TMTIE(FM),aw=!!(TI&&TI.W&&String(TI.W.id||TI.W.name)===String(f.away.id||f.away.name)),fl2=a=>aw?a[1]+'–'+a[0]:a[0]+'–'+a[1];")
+    x.rep("(g.min?' '+g.min+\"'\":'')", "(g.m?' '+g.m+\"'\":'')")
+    x.rep("out[y]={W:side('home'),R:side('away'),sc:ft?ft[0]+'–'+ft[1]+(f.score.pen?' (ترجيح '+f.score.pen[0]+'–'+f.score.pen[1]+')':''):'',gl,", "out[y]={W:side(aw?'away':'home'),R:side(aw?'home':'away'),sc:ft?fl2(ft)+(f.score.pen?' (ترجيح '+fl2(f.score.pen)+')':''):'',gl,")
+
+
+def cups(x):
+    """🏆 كؤوس كانت بتطلع باسمها الإنجليزي (تركيا، هولندا، البرتغال، أوقيانوسيا)"""
+    x.free('TMCN')
+    x.rep("function compInfo(meta){", "const TMCN={NLP:'كأس هولندا (KNVB Beker)',POCP:'كأس الرابطة البرتغالية (Taça da Liga)',TRS:'كأس السوبر التركي',TRP:'كأس تركيا',OFCN:'كأس أمم أوقيانوسيا'};\nfunction compInfo(meta){")
+    x.rep("let e=cat.find(x=>x.code&&x.code===id);if(!e){try{const C=JSON.parse(localStorage.getItem('tmw-codes')||'{}');", "let e=cat.find(x=>x.code&&x.code===id)||(TMCN[id]&&cat.find(x=>x.n===TMCN[id]));if(!e){try{const C=JSON.parse(localStorage.getItem('tmw-codes')||'{}');")
+    x.rep("split(/(⟦[^⟧]*⟧)/).forEach(p=>{if(!p)return;if(p[0]==='⟦'){const n=p.slice(1,-1);if(n[0]==='^')", "split(/(⟦[^⟧]*⟧)/).forEach(p=>{if(!p)return;if(p[0]!=='⟦'&&window.__TMCN)p=window.__TMCN(p);if(!p)return;if(p[0]==='⟦'){const n=p.slice(1,-1);if(n[0]==='^')")
+
+
 def apply(s):
     x = Src(s)
     q30(x)
     squads(x)
     bell(x)
     records(x)
+    tools(x)
+    viewer(x)
+    awards(x)
+    league(x)
+    cards(x)
+    hist(x)
+    cups(x)
     return x.s

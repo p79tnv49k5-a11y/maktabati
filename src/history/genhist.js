@@ -41,11 +41,14 @@ function kingQ(add,data,ms,C,S,code,cur){const R=tourTop(data,ms),K=((tkOf(code)
   if(R&&R.length>=5&&g>=2){const L=cutT(R,5,8),n=Math.min(5,L.length);if(L.length)add({k:'l',c:'الهدافين',v:3,ovr:2,q:'اذكر أكثر '+n+' هدافين بـ'+C+' '+w,L:L.map(o=>nm(o.n)+' ('+o.v+')')})}}
 
 /* ---- القوائم التاريخية ---- */
+/* الدوري الإنجليزي والألماني: الناس بتعدّ مرتين (كل التاريخ، ومن أول ما صار اسمه بريميرليغ أو بوندسليغا)، فكل عدّ مكتوب لحاله */
+const TSPL={GB1:[1993,'الدوري الإنجليزي (كل التاريخ، من 1888/89)','البريميرليغ (من 1992/93)'],L1:[1964,'بطولة ألمانيا (كل التاريخ، من 1903)','البوندسليغا (من 1963/64)']};
+function ttFrom(TT,y){const L=TT.L.filter(x=>x.y>=y),by=new Map();L.forEach(x=>{const g=by.get(x.k)||{k:x.k,n:x.n,ys:[]};g.n=x.n;g.ys.push(x);by.set(x.k,g)});return{L,by,full:false,lost:new Map(),nt:TT.nt}}
 function genHist(data,C,add){const AS=data.assets||{},meta=data.meta||{},S={};let n=0;const id=String(meta.id||''),code=TM_AL()[id]||id,lg=meta.kind==='wettbewerb';
   (data.stats||[]).forEach(s=>{if(s&&(HQ[s.key]||/^rekordspiele_/.test(s.key))&&(s.rows||[]).length&&!window.__TMSTW(s,meta))S[s.key]=s});
   const A=q=>{add(Object.assign({c:'الأرقام التاريخية',ovr:2},q));n++};
   /* عدد الألقاب والمدربين والأبطال: مرة وحدة لكل بطولة (حتى لو القايمة محفوظة مع موسم ثاني) */
-  try{let o=null;try{o=typeof FINSRC!=='undefined'?FINSRC.get(code):null}catch(e){}const TT=titlesFor(code,C,o);if(TT)genTitles(q=>{add(q);n++},C,TT,lg)}catch(e){}
+  try{let o=null;try{o=typeof FINSRC!=='undefined'?FINSRC.get(code):null}catch(e){}const TT=code==='GB2'?null:titlesFor(code,C,o),P=q=>{add(q);n++},Z=TSPL[code];if(TT)genTitles(P,Z?Z[1]:C,TT,lg);if(TT&&Z)genTitles(P,Z[2],ttFrom(TT,Z[0]),lg)}catch(e){}
   /* هداف كل نسخة: للنسخ اللي مش محفوظة عنده كمان (اللي محفوظة سؤالها من موسمها وبيغلب) */
   try{const M=tkOf(code);if(M&&!TK_DONE.has(C)){TK_DONE.add(C);M.forEach((K,ed)=>{const mx=Math.max(...K.map(o=>o.v||0)),one=K.every(o=>(o.v||mx)===mx);if(K.length<=6)add({k:'b',c:'الهدافين',v:2,y:ed,q:'مين هدّاف '+C+' '+ed+'؟',a:K.map(o=>nm(o.n)+(!one&&o.v?' ('+o.v+')':'')).join(' و'),x:one&&mx?cntAr(mx,'g'):''})});
     const E=[...M].filter(([,K])=>K.length<=6);if(E.length>=5)A({k:'l',v:3,q:'اذكر هدافين '+C+' بكل نسخة',L:E.map(([ed,K])=>ed+': '+K.map(o=>nm(o.n)).join(' و'))})}}catch(e){}

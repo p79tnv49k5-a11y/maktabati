@@ -1,6 +1,6 @@
 // ===== 🏆 أسئلة النهائيات وعدد الألقاب (genfin.js، 25/12) — build_hist بيحط هالملف مكان genFinals القديمة جوّا تحدي 30 =====
 /* عدد بالعربي: «مرة وحدة»، «مرتين»، «3 مرات»، «11 مرة» */
-const AR_N={m:['مرة وحدة','مرتين','مرات','مرة'],g:['هدف واحد','هدفين','أهداف','هدف'],p:['نقطة وحدة','نقطتين','نقاط','نقطة'],j:['مباراة وحدة','مباراتين','مباريات','مباراة'],s:['صناعة وحدة','صناعتين','صناعات','صناعة']};
+const AR_N={m:['مرة وحدة','مرتين','مرات','مرة'],g:['هدف واحد','هدفين','أهداف','هدف'],p:['نقطة وحدة','نقطتين','نقاط','نقطة'],j:['مباراة وحدة','مباراتين','مباريات','مباراة'],s:['صناعة وحدة','صناعتين','صناعات','صناعة'],n:['نهائي واحد','نهائيين','نهائيات','نهائي']};
 function cntAr(n,w){const W=AR_N[w]||w,x=Math.abs(+n);if(x===1)return W[0];if(x===2)return W[1];const r=x%100;return n+' '+(r>=3&&r<=10?W[2]:W[3])}
 
 /* ---- قوائم الأبطال (صفحة erfolge المحفوظة مع البطولات): رمز البطولة ← [{y,s,n,id,c}] ----
@@ -56,7 +56,7 @@ function genTitles(A,C,TT,lg){if(!TT||TT_DONE.has(C))return 0;TT_DONE.add(C);con
   /* المدربين: الأرقام بس إذا مدرب كل نسخة تقريبًا معروف */
   const co=new Map();L.forEach(x=>{if(!x.c)return;const g=co.get(nrm(x.c))||{n:x.c,v:0,T:new Map()};g.v++;g.T.set(x.k,x.n);co.set(nrm(x.c),g)});const CL=[...co.values()].sort((a,b)=>b.v-a.v),known=L.filter(x=>x.c).length;TT.coOk=known>=L.length*.9;
   if(TT.coOk){const two=CL.filter(g=>g.T.size>1);if(two.length)add({k:two.length>=3?'l':'b',v:2,q:'مين المدربين اللي فازوا بـ'+C+' مع أكثر من '+(TT.nt?'منتخب':'نادي')+'؟',a:two.map(g=>nm(g.n)+' ('+[...g.T.values()].map(nm).join(' و')+')').join('، '),L:two.map(g=>nm(g.n)+' ('+[...g.T.values()].map(nm).join(' و')+')')});
-    const t2=CL.filter(g=>g.v===CL[0].v);if(CL[0].v>=2&&t2.length<=3)add({k:'b',v:2,q:'مين أكثر مدرب فاز بـ'+C+'؟',a:t2.map(g=>nm(g.n)).join(' و')+' ('+cntAr(CL[0].v,'m')+')',x:rng})}
+    const t2=CL.filter(g=>g.v===CL[0].v);if(CL[0].v>=2&&t2.length<=3)add({k:'b',v:2,q:'مين أكثر مدرب فاز بـ'+C+'؟',a:t2.map(g=>nm(g.n)).join(' و')+' ('+(t2.length>1?'كل واحد ':'')+cntAr(CL[0].v,'m')+')',x:rng})}
   if(CL.length>=4)add({k:'l',c:'المدربين',v:3,q:'اذكر مدربين فازوا بـ'+C,L:CL.map(g=>nm(g.n)+(g.v>1?' ×'+g.v:''))});
   return n}
 
@@ -71,6 +71,7 @@ function genFinals(B,o,code){const C=T(o.name||code),dk=deckKey(C);finImgs(o);co
   L.forEach(F=>{const Y0=finEdY(F,C)||T(F.season),mo=fMonth(F.date),Y=cy.get(Y0)>1&&mo?Y0+' ('+ARMON[mo-1]+')':Y0,g='F|'+code+'|'+F.id,tag='نهائي '+C+' '+Y;const add=q=>B.add(dk,C,'comp',Object.assign({y:finYS(F,Y0),g,r:9,big:1},q));
     const W=F.W,R=F.R,Wn=W.name,Rn=R.name,S0=window.__TMFINS(F,SCO),score=S0.t,U=window.__TMFINL(F),many=(F.legs||[]).length>1,ofU=u=>x=>!u.i||(+x.lg||1)===u.i;
     const sd=x=>/^a/.test(String(x&&x.side||''))===(String(F.homeId||'')===String(W.id))?R:W;/* الفريق اللي انحسبله الهدف */
+    askFin(code,C,F,S0.s||many&&score?score:'');/* عشان القصص والجوائز ما تعيد نفس السؤال */
     if(F.sh)add({k:'b',c:'الأبطال',v:1,q:'مين فاز بـ'+tag+'؟',a:nm(Wn)+' و'+nm(Rn)+' (تشاركوا اللقب)',x:S0.s?'النتيجة '+S0.s:''});
     else{add({k:'b',c:'الأبطال',v:1,q:'مين فاز بـ'+tag+'؟',a:nm(Wn),x:'على '+nm(Rn)+(score?' — '+score:'')});
       add({k:'b',c:'الأبطال',v:1,q:'مين خسر '+tag+'؟',a:nm(Rn),x:'البطل '+nm(Wn)+(score?' — '+score:'')})}

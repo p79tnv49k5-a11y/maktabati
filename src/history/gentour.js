@@ -54,9 +54,10 @@ function tieTx(TI){const k=TI.k,n=TI.ms.length,V=x=>x&&(TI.w===2?[x[1],x[0]]:x),
     });
   }
   if(champ&&!isFinBoth){const pf=(path[champ.name]||[]).find(p=>p.o===9);RR=9;BG=1;add({k:'b',c:'الأبطال',v:1,q:'مين فاز بـ'+C+' '+S+'؟',a:nm(champ.name),x:'على '+nm(runner.name)+(pf&&pf.res?' — '+pf.res:'')})}
+  const AK=askKs(meta,ms,S);if(champ||LC)AK.forEach(k=>edAskd(k,'w',LC||champ.name));
 /*@END@*/
   // الهدافين
-  try{kingQ(add,data,ms,C,S,ci.key,cur)}catch(e){}
+  try{kingQ(q=>{if(!cur&&/^مين هدّ?اف /.test(q.q))AK.forEach(k=>edAskd(k,'k',q.a));add(q)},data,ms,C,S,ci.key,cur)}catch(e){}
   // قصة النسخة: طريق البطل
   if(champ&&path[champ.name]){const P=path[champ.name].sort((a,b)=>a.o-b.o),br=p=>p.res?' ('+p.res+')':'';const victims=P.filter(p=>p.o!==5).map(p=>nm(p.vs));const Pn=nm(champ.name)+' مشى طريقه للقب '+C+' '+S+' هيك: '+P.map(p=>(p.o===9?'وبالنهائي غلب ':'أقصى ')+nm(p.vs)+(p.o===9?'':' بـ'+p.r)+br(p)).join('، ')+'.';
     const ft=LT.find(t=>t.r.o===9),fm=ft&&ft.ms[ft.ms.length-1];let Pf='',Lf=[];if(fm){const FT=window.__TMTIE(ft.ms),fl=ft.ms.length,LN=fl<2?'النهائي':FT.k==='a'?'إياب النهائي':FT.k==='f'?'المباراة الفاصلة بالنهائي':'إعادة النهائي';
