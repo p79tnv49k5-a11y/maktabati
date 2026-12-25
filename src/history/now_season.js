@@ -99,7 +99,9 @@ function nwDeck(D,only){const coachOf=(k,x)=>nwCoach(D,k,x);
 window.__TMNOWDECK=async()=>{const [S,CH,TR,CS,CLT,CLB]=(await Promise.all(['topNow','nowCoachCh','nowTr','nowClub','nowCLT','topNowClub'].map(k=>tnKv(k)))).map(v=>v||{});const D={S,CH,TR,CS,CLT,CLB};
   /* الشتا: مين انتقل ولوين (رقم اللاعب ← النادي الجديد)، عشان «وين بيلعب هلّق» تضل صح لحالها */
   const mv={};NW_L.forEach(([k])=>((TR[k+':w']&&TR[k+':w'].L)||[]).forEach(b=>{(b.i||[]).forEach(p=>{if(p[0]&&b.c)mv[p[0]]={to:nwAC(b.c),fr:p[5]?nwAC(p[5]):''}});(b.o||[]).forEach(p=>{if(p[0]&&p[5]&&!/without|retire|unknown|career|free agent|vereinslos/i.test(p[5])&&!mv[p[0]])mv[p[0]]={to:nwAC(p[5]),fr:b.c?nwAC(b.c):''}})}));
-  return {Q:nwDeck(D),mv,at:Math.max(0,...NW_L.map(([k])=>(S[k]&&S[k].at)||0))}};
+  /* شو ناقص: كم دوري إله ترتيب، وكم نادي ما انجمعت إحصائياته (أو صار إلها أكثر من 5 أيام) */
+  const lg=NW_L.filter(([k])=>S[k]&&S[k].ta&&S[k].ta.length);let miss=0;lg.forEach(([k])=>S[k].ta.forEach(x=>{const c=CS[k+':'+x.id];if(!c||Date.now()-(c.at||0)>5*NW_D)miss++}));
+  return {Q:nwDeck(D),mv,lg:lg.length,miss,at:Math.max(0,...NW_L.map(([k])=>(S[k]&&S[k].at)||0))}};
 function nwOpen(onBack,opt){let host=document.getElementById('tm-nowseason');if(host)host.remove();host=document.createElement('div');host.id='tm-nowseason';host.style.cssText='position:fixed;inset:0;z-index:2147483646';document.documentElement.appendChild(host);const R=host.attachShadow({mode:'open'});
   const E=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const x in a){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e[x]=a[x];else if(a[x]!=null)e.setAttribute(x,a[x])}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:String(c))});return e};
   const st=E('style');st.textContent=':host{all:initial}*{box-sizing:border-box}.w{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f6f5;color:#16221c;font:16px/1.6 -apple-system,system-ui,"Segoe UI",Tahoma,sans-serif;direction:rtl}'
@@ -121,7 +123,7 @@ function nwOpen(onBack,opt){let host=document.getElementById('tm-nowseason');if(
   const keysNow=()=>{const K={};if(!D)return K;for(const [k] of NW_L){((D.CH[k]&&D.CH[k].L)||[]).forEach(c=>{K['c:'+k+':'+c.cid+':'+c.dd]=1});((D.TR[k+':w']&&D.TR[k+':w'].L)||[]).forEach(b=>{b.i.forEach(p=>{K['t:'+k+':'+b.cid+':i:'+p[0]]=1});b.o.forEach(p=>{K['t:'+k+':'+b.cid+':o:'+p[0]]=1})})}return K};
   const isNew=key=>!!(D&&D.SEEN.at&&!(D.SEEN.k||{})[key]);
   const markSeen=()=>{try{if(D&&Object.keys(keysNow()).length)tnKv('nowSeen',{at:Date.now(),k:keysNow()})}catch(e){}};
-  const close=()=>{try{window.__TMREAD&&window.__TMREAD.stop()}catch(e){}if(NWST)NWST.stop=true;markSeen();host.remove();if(onBack)onBack()};
+  const close=()=>{try{window.__TMREAD&&window.__TMREAD.stop()}catch(e){}if(NWST&&!NWST.bg)NWST.stop=true;markSeen();host.remove();if(onBack)onBack()};
   const wrap=E('div',{class:'w'},E('div',{class:'top'},E('h1',null,'⚡ الموسم الحالي'),runB,stopB,quizB,hideB,E('button',{onclick:close},'رجوع ✕')),
     E('div',{class:'in'},E('div',{class:'card'},E('div',{class:'mut'},'مدرب وهداف وصانع ورقم 10 والحارس الاحتياط لكل نادي بالدوريات الخمس والأبطال، وتغيير المدربين والانتقالات. حدّث كل كم يوم، ومرة قبل التجربة بيومين.'),upd,log),body));
   R.append(st,wrap);
@@ -183,9 +185,11 @@ function nwOpen(onBack,opt){let host=document.getElementById('tm-nowseason');if(
     if(!first)body.querySelectorAll('details.lg[data-k]').forEach(d=>{if(opened.includes(d.getAttribute('data-k'))&&!d.open)d.open=true});
     const nC=NW_L.reduce((a,[k])=>a+(((D.S[k]&&D.S[k].ta)||[]).filter(x=>D.CS[k+':'+x.id]).length),0),tC=NW_L.reduce((a,[k])=>a+(((D.S[k]&&D.S[k].ta)||[]).length),0);const T=(D.CLT&&D.CLT.L)||[];const nL=T.filter(x=>D.CS['CL:'+x.id]).length;
     const last=Math.max(0,...Object.values(D.CS).map(o=>o&&o.at||0));upd.textContent=(tC?'🗂 الأندية: '+nC+' من '+tC:'لسا ما انجمع إشي')+(T.length?' · 🏆 الأبطال: '+nL+' من '+T.length:'')+(last?' · آخر تحديث '+nwAgo(last):'')};
-  const run=async()=>{if(NWST)return;NWST={stop:false};runB.disabled=true;stopB.style.display='';const t0=Date.now();
+  const run=async()=>{if(NWST){if(NWST.bg)say('⏳ الجمع شغّال بالخلفية من شاشة التدريب، خليه يخلص');return}NWST={stop:false};runB.disabled=true;stopB.style.display='';const t0=Date.now();
     try{if(!/transfermarkt\./i.test(location.host))throw Error('لازم تكون على موقع ترانسفيرماركت');await nwRun(say,NWST);if(!NWST.err)say(NWST.stop?'⏹ وقفت — «🔄 حدّث» بيكمّل من وين وقف':'✅ خلص ⏱ '+Math.round((Date.now()-t0)/1000)+' ثانية')}catch(e){say('⚠️ '+(e&&e.message||e),'e')}
     NWST=null;runB.disabled=false;stopB.style.display='none';if(host.isConnected)draw()};
   runB.onclick=run;stopB.onclick=()=>{if(NWST)NWST.stop=true;say('⏹ بوقّف بعد الصفحة الحالية')};
   draw().then(()=>{if(opt&&opt.run&&host.isConnected)run()})}
+/* 🏃 نفس الجمع بالخلفية وإنت بتتدرب (coach.js)، بنفس التمهّل. بيرجع ok / stop / err / busy */
+try{window.__TMNOWBG={on:()=>!!NWST,stop:()=>{if(NWST)NWST.stop=true},run:async say=>{if(NWST)return 'busy';const st=NWST={stop:false,bg:1};let r='ok';try{if(!/transfermarkt\./i.test(location.host))throw Error('لازم تكون على موقع ترانسفيرماركت');await nwRun(say,st);r=st.err?'err':st.stop?'stop':'ok'}catch(e){say('⚠️ '+(e&&e.message||e),'e');r='err'}NWST=null;return r}}}catch(e){}
 try{window.__TMNOW=nwOpen}catch(e){}
