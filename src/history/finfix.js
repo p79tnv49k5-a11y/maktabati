@@ -3,7 +3,9 @@
       جدول __TMFINT (finties.js، مصدره tools/fin/ties.txt) فيه باقي المباريات: مجموع، إعادة، فاصلة، مشترك، ما انلعب.
    ٢) ترانسفيرماركت بيكتب «7:5 on pens» = الأهداف + الركلات مع بعض. هون بينطرحوا الأهداف، وبتنفحص النتيجة إنها ممكنة بالترجيح.
    ٣) ضربة جزاء ضاعت بالمباراة نفسها كانت محفوظة مع ركلات الترجيح.
-   __TMFINX(F) نهائي واحد · __TMFINS(F,fmt) نتيجته بالعربي من ناحية البطل · __TMFINL(F) مبارياته وأسماؤها
+   ٤) هدف عكسي ما كان معلّم: صاحبه من الفريق الثاني (لوكاكو بنهائي 2020، وأيالا بكوبا أمريكا 2007).
+   ٥) اسم النسخة: ترانسفيرماركت بيكتب «2009» لكأس العالم للأندية اللي انلعبت بـ12/2008، و«2021» ليورو 2020.
+   __TMFINX(F) نهائي واحد · __TMFINS(F,fmt) نتيجته بالعربي من ناحية البطل · __TMFINL(F) مبارياته وأسماؤها · __TMFINY(F) سنة النسخة
    __TMTIE(ms,o) مين تأهل من مباراتين أو إعادة أو فاصلة · __TMSHF(d) ركلات الترجيح بمباريات البطولة · __TMERF(st) قائمة الأبطال موسم بموسم */
 (function(){
 const AR=x=>Array.isArray(x)?x:[];
@@ -19,7 +21,22 @@ let TB=null;const tbl=()=>{if(TB)return TB;TB=new Map();String(window.__TMFINT||
 const two=s=>String(s||'').split('-').map(Number);
 const legsOf=r=>r.split(';').filter(Boolean).map(x=>{const [id,d,h,sc,pn]=x.split(',');return{id:id||'',date:/^\d{8}$/.test(d||'')?d.slice(6)+'/'+d.slice(4,6)+'/'+d.slice(0,4):'',h,f:two(String(sc).replace('e','')),e:/e$/.test(sc),p:pn?two(pn):null}});
 const swap=F=>{const w=F.R,r=F.W;w.side='W';r.side='R';F.W=w;F.R=r};
-const KEEP=['ft','ftUnknown','pens','aet','why','warn'];
+const KEEP=['ft','ftUnknown','pens','aet','why','warn','season'];
+/* تاريخ النهائي دايمًا يوم/شهر/سنة. سنتين بالآخر: لحد السنة الجاي = 2000 */
+const Y4=y=>y>99?y:y<=(new Date().getFullYear()%100)+1?2000+y:1900+y;
+const MO='janfebmaraprmayjunjulaugsepoctnovdec';
+const dt3=d=>{d=String(d||'');let m=d.match(/\b(\d{1,2})[\/.](\d{1,2})[\/.](\d{4}|\d{2})\b/);if(m){let a=+m[1],b=+m[2];if(b>12&&a<=12)[a,b]=[b,a];return{d:a,m:b,y:Y4(+m[3])}}
+ if((m=d.match(/\b(\d{4})-(\d{2})-(\d{2})\b/)))return{d:+m[3],m:+m[2],y:+m[1]};
+ m=d.match(/\b(19\d\d|20\d\d)\b/);const n=d.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i);return{d:0,m:n?MO.indexOf(n[1].toLowerCase())/3+1:0,y:m?+m[1]:0}};
+window.__TMDT3=dt3;
+/* آخر سنة باسم الموسم: «07/08» ← 2008 */
+const endY=s=>{s=String(s||'').trim();let m=s.match(/^(\d{4})$/);if(m)return +m[1];if((m=s.match(/^(\d{4})\/\d{2,4}$/)))return +m[1]+1;if((m=s.match(/^(\d{2})\/(\d{2})$/)))return Y4(+m[2]);return 0};
+/* النسخة اللي الناس بتسمّيها: نهائي 1/2021 لنسخة 2020 = 2020، وسوبر 8/2008 لموسم 08/09 = 2008 */
+/* وكأس السوبر بإيطاليا وأوروبا (وبفرنسا من 1986، وتركيا من 2006) اسمه من أول الموسم حتى لو انلعب بكانون الثاني: ميلان 1/2025 = سوبر 2024 */
+const SUPS=[[/السوبر (الأوروبي|الإيطالي)/,0],[/الأبطال الفرنسي|Troph[ée]e des/i,1987],[/السوبر التركي/,2007]];
+window.__TMFINY=(F,C)=>{if(!F)return 0;const s=String(F.season||'').trim();if(/^\d{4}$/.test(s))return +s;const e=endY(s),d=dt3(F.date),n=String(C||F._C||'');if(e&&SUPS.some(([r,y])=>e>=y&&r.test(n)))return e-1;if(!d.y)return e;return e&&e===d.y-1&&d.m&&d.m<=4?e:d.y};
+const SLB={3519511:'2020',3749946:'2021',4022149:'2022',3744163:'2021',4283995:'2023',3832912:'2020',4054215:'2022',4657458:'2024',3605575:'2020'};
+const seasonOf=F=>{const s=String(F.season||'').trim();if(SLB[F.id])return SLB[F.id];if(!/^\d{4}$/.test(s))return s;const d=dt3(F.date);return d.y&&+s===d.y+1&&d.m>=6?String(d.y):s};
 const WHY={a:'مجموع المباراتين',ag:'الأهداف خارج الأرض',ap:'ركلات الترجيح',r:'مباراة الإعادة',f:'المباراة الفاصلة',fp:'ركلات الترجيح',fm:'مجموع المباريات',aw:'الخصم ما إجا على المباراة الفاصلة'};
 /* ركلات الترجيح الحقيقية من المجموع: k الركلات اللي دخلت (إذا القائمة موجودة)، f نتيجة الوقت */
 function realPen(p,f,k){if(k&&(same(k,p)||(f&&same(k,sub(p,f)))))return k;if(k&&okPen(k)&&sg(k)===sg(p)&&!(f&&okPen(sub(p,f))))return k;
@@ -30,6 +47,9 @@ window.__TMFINX=F=>{try{if(!F||!F.W||!F.R||F.fx===V)return F;
  const hid=String(F.homeId||''),wid=String(F.W.id),rid=String(F.R.id);if(!hid||(hid!==wid&&hid!==rid)){F.fx=V;return F}
  const o={w:wid};KEEP.forEach(k=>{o[k]=F[k]===undefined?null:F[k]});let ch=false;
  const bid=hid===wid?rid:wid,own=AR(F.legs).length>1,e=tbl().get(String(F.id)),st=AR(F.shoot).filter(Boolean),win=s=>{const id=s==='A'?hid:s==='B'?bid:'';if(id&&String(F.W.id)!==id){swap(F);ch=true}};
+ { const q=seasonOf(F);if(q&&q!==String(F.season||'')){F.season=q;ch=true} }
+ /* ٤ */
+ {const P={};[F.W,F.R].forEach(S=>{P[String(S.id)]=new Map(AR(S.players).map(p=>[String(p&&p.id),p]))});AR(F.events).forEach(x=>{if(!x||x.og||!x.scorer||!x.scorer.id)return;const h=/^a/.test(String(x.side||''))?bid:hid,q=String(x.scorer.id);const a=P[h],b=P[h===hid?bid:hid];if(a&&b&&a.size&&b.has(q)&&!a.has(q)){x.og=true;const p=b.get(q);if(p.goals>0)p.goals--;ch=true}})}
  /* ٣ */
  if(st.length&&st.length<4&&!P2(F.pens)&&!/ترجيح/.test(F.why||'')&&!/pens/i.test(F.result||'')){const M=AR(F.missed).slice(),id=x=>String(x&&x.player&&(x.player.id||x.player.name)||'');
   st.filter(x=>!x.scored&&x.player).forEach(x=>{if(!M.some(y=>id(y)===id(x)))M.push({min:x.min||'',side:x.side,player:x.player})});F.missed=M;F.shoot=[];ch=true}
