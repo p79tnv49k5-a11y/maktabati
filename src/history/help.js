@@ -36,7 +36,7 @@ async function build(){const M=await FX.load(true),dn=DONE();MP={};for(const k i
 window.__TMFIXT=t=>fixText(t);
 
 /* ---------- ② الأسئلة المخفية ---------- */
-let HS=new Set();const hLoad=async()=>{const M=await QH.load(true);const dn=DONE();HS=new Set(Object.keys(M).filter(k=>M[k]&&!M[k].off&&!(M[k].id&&dn[M[k].id])))};
+let HS=new Set();const hLoad=async()=>{const M=await QH.load(true);const dn=DONE();const K=Object.keys(M).filter(k=>M[k]&&!M[k].off&&!(M[k].id&&dn[M[k].id]));HS=new Set(K);/* الاسم انكتب أصح بعدها (unify)؟ بنخبّي السؤال بالكتابة الجديدة كمان */if(window.__TMUNIQ)K.forEach(k=>{if(!M[k].q)return;const u=window.__TMUNIQ(M[k].q);if(u!==M[k].q)HS.add(hsh(u))})};
 window.__TMQHID=q=>HS.size>0&&HS.has(hsh(q));
 async function hideQ(q,id,on){const k=hsh(q);if(!k)return;await QH.load();QH.get()[k]={at:Date.now(),q:sp(q).slice(0,200),id,off:on===false?1:0};await QH.save();await hLoad()}
 

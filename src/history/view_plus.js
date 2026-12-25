@@ -144,6 +144,7 @@ const XA={mode:'',N:null,cv:null};
 window.__TMUNI=null;
 /* النص تغيّر شوي بالتوحيد (ديشامب ← ديشان): الملاحظة القديمة بتدوّر على سطرها بالكتابة الجديدة. بالذاكرة بس، المحفوظ ما بيتغيّر */
 const xaUni=t=>{const U=window.__TMUNI;t=String(t||'');if(!U)return t;for(const [a,b] of U){if(t.indexOf(a)<0)continue;t=t.replace(new RegExp('(^|[^\u0621-\u0652])((?:و|ف)?(?:ب|ل|ك)?(?:ال|ل)?)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\u0621-\u0652])','g'),(m,x,y)=>x+y+b)}return t};
+window.__TMUNIQ=xaUni;
 function xaRe(list,sigs){ /* list: [قراية، كتابة] لكل توقيع · sigs: تواقيع الصفحة هلّق */
   const H=new Set(sigs);let A=null;list.forEach(([g,set])=>{const o=g();if(!o||H.has(o))return;const u=xaUni(o);if(u===o)return;const k=u.slice(0,Math.max(12,Math.min(u.length-6,48)));A=A||[...H];const z=H.has(u)?u:A.find(x=>x.startsWith(k));if(z)set(z)})}
 const xaLoad=async()=>{try{XA.N=(await xkv('xNotes'))||{}}catch(e){XA.N={}}return XA.N};

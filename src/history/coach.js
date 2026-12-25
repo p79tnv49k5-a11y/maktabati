@@ -42,7 +42,10 @@ function base(){if(IT)return;IT=new Map();const J=W.__TMMJD||{},K=new Set();cons
     const h=hsh(q);if(K.has(h))return;K.add(h);const yr=(()=>{try{return X[k].yr?X[k].yr(y):y}catch(e){return y}})();const cn=e.short||e.name||'',nm=cn+' '+yr;
     /* السؤال ما ذكر البطولة أو السنة؟ بنفرجي النسخة قبل الجواب (إلا إذا الجواب نفسه هو السنة أو البطولة) */
     const noK=!(KWR[k]&&KWR[k].test(q)),noY=!/\d{4}/.test(q),hd=WHEN.test(q)||(cn&&a.includes(cn))?'':noY&&/\d{4}/.test(a)?(noK?cn:''):noK||noY?nm:'';
-    add({id:'e:'+k+':'+y+':'+h,sg:HOLE.test(q)?'h':'b',lv,tag:nm,hd,q,a,x:'',sh,tp:TPL.test(q)?1:0,rk:.3+h01(h)*.6+(TPL.test(q)?.2:0)+(Y<2010?.08:0)-(sh?.25:0)})})}}}
+    add({id:'e:'+k+':'+y+':'+h,sg:HOLE.test(q)?'h':'b',lv,tag:nm,hd,q,a,x:'',sh,yy:Y,tp:TPL.test(q)?1:0,rk:.3+h01(h)*.6+(TPL.test(q)?.2:0)+(Y<2010?.08:0)-(sh?.25:0)})})}}
+  /* «مين مدرب يونايتد بطل الدوري…» 13 مرة وكلها فيرغسون: سؤال واحد لكل مدرب مع نفس النادي (الأهم، وبعده الأحدث). الأساسي (مستوى 1) كله بيضل */
+  const G=new Map();IT.forEach(o=>{if(o.id[0]!=='e')return;const m=/^مين مدرب (.+?) بطلة?( |$)/.exec(o.q);if(!m)return;const k=nz(m[1])+'|'+nz(o.a.split(/[(—،]/)[0]);if(!G.has(k))G.set(k,[]);G.get(k).push(o)});
+  G.forEach(L=>{if(L.length<2)return;L.sort((a,b)=>a.lv-b.lv||b.yy-a.yy);L.slice(1).forEach(o=>{if(o.lv>1)IT.delete(o.id)})})}
 async function live(){let N=null;try{N=W.__TMNOWDECK?await W.__TMNOWDECK():null}catch(e){}[...IT.keys()].forEach(k=>{if(k[0]==='n')IT.delete(k)});NAT=0;NNEED=W.__TMNOWBG?'⚡ اجمع معلومات هالموسم وإنت بتتدرب (أغلب أسئلة التجربة)':'';if(!N)return;NAT=N.at||0;MV=N.mv||{};const ag=Math.floor((Date.now()-NAT)/DAY);if(NAT)NNEED=!W.__TMNOWBG?'':N.lg<5?'⚡ اجمع معلومات هالموسم وإنت بتتدرب (أغلب أسئلة التجربة)':ag>=3?'⚡ حدّث هالموسم وإنت بتتدرب (صار إلها '+pl(ag,'يوم','يومين','أيام')+')':N.miss>8?'⚡ كمّل معلومات هالموسم وإنت بتتدرب (ناقص '+N.miss+' نادي)':'';const dt=NAT?new Date(NAT):null,ds=dt?dt.getDate()+'/'+(dt.getMonth()+1):'';
   (N.Q||[]).forEach(o=>IT.set('n:'+o.k,{id:'n:'+o.k,sg:'n',lv:o.w>=2?1:2,tag:'هالموسم',q:o.q,a:o.a,x:ds?'المعلومة من '+ds:'',ah:hsh(o.a),rk:(o.w>=3?0:o.w>=2?.25:.6)+h01(o.k)*.6}));
   /* انتقل بالشتا؟ الجواب بيتحدّث من بياناتك */
@@ -56,9 +59,14 @@ let DEV='';try{DEV=localStorage.getItem('tmCoachDev')||'';if(!DEV){DEV=Math.rand
 /* كل حفظ بيقرا المحفوظ أول وبيدمج (الأحدث بـat)، عشان المزامنة والجهاز الثاني ما يضيّعوا إشي */
 let CH=Promise.resolve();const put=(k,o,ids)=>{CH=CH.then(async()=>{const c=(await kv(k))||{};ids.forEach(i=>{const v=o[i];if(v&&(!c[i]||(v.at||0)>=(c[i].at||0)))c[i]=v});await kv(k,c)}).catch(()=>{});return CH};
 const putRun=()=>{const r=RUN?Object.assign({},RUN,{at:Date.now()}):{at:Date.now(),done:1};CH=CH.then(()=>kv('coachRun',r)).catch(()=>{});return CH};
+/* كتابة اسم انصلحت بعد ما جاوبت (unify.txt)؟ رقم السؤال محسوب من نصه، فبننقل تقدّمك (ودفتر الأغلاط) عالرقم الجديد — مرة لكل نسخة من المكتبة */
+async function moved(){const U=W.__TMUNI,or=Object.keys(ST).filter(i=>/^[bhsle]:/.test(i)&&!IT.has(i)&&!ST[i].mv);if(!U||!U.length||!or.length)return;const sig=(W.__TMBUILD||'')+'|'+or.length;try{if(localStorage.getItem('tmCoachMg')===sig)return;localStorage.setItem('tmCoachMg',sig)}catch(e){}
+  const O=new Set(or),now=Date.now(),ids=[],bk=[];IT.forEach(it=>{const p=it.id.slice(0,it.id.lastIndexOf(':')+1);if(!/^[bhsle]:/.test(p)||ST[it.id])return;const t=p==='s:'?it.a:it.q,P=U.filter(u=>t.includes(u[1]));if(!P.length)return;
+    const back=(x,u)=>x.split(u[1]).join(u[0]),T=P.map(u=>back(t,u));if(P.length>1)T.push(P.reduce(back,t));const o=T.map(x=>p+hsh(x)).find(i=>O.has(i));if(!o)return;O.delete(o);ST[it.id]=Object.assign({},ST[o]);ST[o]={mv:1,at:now};ids.push(it.id,o);bk.push(['co:'+o,'co:'+it.id,{q:it.q||'',a:it.a||''}])});
+  if(ids.length){put('coach',ST,ids);try{if(W.__TMMISS&&W.__TMMISS.mv)await W.__TMMISS.mv(bk.map(([a,b,o])=>[a,b,o.q&&o.a?o:null]))}catch(e){}}}
 async function load(){base();await CH;const [a,b,c,d]=await Promise.all(['coach','coachDay','coachRun','learn'].map(k=>kv(k)));ST=a||{};DY=b||{};RUN=c&&!c.done&&c.q&&c.i<c.q.length&&Date.now()-c.at<2*DAY?c:null;
   const ex=d&&d.plan&&d.plan.exam;EX=0;INT=d&&d.plan&&d.plan.int?1:0;if(ex){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(ex));if(m)EX=new Date(+m[1],+m[2]-1,+m[3],9).getTime()}
-  await live();BK=[];[...IT.keys()].forEach(k=>{if(k[0]==='m')IT.delete(k)});try{BK=W.__TMMISS?await W.__TMMISS.list():[]}catch(e){}
+  await live();await moved();BK=[];[...IT.keys()].forEach(k=>{if(k[0]==='m')IT.delete(k)});try{BK=W.__TMMISS?await W.__TMMISS.list():[]}catch(e){}
   const now=Date.now();BK.forEach(x=>{if(/^co:/.test(x.key)){const id=x.key.slice(3),s=ST[id];/* انراجع من صفحة الدفتر نفسها */if(s&&(x.at||0)>(s.at||0)+2e3){if(x.done)ST[id]=Object.assign({},s,{b:Math.max(3,s.b||0),d:at4(x.at,10)});else if(x.due)ST[id]=Object.assign({},s,{d:x.due})}}
     else if(!x.done&&x.due&&x.due<=now&&x.q)IT.set('m:'+x.key,{id:'m:'+x.key,sg:'m',lv:1,tag:x.src||'',q:x.q,a:x.a||'—',x:x.x||'',bk:x,rk:0})})}
 
@@ -236,6 +244,6 @@ async function open(onBack,opt){opt=opt||{};if(OPEN)try{OPEN()}catch(e){}
   await home();if(opt.sg)start(opt.sg);if(opt.ear)ear()}
 W.__TMCOACH=open;
 /* ملخّص صغير بينبعت مع 🛟: وين أضعف فقرة، وشو أكثر أسئلة بتغلط فيها */
-W.__TMCOACHST=async()=>{const c=await kv('coach');if(!c||!Object.keys(c).length)return null;base();ST=c;DY=(await kv('coachDay'))||{};const sg={};for(const id in c){const it=IT.get(id);const k=id.split(':')[0];const g=k==='e'?(it?it.sg:'b'):k;const o=sg[g]=sg[g]||[0,0];o[0]++;if((c[id].b||0)>=1)o[1]++}const days={};Object.keys(DY).sort().slice(-14).forEach(k=>{const v=DY[k];days[k]=[v.n,v.ok,v.r||0]});const w=Object.keys(c).filter(i=>c[i].w>1).sort((a,b)=>c[b].w-c[a].w).slice(0,20).map(i=>[i,c[i].w]);return {sg,days,w,x:Object.keys(c).filter(i=>c[i].x).slice(-60)}};
+W.__TMCOACHST=async()=>{const c=await kv('coach');if(!c||!Object.keys(c).length)return null;base();ST=c;DY=(await kv('coachDay'))||{};const sg={};for(const id in c){if(c[id].mv)continue;const it=IT.get(id);const k=id.split(':')[0];const g=k==='e'?(it?it.sg:'b'):k;const o=sg[g]=sg[g]||[0,0];o[0]++;if((c[id].b||0)>=1)o[1]++}const days={};Object.keys(DY).sort().slice(-14).forEach(k=>{const v=DY[k];days[k]=[v.n,v.ok,v.r||0]});const w=Object.keys(c).filter(i=>c[i].w>1).sort((a,b)=>c[b].w-c[a].w).slice(0,20).map(i=>[i,c[i].w]);return {sg,days,w,x:Object.keys(c).filter(i=>c[i].x).slice(-60)}};
 W.__TMCOACHX={load,items:()=>{base();return IT},state:()=>ST,build,plan:()=>plan(),dues,reset:()=>{IT=null}};
 })();

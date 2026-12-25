@@ -13,11 +13,13 @@ async function add(key,o){if(!key||!o)return null;const q=txt(o.q).replace(/\s+/
 /* الصح بيقدّم بس إذا موعده إجا (عشان سؤال انعاد بنفس اليوم ما يخلص بسرعة)، والغلط بيرجّعه لبكرا */
 async function hit(key,ok){await load();const x=C[key];if(!x)return null;const now=Date.now();if(ok){if(x.done||(x.due&&x.due>now+6e4))return x;x.box=(x.box||0)+1;if(x.box>=STEP.length){x.done=1;x.due=0;x.fin=now}else x.due=now+STEP[x.box]*DAY}else{x.n=(x.n||0)+1;x.box=0;x.done=0;x.due=now+STEP[0]*DAY}x.at=now;await save();return x}
 async function done(key,v){await load();const x=C[key];if(!x)return null;const now=Date.now();if(v){x.done=1;x.due=0;x.fin=now}else{x.done=0;x.box=0;x.due=now}x.at=now;await save();return x}
-async function list(){await load();return Object.keys(C).map(k=>Object.assign({key:k},C[k]))}
+async function list(){await load();return Object.keys(C).filter(k=>!C[k].mv).map(k=>Object.assign({key:k},C[k]))}
+/* السؤال تغيّر رقمه (كتابة اسم انصلحت): بننقله بمواعيده، والقديم بيضل مخبّى (mv) عشان المزامنة ما ترجّعه */
+async function mv(L){await load();const now=Date.now();let n=0;L.forEach(([a,b,o])=>{const x=C[a];if(!x||x.mv)return;if(!C[b])C[b]=Object.assign({},x,o||{},{at:now});C[a]={mv:1,done:1,due:0,q:x.q,at:now};n++});if(n)await save();return n}
 async function due(){const L=await list();const now=Date.now();return L.filter(x=>!x.done&&x.due&&x.due<=now)}
 /* بيستعمله grade بتحدي 30 */
 window.__TMMISSQ=(key,ok,qa)=>{try{if(ok)return hit(key,true);const o=typeof qa==='function'?qa():qa;return add(key,Object.assign({src:'🎯 تحدي 30'},o||{}))}catch(e){}};
-window.__TMMISS={add,hit,done,list,due,STEP,reload:()=>{C=null}};
+window.__TMMISS={add,hit,done,list,due,mv,STEP,reload:()=>{C=null}};
 
 const SRC_ORD=['🎯 التدريب اليومي','⚡ الموسم الحالي','🎯 تحدي 30','🧠 مسار الحفظ','🧠 اختبار البطولة'];
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};

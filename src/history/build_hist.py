@@ -899,13 +899,14 @@ s=s+'\n'+open('mod/notes_done.js',encoding='utf8').read()+'\nwindow.__TMBUILD='+
 
 # ===== 🔤 كتابة وحدة لكل اسم بكل النصوص (unify.txt، 25/12): «ديشامب/ديشان» و«هافيرتس/هافيرتز»… =====
 rep("جونيير مونتانيو (البيرو)","جونيير مونتانيو (كولومبيا)",2)
+rep("برشلونة سجّل 45 هدف بموسم وحد — رقم صمد لـ26 سنة","برشلونة سجّل 45 هدف بموسم واحد — رقم قياسي صمد 26 سنة، لحد ما باريس عادله بـ2025/26")
 import sys as _sys;_sys.path.insert(0,'.')
 import unify as _uni
 _M=_uni.load('unify.txt');_C={};s=_uni.apply(s,_M,_C)
 print('unify',sum(_C.values()),'بـ',len(_C),'اسم')
 # القايمة نفسها بالمكتبة: عشان الخربشات والملاحظات اللي انكتبت قبل التوحيد تضل تلاقي سطرها (view_plus.js)
 _t='window.__TMUNI=null;';assert s.count(_t)==1,s.count(_t)
-s=s.replace(_t,'window.__TMUNI='+__import__('json').dumps([x for x in _M if x[0] in _C],ensure_ascii=False,separators=(',',':'))+';')
+s=s.replace(_t,'window.__TMUNI='+__import__('json').dumps(_M,ensure_ascii=False,separators=(',',':'))+';')
 
 open('out.js','w',encoding='utf8').write(s)
 print('ok',len(s))
