@@ -473,7 +473,9 @@ def cups(x):
 AUTO = r"""/* 🔄 الأسئلة بتتجهّز لحالها بالخلفية (25/12): إذا البنك من نسخة قديمة، أو في بيانات جديدة ومرّ يوم. القديم بيضل شغال لحد ما يخلص الجديد.
    إذا الصفحة سكّرت مرتين وقت التجهيز، بيوقف وبيترك الزر (عشان الآيفون ما يعلق). أول مرة بالمرة: هو بيكبس. */
 let ABP=null,ABM=0;const ABL=new Set();
-async function autoBuild(){if(ABP)return ABP.p;let M=null;try{M=await kv('kv','meta')}catch(e){}if(!M||!Array.isArray(M.decks))return;
+/* الآيفون والآيباد: ممنوع لحاله. التجهيز بيقرا المكتبة كلها، وسفاري بيقتل الصفحة (ريفريش) لما الذاكرة تعبي (25/12) */
+const ABT=(()=>{try{return navigator.maxTouchPoints>1||/iPhone|iPad|iPod/.test(navigator.userAgent)}catch(e){return false}})();
+async function autoBuild(){if(ABP)return ABP.p;if(ABT&&!window.__TMABF)return;let M=null;try{M=await kv('kv','meta')}catch(e){}if(!M||!Array.isArray(M.decks))return;
   let why='';if(M.v!==Q30V)why='v'+Q30V;else if(Date.now()-(+M.at||0)>DAY){try{if((await signature())!==M.sig)why='d'+Math.floor(Date.now()/DAY)}catch(e){}}if(!why||ABP||ABM)return;
   let A={};try{A=JSON.parse(localStorage.getItem('tmQAuto')||'{}')||{}}catch(e){}const n=A.w===why?+A.n||0:0;if(n>=2)return;try{localStorage.setItem('tmQAuto',JSON.stringify({w:why,n:n+1}))}catch(e){}
   const o=ABP={t:'⏳ بجهّز أسئلتك…'},say=(t,z)=>{o.t=t;ABL.forEach(f=>{try{f(t,z)}catch(e){}})};
@@ -549,7 +551,7 @@ async function qConf(B){const W4=q=>T(q.q).replace(/^مين (?:فاز ب|أخذ 
 
 def auto(x):
     """🔄 تحديث الأسئلة لحاله، ونفس النادي بمفتاح واحد، وأسماء البطولات عربي بس"""
-    x.free('ABP', 'ABM', 'ABL', 'autoBuild', 'abCard', 'ckey0', 'CN0')
+    x.free('ABT', 'ABP', 'ABM', 'ABL', 'autoBuild', 'abCard', 'ckey0', 'CN0')
     x.rep("async function rebuild(head){", AUTO + "async function rebuild(head){")
     x.rep("try{ALLQ=null;META=await build(t=>{log.textContent=t});home()}", "if(ABP){const f=t=>{log.textContent=t};ABL.add(f);f(ABP.t);await ABP.p;ABL.delete(f);if(META&&META.v===Q30V){home();return}}\n  try{ALLQ=null;ABM=1;try{META=await build(t=>{log.textContent=t})}finally{ABM=0}home()}")
     x.rep("if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea", "if(ABP)w.append(abCard());else if(META&&META.v!==Q30V)w.append(H('div',{class:'card',style:'background:#fdecea")
