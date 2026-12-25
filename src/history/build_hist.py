@@ -844,7 +844,7 @@ var zb=function(t,d){var b=D.createElement('button');b.type='button';b.className
 var stopP=function(e){try{e.preventDefault()}catch(x){}};['gesturestart','gesturechange'].forEach(function(t){D.addEventListener(t,stopP,{passive:false})});D.addEventListener('touchmove',function(e){if((e.touches&&e.touches.length>1)||(e.scale&&e.scale!==1))stopP(e)},{passive:false})}catch(e){}""")
 
 # 📷 لقطة كاملة لأي أداة (24/12)
-s=s+'\n'+open('mod/shot.js',encoding='utf8').read()
+s=s+'\n'+open('mod/shot.js',encoding='utf8').read()+'\n'+open('mod/onepdf.js',encoding='utf8').read()
 
 # أعداد الجنسيات بأداة اللاعبين: «Spain (120)» كانت تصير «إسبانيا» بلا الرقم + دول ناقصة كانت تنكتب حرفي (كوريا ساوث) (24/12)
 rep("else if(AR_C[arNorm(t)]&&/^[A-Za-z]/.test(t))r=AR_C[arNorm(t)];","else if(AR_C[arNorm(t)]&&/^[A-Za-z]/.test(t)&&!/\\(\\d/.test(t))r=AR_C[arNorm(t)];")

@@ -133,6 +133,10 @@ Full (AFCON/GOLD style), per edition:
   whole bank. Cached in IndexedDB `q30pool`, renewed every 2 days or when the bank changes. plPick/eachDeck read full decks one at a time.
   snaplight.js: saved pages: data: images become blob URLs (falls back if the CSP blocks them), cards use content-visibility, «كل البطولات» is split once into competitions
   (IndexedDB `q30snap`) and only the open one is in the page. Both caches do not start with «tm», so backup and sync skip them; deleting them is harmless. The saved originals are never changed.
-  shot.js: the «PDF» button opens the open tool or saved page as a complete static copy in a new tab, with «📄 احفظ PDF». Printing directly from Safari works too (beforeprint).
+  onepdf.js: the «PDF» button makes ONE long page (for GoodNotes) and opens the share sheet. The user asked for this: Safari printing cuts a list into A4 pages (37 for the Bundesliga)
+  and the iOS «Full Page» screenshot cuts long lists. It lays the complete copy (window.__TMPDFCOPY in shot.js) out in a hidden iframe 900 px wide (wider for the two-sided map), draws text,
+  images, backgrounds and borders on a canvas slice by slice (slices end where there is no text), and writes the PDF by hand: JPEG slices, one page, at most 14,400 pt high (a new page only
+  after 110,000 px). Saved photos first, internet only when the saved one is too small. No foreignObject, because Safari breaks images inside it. «📂» also opens the folded sections.
+  shot.js: A4 printing stays as a second choice (static copy in a new tab), and printing directly from Safari works too (beforeprint).
   finhook ABT: the automatic question refresh is off on touch devices (it needs too much memory); there the refresh is an optional card. Test: tests/t_light.js.
   Measured in Chromium at iPhone/iPad size, not on a real device: awards page 1,984 → 552 MB, all finals 1,885 → 309 MB, تحدي 30 heap 488 → 70 MB.

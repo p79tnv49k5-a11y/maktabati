@@ -80,25 +80,35 @@ async function seed() {
     /* 📄 PDF من صفحة جوّا إطار */
     await F('const w=[...d.querySelectorAll(".fnwrap")].find(w=>w.firstElementChild);const x=d.createElement("div");x.innerHTML=Array.from({length:260},(_,i)=>"<p style=\'height:40px\'>لاعب رقم "+i+"</p>").join("");w.append(x)');
     await p.waitForTimeout(1700);
-    const pdf = async () => { const pop = ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null); const xy = await p.evaluate(() => { const e = [...document.querySelectorAll('#tm-fab button')].find(b => b.textContent === 'PDF'); const r = e.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }); if (!xy) return null; await p.touchscreen.tap(...xy); const n = await pop; if (n) await n.waitForTimeout(700); return n; };
-    let n = await pdf();
+    const tapB = async (sel, t) => { const xy = await p.evaluate(([sel, t]) => { const e = [...document.querySelectorAll(sel)].find(b => b.textContent.includes(t)); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, [sel, t]); if (xy) await p.touchscreen.tap(...xy); return !!xy; };
+    const one = async () => { await p.evaluate(() => { window.__TMONELAST = null; }); if (!await tapB('#tm-fab button', 'PDF')) return null; for (let i = 0; i < 60; i++) { await p.waitForTimeout(150); const r = await p.evaluate(async () => { const L = window.__TMONELAST; if (!L) return null; const t = await L.blob.text(); return { ...L, blob: 0, real: (t.match(/\/Type \/Page /g) || []).length, head: t.slice(0, 5), eof: /%%EOF\s*$/.test(t), box: (/MediaBox \[([^\]]*)/.exec(t) || [])[1] }; }); if (r) return r; } return null; };
+    const a4 = async () => { const pop = ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null); if (!await tapB('#tm-onepdf button', 'A4')) return null; const n = await pop; if (n) await n.waitForTimeout(700); return n; };
+    /* صفحة وحدة طويلة (onepdf.js) */
+    let o = await one();
+    ok('PDF: صفحة وحدة طويلة', o && o.real === 1 && o.pages === 1 && o.head === '%PDF-' && o.eof && o.h > 10000, o && JSON.stringify([o.real, o.w, o.h, o.box, o.size]));
+    ok('PDF: لآخر لاعب', o && o.tail.some(x => /لاعب رقم 259/.test(x)), o && o.tail.join());
+    ok('PDF: الإطار المخفي انشال وزر المشاركة موجود', await p.evaluate(() => !document.querySelector('iframe[aria-hidden]') && /نزّل الملف|GoodNotes/.test(document.getElementById('tm-onepdf').textContent)));
+    /* A4 للطباعة لسا موجود */
+    let n = await a4();
     x1 = n && await n.evaluate(() => [document.querySelectorAll('p').length >= 260, /لاعب رقم 259/.test(document.body.textContent), !/TMPAGE/.test(document.body.textContent), document.scripts.length === 0, document.documentElement.scrollHeight > 10000, document.documentElement.scrollWidth <= innerWidth + 2, !!document.querySelector('.pzbar')].join());
-    ok('PDF: القائمة كاملة بتبويب لحالها', x1 === 'true,true,true,true,true,true,true', x1);
-    if (n) { const pg = await n.pdf({ format: 'A4' }); const c = (pg.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; ok('PDF: صفحات كثيرة', c >= 8, c); await n.close(); }
+    ok('A4: القائمة كاملة بتبويب لحالها', x1 === 'true,true,true,true,true,true,true', x1);
+    if (n) { const pg = await n.pdf({ format: 'A4' }); const c = (pg.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; ok('A4: صفحات كثيرة', c >= 8, c); await n.close(); }
     /* قائمة طويلة كثير: بيسأل قبل، وإذا رفضت ما بيفتح إشي */
     let ask = ''; p.once('dialog', x => { ask = x.message(); x.dismiss(); });
     await F('d.body.style.minHeight="130000px"');
-    n = await pdf(); await F('d.body.style.minHeight=""');
-    ok('PDF: القائمة الطويلة بتسأل أول', /طويلة كثير/.test(ask) && !n, ask.slice(0, 40));
+    await tapB('#tm-fab button', 'PDF'); await p.waitForTimeout(400); await F('d.body.style.minHeight=""');
+    ok('PDF: القائمة الطويلة بتسأل أول', /طويلة كثير/.test(ask) && !await p.evaluate(() => document.getElementById('tm-onepdf')), ask.slice(0, 40));
     ok('الأصل رجع زي ما كان', await F('return !d.querySelector("[data-pz]")'));
 
     /* 📄 PDF من أداة عادية، والطباعة من سفاري دغري */
     await click('↩ المكتبة', 900);
     await click('تحدي 30', 900);
     await p.waitForTimeout(1600);
-    n = await pdf();
+    o = await one();
+    ok('PDF: أداة عادية بصفحة وحدة', o && o.real === 1 && o.h > 500, o && JSON.stringify([o.w, o.h, o.name]));
+    n = await a4();
     x1 = n && await n.evaluate(() => { const h = [...document.querySelectorAll('*')].find(e => e.shadowRoot); return !!h && /محطة محطة/.test(h.shadowRoot.textContent) && getComputedStyle(h).position === 'static' && document.documentElement.scrollHeight > innerHeight * 1.3; });
-    ok('PDF: أداة عادية', x1 === true, x1);
+    ok('A4: أداة عادية', x1 === true, x1);
     if (n) await n.close();
     x1 = await p.evaluate(async () => { const h = document.getElementById('tm-mylib'); dispatchEvent(new Event('beforeprint')); const a = getComputedStyle(h).position + '|' + (document.documentElement.scrollHeight > innerHeight * 1.3) + '|' + (document.querySelector('h1').getBoundingClientRect().height === 0); dispatchEvent(new Event('afterprint')); await new Promise(r => setTimeout(r, 800)); dispatchEvent(new Event('pointerdown')); await new Promise(r => setTimeout(r, 100)); return a + '|' + getComputedStyle(h).position; });
     ok('طباعة سفاري: كاملة وبترجع', x1 === 'static|true|true|fixed', x1);
