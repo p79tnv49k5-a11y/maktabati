@@ -28,6 +28,8 @@ function html(PIX) {
     p.on('dialog', d => { errs.push('سؤال: ' + d.message()); d.dismiss(); });
     await ctx.route('**/*', r => /^https:\/\/www\.transfermarkt\.com\/$/.test(r.request().url()) ? r.fulfill({ contentType: 'text/html', body: PAGE }) : r.abort());
     await p.goto('https://www.transfermarkt.com/');
+    /* اسم صلّحه المستخدم بـ✏️ (help.js، kv txtFix) */
+    await p.evaluate(() => new Promise(z => { const q = indexedDB.open('tm-30', 2); q.onupgradeneeded = () => ['bank', 'kv', 'img'].forEach(n => q.result.createObjectStore(n)); q.onsuccess = () => { const t = q.result.transaction('kv', 'readwrite'); t.objectStore('kv').put({ 'لاعب 119': { v: 'سمير تجربة', at: Date.now(), id: 'x1' } }, 'txtFix'); t.oncomplete = () => { q.result.close(); z(); }; }; }));
     await p.addScriptTag({ path: OUT });
     await p.waitForTimeout(900);
     const H = html(PIX);
@@ -47,6 +49,7 @@ function html(PIX) {
     const pdf = async pre => { await p.evaluate(() => { window.__TMONELAST = window.__TMONEERR = null; }); await p.evaluate(pre || (() => window.__TMPDF())); for (let i = 0; i < 80; i++) { await p.waitForTimeout(200); const r = await p.evaluate(() => window.__TMONELAST ? { ...window.__TMONELAST, blob: 0 } : window.__TMONEERR ? { err: window.__TMONEERR } : null); if (r) return r; } return {}; };
     const r1 = await pdf();
     ok('PDF: اللوحة كلها صفحة وحدة', r1.pages === 1 && !r1.parts && r1.closed === 0 && /الدوري الفرنسي/.test(r1.name) && r1.n > 120 * 8 && r1.tail.join(' ').includes('لانس'), JSON.stringify(r1));
+    ok('PDF: الاسم اللي صلّحه بـ✏️ بيطلع مصلّح', r1.tail.includes('سمير تجربة') && !r1.tail.includes('لاعب 119'));
     const txt = await p.evaluate(() => { const x = document.getElementById('tm-onepdf'), c = x.firstChild; return { t: x.textContent, d: getComputedStyle(c).direction, b: [...x.querySelectorAll('button')].map(b => getComputedStyle(b).direction).join() }; });
     ok('صندوق الـPDF: من اليمين، وبدون «الإجابات»', !/الإجابات/.test(txt.t) && /كل نادي بصفحة لحالها \(3\)/.test(txt.t) && txt.d === 'rtl' && !/ltr/.test(txt.b), JSON.stringify(txt));
     const r2 = await pdf(() => [...document.querySelectorAll('#tm-onepdf button')].find(b => /كل نادي بصفحة لحالها/.test(b.textContent)).click());
@@ -59,6 +62,9 @@ function html(PIX) {
     await p.evaluate(() => window.__TMONEPDF.shut());
     const back = await F('d.getElementById("tmBoard").querySelector(".x").click();await W(300);return{y:d.defaultView.scrollY,v:d.querySelector(".vA").getClientRects().length,b:!!d.getElementById("tmBoard")}');
     ok('الرجوع للأسئلة لنفس المكان', !back.b && back.v > 0 && Math.abs(back.y - y0) < 60, JSON.stringify([y0, back]));
+    /* صفحة «👥 اللاعبين»: نفس التصليح */
+    const pn = await p.evaluate(() => { const row = (n, i) => '<div><a href="https://www.transfermarkt.com/x/profil/spieler/' + i + '">' + n + '</a><small>مدافع</small></div>'; const d = document.implementation.createHTMLDocument(''); d.body.innerHTML = '<div class="vA">' + row('عظم', 7) + row('فلان', 8) + '</div><div class="vE">' + row('Oso', 7) + row('Zzyx Qqwv', 8) + '</div>'; const n = window.__TMCARNAMES(d); return n + ':' + [...d.querySelectorAll('.vA a')].map(x => x.textContent).join('|'); });
+    ok('«👥 اللاعبين»: الغلط بيتصلّح والباقي ما بينلمس', pn === '1:أوسو|فلان', pn);
     ok('بدون أخطاء', !errs.length, errs.join(' | '));
     await ctx.close();
   }

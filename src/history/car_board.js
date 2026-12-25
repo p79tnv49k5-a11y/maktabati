@@ -3,9 +3,12 @@
 function carClub(n){const f=window.__CLUBAR;if(!f||!n)return '';const v=f(n);if(v)return v.replace(/^(.+) يوث$/,'شباب $1');const m=/^(.+?)\s+(?:Youth|Yth\.?)$/.exec(n),b=m&&f(m[1]);return b?'شباب '+b:''}
 function carNames(d){try{const A=d.querySelector('.vA'),E=d.querySelector('.vE');if(!A||!E||d.__carNm)return 0;d.__carNm=1;const ar=t=>/[\u0600-\u06ff]/.test(t||'')&&!/[A-Za-z]{3}/.test(t);let n=0;
   const own=e=>[...e.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim()),put=(e,v)=>{const t=e&&own(e);if(t&&ar(v)&&t.nodeValue.trim()!==v){t.nodeValue=t.nodeValue.match(/^\s*/)[0]+v+t.nodeValue.match(/\s*$/)[0];n++}};
-  const P={},C={},pl=t=>t in P?P[t]:(P[t]=(window.__TMARFX&&window.__TMARFX(t))||''),cl=t=>t in C?C[t]:(C[t]=carClub(t));
+  let UA={};try{UA=JSON.parse(localStorage.getItem('tmArUser')||'{}')||{}}catch(e){}/* الاسم اللي كتبه المستخدم بإيده بيغلب */
+  const P={},C={},pl=t=>t in P?P[t]:(P[t]=UA[t]?'':(window.__TMARFX&&window.__TMARFX(t))||''),cl=t=>t in C?C[t]:(C[t]=carClub(t));
   const X=[...A.querySelectorAll('.snapcard')],Y=[...E.querySelectorAll('.snapcard')];if(X.length===Y.length)X.forEach((c,i)=>{const e=Y[i],h=c.querySelector('details.snapans h2'),g=e.querySelector('details.snapans h2');if(h&&g&&own(g))put(h,pl(own(g).nodeValue.trim()));
     const s=c.querySelectorAll('.snapframe .step .name'),z=e.querySelectorAll('.snapframe .step .name');if(s.length===z.length)s.forEach((q,j)=>put(q,cl(z[j].textContent.trim())))});
+  /* صفحات «👥 اللاعبين»: نفس اللاعب بالنسختين، برقمه */
+  if(!X.length){const L=v=>[...v.querySelectorAll('a[href*="/spieler/"],a[href*="/trainer/"]')],a=L(A),b=L(E),id=x=>(String(x.getAttribute('href')).match(/(\d+)\D*$/)||[])[1];if(a.length===b.length)a.forEach((x,i)=>{if(id(x)===id(b[i]))put(x,pl(b[i].textContent.trim()))})}
   const U=[...A.querySelectorAll('details.snapgrp>summary')],V=[...E.querySelectorAll('details.snapgrp>summary')];if(U.length===V.length)U.forEach((u,i)=>{const m=V[i].textContent.trim().match(/^(.*?)\s*(\(\d+\))?$/),v=cl(m[1]);if(!ar(v))return;const t=own(u),k=t&&t.nodeValue.match(/\(\d+\)/);if(t)put(u,v+(k?' '+k[0]:''))});return n}catch(e){return -1}}
 /* 🗂 لوحة كل اللاعبين ومسيراتهم (زر إضافي بصفحة «مسيرات اللاعبين» المحفوظة، غير الأسئلة) */
 function carBoard(d){try{if(!d||d.__tmBoard||!d.querySelector('.snapcard'))return;d.__tmBoard=1;const CAR=(en,ar)=>{try{return carClub(en)||ar}catch(e){return ar}};const YTH=/تحت ?\d|U\s?\d\d|أوليفا|Youth|Jugend|Juvenil|Primavera|Academy|أكاديمية|شباب|ناشئين|\bII\b| ب$| B$/i;

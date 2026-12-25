@@ -158,7 +158,7 @@ async function build(doc,opt){
   async function one(on){
     V.scrollTo(0,0);var shutD=[];(function w(R){R.querySelectorAll('*').forEach(function(e){if(e.shadowRoot)w(e.shadowRoot);if(e.tagName==='DETAILS'&&!e.open&&e.children.length>1&&e.getClientRects().length&&!/فلاتر|فلتر/.test((e.querySelector('summary')||{}).textContent||''))shutD.push(e)})})(doc);
     /* المسكّر اللي جوّاه آلاف العناصر (زي أرشيف الجوائز كله) ما بنعرض نفتحه: بيختار هو شو يفتح */
-    T.closed+=shutD.length;if(shutD.length&&/إجابة|جواب/.test((shutD[shutD.length-1].querySelector('summary')||{}).textContent||''))T.ans=1;shutD.forEach(function(e){T.heavy+=e.getElementsByTagName('*').length});if(opt.open)shutD.forEach(function(e){e.open=true});try{pseudo(doc,V)}catch(e){}
+    T.closed+=shutD.length;if(shutD.length&&/إجابة|جواب/.test((shutD[shutD.length-1].querySelector('summary')||{}).textContent||''))T.ans=1;shutD.forEach(function(e){T.heavy+=e.getElementsByTagName('*').length});if(opt.open)shutD.forEach(function(e){e.open=true});try{if(window.__TMTXFIX)window.__TMTXFIX(doc.body)/* الأسماء اللي صلّحها بـ✏️ */}catch(e){}try{pseudo(doc,V)}catch(e){}
     var b0=doc.documentElement.getBoundingClientRect(),W=Math.max(doc.documentElement.clientWidth,Math.min(1900,doc.documentElement.scrollWidth)),H=Math.ceil(Math.max(root.scrollHeight,root.getBoundingClientRect().height));
     /* scrollHeight ما بينزل عن طول الإطار: خذ آخر عنصر بالزبط للأجزاء القصيرة */
     if(opt.parts&&root.lastElementChild)H=Math.min(H,Math.ceil(root.getBoundingClientRect().bottom-b0.top)+(opt.join?0:8));

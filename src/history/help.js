@@ -25,6 +25,7 @@ function fixText(t){if(!RX||!t)return t;return String(t).replace(RX,(m,a,b,c,off
 function fixNode(n){const v=n.nodeValue;if(!v||LAST.get(n)===v)return;const p=n.parentNode;if(p&&/^(STYLE|SCRIPT|TEXTAREA)$/.test(p.nodeName))return;const w=fixText(v);if(w!==v){LAST.set(n,w);n.nodeValue=w}}
 function walk(r){if(!RX)return;if(r.nodeType===3){fixNode(r);return}if(r.nodeType!==1&&r.nodeType!==11&&r.nodeType!==9)return;const w=(r.ownerDocument||r).createTreeWalker(r,4);let n;const L=[];while((n=w.nextNode()))L.push(n);L.forEach(fixNode)}
 function watch(root){if(SEEN.has(root))return;SEEN.add(root);walk(root);try{new MutationObserver(ms=>{if(!RX)return;for(const m of ms){if(m.type==='characterData')fixNode(m.target);else m.addedNodes.forEach(walk)}}).observe(root,{childList:true,subtree:true,characterData:true})}catch(e){}}
+window.__TMTXFIX=walk;
 function arm(){if(!RX)return;ROOTS.forEach(r=>{const x=r.deref?r.deref():r;if(x)watch(x);else ROOTS.delete(r)})}
 const keep=r=>{ROOTS.add(typeof WeakRef==='function'?new WeakRef(r):r);if(RX)watch(r)};
 (function hook(){const P=Element.prototype,o=P.attachShadow;if(!o||o.__tmh)return;const f=function(i){const r=o.call(this,i);try{if(this.id!=='tm-help')keep(r)}catch(e){}return r};f.__tmh=1;P.attachShadow=f;
