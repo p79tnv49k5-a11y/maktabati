@@ -15,7 +15,10 @@ window.__TMEDF=(s,lab)=>{
 /* نهائي محفوظ ← نسخة القصة تبعته {k,y} (سنة النسخة مش دايمًا سنة المباراة) */
 window.__TMFINED=(code,F)=>{try{const ED=window.__TMED,k=ED&&ED.comp({id:code});if(!k||!F)return null;
  if(k==='KLUB'){const y=+window.__TMFINY(F,F._C||'كأس العالم للأندية');return y&&(ED.edst()[k].ed||{})[y]?{k,y}:null}
- const d=window.__TMDT3(F.date),p=n=>String(n).padStart(2,'0'),iso=d&&d.y?d.y+'-'+p(d.m||1)+'-'+p(d.d||1):'';
+ if(k==='USC'||k==='IC'){const y=+window.__TMFINY(F,k==='IC'?'الإنتركونتيننتال':'كأس السوبر الأوروبي');return y&&(ED.edst()[k].ed||{})[y]?{k,y}:null}
+ const d=window.__TMDT3(F.date);if(k==='AFCL'&&d&&d.y>=2004&&d.y<=2021&&d.m>=7)return(ED.edst()[k].ed||{})[d.y]?{k,y:d.y}:null;
+ if(/^(GBCS|SUC|SCI|DFL|FRS)$/.test(k)&&d&&d.y&&d.m){const y=d.m>=7?d.y+1:d.y;return(ED.edst()[k].ed||{})[y]?{k,y}:null}
+ const p=n=>String(n).padStart(2,'0'),iso=d&&d.y?d.y+'-'+p(d.m||1)+'-'+p(d.d||1):'';
  const s=window.__TMEDST({id:code,seasonLabel:(F.fo&&F.fo.season)||F.season},iso?[{date:iso}]:[]);return s?{k:s.comp||k,y:+s.year}:null}catch(e){return null}};
 /* اسم البطولة بالعربي بس وقت العرض: «كأس الاتحاد الإنجليزي (FA Cup)» ← «كأس الاتحاد الإنجليزي». الاسم المحفوظ (وأرقام الأسئلة) ما بيتغيّر. */
 window.__TMCN=t=>{t=t==null?'':String(t);if(!/[A-Za-z]/.test(t))return t;

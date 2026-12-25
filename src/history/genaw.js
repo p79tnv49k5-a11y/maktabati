@@ -8,11 +8,11 @@ const askN0=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const askNm=n=>{let a='';try{a=/[A-Za-z]/.test(T(n))?ar(T(n)):T(n)}catch(e){}return askN0(a||n).replace(/^(ال|نادي )/,'')};
 function edAskd(k,t,a){if(!k)return;const o=EDASK.get(k)||{};if(!(t in o))o[t]=a==null?'':a;EDASK.set(k,o)}
 /* نهائي محفوظ: مفتاح القصة + رمز ترانسفيرماركت */
-function askFin(code,C,F,score){try{const e=window.__TMFINED?window.__TMFINED(code,F):null,ks=[code+'|'+finEdY(F,C)];if(e)ks.push(e.k+'|'+e.y);const w=F.sh?[F.W.name,F.R.name]:F.W.name;
+function askFin(code,C,F,score){try{const e=window.__TMFINED?window.__TMFINED(code,F):null,ks=e?[e.k+'|'+e.y]:[];if(!e||e.k!==code)ks.push(code+'|'+finEdY(F,C));const w=F.sh?[F.W.name,F.R.name]:F.W.name;
   ks.forEach(k=>{edAskd(k,'w',w);if(score&&!F.aw)edAskd(k,'s',score);if(F.W.coach&&!F.sh)edAskd(k,'c',F.W.coach);if(F.venue)edAskd(k,'v',F.venue)})}catch(e){}}
 /* نسخة من مكتبة البطولات */
 function askKs(meta,ms,S){const ks=[];try{const e=window.__TMEDST&&window.__TMEDST(meta,ms);if(e&&e.comp)ks.push(e.comp+'|'+e.year)}catch(e){}const m=String(S||'').match(/^(\d{4})(?:\/(\d{2,4}))?$/),id=TM_AL()[String(meta.id)]||String(meta.id||'');if(m)ks.push(id+'|'+(m[2]?+m[1]+1:+m[1]));return ks}
-const askT=q=>/الدرجة الثانية/.test(q)?'':/^مين (بطل|أخذ) /.test(q)?'w':/^(شو صار بنهائي|كيف انتهت مباراة) /.test(q)?'s':/^مين مدرب .*بطل /.test(q)?'c':/^وين انلعبت? /.test(q)?'v':/^مين هداف /.test(q)?'k':'';
+const askT=q=>/الدرجة|الثاني|السيري|سيري بي|السيريا|تشامبيون|مكان|بتدريب/.test(q)?'':/^مين (بطل|أخذ) (?!.*(الكرة|لاعب|مدرب|هداف|حارس|جائزة|الجائزة|الحذاء|القفاز))/.test(q)?'w':/^(شو صار بنهائي|كيف انتهت مباراة) /.test(q)?'s':/^مين مدرب .*بطل /.test(q)?'c':/^وين انلعبت? /.test(q)?'v':/^مين هداف /.test(q)?'k':'';
 function askEd(k,y,deck,q,a){const t=askT(q);if(t)EDASQ.push({e:k+'|'+y,t,a,d:deck,q})}
 /* بعد النهائيات والبطولات: شيل من أسئلة القصص اللي انسأل قبلها. الفرق بالجواب بينكتب بـ__TMEDW للمراجعة. */
 function edDrop(B){const by=new Map();const W=window.__TMEDW=[];EDASQ.forEach(x=>{const o=EDASK.get(x.e);if(!o||!(x.t in o)){edAskd(x.e,x.t,x.t==='w'?T(x.a).split(/ \(| — /)[0]:x.a);return}
@@ -23,7 +23,7 @@ function edDrop(B){const by=new Map();const W=window.__TMEDW=[];EDASQ.forEach(x=
 /* رمز الجائزة بأرشيف الجوائز ← رمز البطولة */
 const AW_TM={pl:'GB1',ch:'GB2',ll:'ES1',bl:'L1',sa:'IT1',l1:'FR1',ere:'NL1',sl:'TR1',fac:'FAC',cdr:'CDR',dfb:'DFB',cit:'CIT',cl:'CL',el:'EL',ecl:'UCOL',bra:'BRA1',wc:'FIWC',cwc:'EPP',usc:'USC',efl:'CGB',cdf:'FRC',cdl:'FRL',euro:'EURO',copa:'COPA',afcon:'AFCN',asia:'AFAC',gold:'GOCU',conf:'CONC',lib:'CLI',arab:'ARCP',accl:'ACL',cafcc:'CAFC',aclc:'ACLE',afccup:'ACL2',cwc2:'KLUB',cwc25:'KLUB',unl:'UNLA',cnl:'CNLA',ccc:'CCL',ofcn:'OFCN',ofcl:'OCL',fic:'FIC1',rec:'RECO',ic:'IC'};
 function awAsked(id,it,wn){const c=AW_TM[id];if(!c)return false;const y=+it.y,ks=[c+'|'+y];try{const k=window.__TMED&&window.__TMED.comp({id:c});if(k){ks.push(k+'|'+y);if(k==='AFCL'&&/\//.test(T(it.s)))ks.push(k+'|'+(y-1))}}catch(e){}
-  const a=askNm(wn);return ks.some(k=>{const o=EDASK.get(k);if(!o||!('w' in o))return false;const L=[].concat(o.w).map(askNm);if(L.includes(a))return true;(window.__TMEDW=window.__TMEDW||[]).push(['جوائز '+id+'|'+y,k,wn,[].concat(o.w).join(' + ')]);return false})}
+  const a=askNm(wn);return ks.some(k=>{const o=EDASK.get(k);if(!o||!('w' in o))return false;const L=[].concat(o.w).map(askNm);if(L.some(b=>b===a||/^(ما في نهائي|دوري|دور نهائي)/.test(b)||(a.length>2&&b.length>2&&((' '+b+' ').includes(' '+a+' ')||(' '+a+' ').includes(' '+b+' ')))))return true;(window.__TMEDW=window.__TMEDW||[]).push(['جوائز '+id+'|'+y,k,wn,[].concat(o.w).join(' + ')]);return false})}
 async function genAwards(B){const items={};await eachIn('tmAwardsCollect','c',(k,v)=>{if(String(k).indexOf('img|')===0||!v||!v.l||!v.l.length)return;const [id,y]=String(k).split('|');(items[id]=items[id]||[]).push(v)});let n=0;
   // تحقق: الدرجة الثانية ما بيصير بطلها نفس بطل الدرجة الأولى بنفس الموسم (ويكيبيديا كانت تعطي جدول الأولى للمواسم القديمة)
   {const top={};(items.pl||[]).forEach(v=>{const w=v.l[0];if(w)top[v.y]=askNm(w.a||w.e)});if(items.ch)items.ch=items.ch.filter(v=>{const w=v.l[0];return !(w&&top[v.y]&&top[v.y]===askNm(w.a||w.e))})}

@@ -84,6 +84,16 @@ Thursday order: 1) Arabic lineup names 2) logos 3) completeness rec lines (hat-t
   arfix.js holds hand exceptions and wins; a wrong library question or answer -> qfix.js F(comp,year,question,newAnswer|null,newQuestion),
   and window.__TMQFIXW must stay empty (it lists fixes that matched nothing).
   Tests: tests/t_coach.js, t_coachbg.js, t_coachmv.js, t_readpause.js, t_help.js, t_annuni.js.
+- 25/12 — correctness layer. Nothing in the saved library is rewritten: everything is repaired when it is read or shown. All hooks live in finhook.py
+  (called at the end of build_hist.py; every replacement checks its count, so the build stops if the text it expects has changed).
+  lufake.js (line-ups copied from another match, false penalty assists), clubid.js (two clubs with one name, by TM id), l_new26.js (2026 facts);
+  finties.js (made by tools/fin/gen_fin.py from ties.txt + pens.txt) + finfix.js (two-legged finals, replays, play-offs, shoot-outs, shared titles,
+  edition year; __TMTIE, __TMFINX, __TMFINS, __TMFINY), statfix.js (scorer tables that belong to another season), clubrec.js (English club records),
+  awfix.js (awards archive: table inside the file, one line per year; __TMAWX, __TMAWMORE), edfix.js (story-card lines, edition of a final, Arabic-only cup names).
+  Quiz makers replaced: genfin.js, genhist.js, gentour.js, genaw.js. A question already asked by finals/seasons is dropped from stories and awards
+  (EDASK registry, edDrop); different answers are listed in window.__TMEDW while the bank is built.
+  Known gaps: some golden-shoe rows and award scorers are from memory; history pages do not merge every shared title; league titles assume a full table.
+  Tests: tests/t_finfix.js, t_lufake.js, t_clubid.js.
 
 ## How stories were made (method)
 Quick (WC/CL/EURO style): write from knowledge, simple dialect, ev items with level; r:'p'; no links invented; only well-known facts.

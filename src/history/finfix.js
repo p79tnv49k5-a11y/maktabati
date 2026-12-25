@@ -34,7 +34,7 @@ const endY=s=>{s=String(s||'').trim();let m=s.match(/^(\d{4})$/);if(m)return +m[
 /* النسخة اللي الناس بتسمّيها: نهائي 1/2021 لنسخة 2020 = 2020، وسوبر 8/2008 لموسم 08/09 = 2008 */
 /* وكأس السوبر بإيطاليا وأوروبا (وبفرنسا من 1986، وتركيا من 2006) اسمه من أول الموسم حتى لو انلعب بكانون الثاني: ميلان 1/2025 = سوبر 2024 */
 const SUPS=[[/السوبر (الأوروبي|الإيطالي)/,0],[/الأبطال الفرنسي|Troph[ée]e des/i,1987],[/السوبر التركي/,2007]];
-window.__TMFINY=(F,C)=>{if(!F)return 0;const s=String(F.season||'').trim();if(/^\d{4}$/.test(s))return +s;const e=endY(s),d=dt3(F.date),n=String(C||F._C||'');if(e&&SUPS.some(([r,y])=>e>=y&&r.test(n)))return e-1;if(!d.y)return e;return e&&e===d.y-1&&d.m&&d.m<=4?e:d.y};
+window.__TMFINY=(F,C)=>{if(!F)return 0;const s=String(F.season||'').trim();if(/^\d{4}$/.test(s))return +s;const e=endY(s),d=dt3(F.date),n=String(C||F._C||'');if(e&&SUPS.some(([r,y])=>e>=y&&r.test(n)))return e-1;if(!d.y)return e;if(/إنتركونتيننتال/.test(n)&&d.m&&d.m<=4)return d.y-1;return e&&e===d.y-1&&d.m&&d.m<=4?e:d.y};
 const SLB={3519511:'2020',3749946:'2021',4022149:'2022',3744163:'2021',4283995:'2023',3832912:'2020',4054215:'2022',4657458:'2024',3605575:'2020'};
 const seasonOf=F=>{const s=String(F.season||'').trim();if(SLB[F.id])return SLB[F.id];if(!/^\d{4}$/.test(s))return s;const d=dt3(F.date);return d.y&&+s===d.y+1&&d.m>=6?String(d.y):s};
 const WHY={a:'مجموع المباراتين',ag:'الأهداف خارج الأرض',ap:'ركلات الترجيح',r:'مباراة الإعادة',f:'المباراة الفاصلة',fp:'ركلات الترجيح',fm:'مجموع المباريات',aw:'الخصم ما إجا على المباراة الفاصلة'};

@@ -432,6 +432,12 @@ EDQA = r"""function edAutoQA(k,y,s){const C=EDST[k],nm=C.nameOf?C.nameOf(y):C.na
 """
 
 
+def words(x):
+    """«7 نهائيات» و«مرتين»، و«منتخبين» مش «ناديين» لما البطولة منتخبات"""
+    x.rep("' عبر التاريخ ('+t.ys.length+' نهائي)'", "' عبر التاريخ ('+cntAr(t.ys.length,'n')+')'")
+    x.rep("q:'أكثر ناديين تواجهوا بنهائي '+C+'؟',a:top[0].split('|').map(nm).join(' و')+' ('+pc[top[0]]+' مرات)'", "q:'أكثر '+(/national|منتخب/i.test(top[0])||/أمم|كأس العالم$|كأس آسيا|كأس الخليج|كأس العرب|كوبا أمريكا|القارات|الكأس الذهبية|يورو/.test(C)?'منتخبين':'فريقين')+' تواجهوا بنهائي '+C+'؟',a:top[0].split('|').map(nm).join(' و')+' ('+cntAr(pc[top[0]],'m')+')'")
+
+
 def cards(x):
     """📖 كروت القصص بدون سطور فاضية، وأسئلتها بمعناها (وين انلعب، مش «مين استضاف» كأس محلية)"""
     x.cut("function edAutoQA(k,y,s){", "  if(s.n&&!has(/كم منتخب|كم نادي/))o.push(", EDQA)
@@ -475,6 +481,7 @@ def apply(s):
     awards(x)
     league(x)
     cards(x)
+    words(x)
     hist(x)
     cups(x)
     return x.s
