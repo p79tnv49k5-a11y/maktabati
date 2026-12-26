@@ -618,6 +618,13 @@ def auto(x):
     x.rep("const CTRY={'England':", "const CTRY={'Guernsey':'غيرنزي','England':")
 
 
+def scorebox(x):
+    """خانة «الهدافون»: ثلاث مربعات (scorebox.js)"""
+    x.rep("function viewScorers(d) {", rd('scorebox.js') + "function viewScorers(d) {")
+    x.rep("const sc = [rank(v.players, 'goals', 'الهدافون'), rank(v.players, 'assists', 'صنّاع الأهداف')];", "const sc = [scoreBoxes(v)];")
+    x.rep("concat(AB ? [] : sc, [hist, cards]);", "concat(AB ? [] : sc, [hist]);")
+
+
 def apply(s):
     x = Src(s)
     q30(x)
@@ -626,6 +633,7 @@ def apply(s):
     records(x)
     tools(x)
     viewer(x)
+    scorebox(x)
     awards(x)
     league(x)
     cards(x)

@@ -21089,6 +21089,21 @@ return [h('div', { class: 'card pad muted' }, 'لا توجد جداول ترتي
 }
 return names.map(n => { const t = tableFor(d, n); return h('section', { class: 'card pad' }, h('div', { class: 'row' }, h('h2', null, bdi(window.__TMRAR(n))), h('span', { class: 'spacer' }), t.src === 'calc' ? h('span', { class: 'muted small' }, 'محسوب من النتائج') : null), t.node); });
 }
+/* ⚽🎯🟨 خانة «الهدافون» (طلب المستخدم 26/12 من ✏️): الهدافين والصنّاع والكروت، كل واحد بمربع. الآيباد: الثلاثة جنب بعض. الآيفون: زر لكل مربع */
+function scoreBoxes(v) {
+  const all = v.cards.slice().sort((a, b) => b.r - a.r || b.y - a.y);
+  const top = k => v.players.filter(r => r[k] > 0).sort((a, b) => b[k] - a[k] || b.goals - a.goals || a.p.name.localeCompare(b.p.name)).slice(0, 25);
+  const row = (r, i, sub, num) => { const td = tmc(crest(r.team, 22), h('span', { 'data-pid': String(pkey(r.p)) }, r.p.name)); if (sub) td.append(h('small', { class: 'scs' }, sub)); return h('tr', null, h('td', { class: 'num' }, i + 1), td, h('td', { class: 'num scn' }, num)); };
+  const box = (cls, title, col, rows) => h('section', { class: 'card pad scb ' + cls }, h('h2', null, title), rows.length ? h('table', null, h('thead', null, h('tr', null, h('th', { class: 'num' }, '#'), h('th', { style: 'text-align:right' }, 'اللاعب'), h('th', { class: 'num' }, col))), h('tbody', null, rows)) : h('div', { class: 'muted small' }, 'ما في بيانات بهالموسم.'));
+  const j = a => a.filter(Boolean).join(' · ');
+  const B = [['⚽ الهدافين', box('g', '⚽ الهدافين', 'أهداف', top('goals').map((r, i) => row(r, i, j([r.assists && 'صنع ' + r.assists, r.pens && 'جزاء ' + r.pens]), r.goals)))],
+    ['🎯 الصنّاع', box('a', '🎯 الصنّاع', 'صناعة', top('assists').map((r, i) => row(r, i, r.goals ? 'سجّل ' + r.goals : '', r.assists)))],
+    ['🟨 الكروت', box('c', '🟨 الكروت', 'كروت', all.slice(0, 25).map((r, i) => row(r, i, '', h('span', { class: 'sck' }, r.r ? h('b', { class: 'rd' }, r.r) : null, r.y ? h('b', { class: 'yl' }, r.y) : null))))]];
+  const G = h('div', { class: 'scg', 'data-on': '0' }, B.map(b => b[1]));
+  const N = h('div', { class: 'sct' }, B.map((b, i) => h('button', { type: 'button', class: i ? '' : 'on', onclick: e => { G.dataset.on = i; [...N.children].forEach((x, k) => x.classList.toggle('on', k === i)); } }, b[0])));
+  const css = '.scg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}.scg>.scb{margin:0!important;padding:10px 8px!important;border-top:4px solid #2e9d5b!important;min-width:0}.scg>.a{border-top-color:#2f78c4!important}.scg>.c{border-top-color:#e0a800!important}.scb h2{font-size:17px!important}.scb table{table-layout:fixed}.scb td,.scb th{padding:7px 3px!important}.scb th:first-child,.scb td:first-child{width:24px}.scb th:last-child,.scb td:last-child{width:46px;text-align:center!important}.scb .tmc{direction:rtl!important;text-align:right!important;gap:5px!important}.scb .tmc>*{flex:0 0 auto}.scb .tmc>[data-pid]{flex:1 1 0}.scb .tmc span{white-space:normal!important;overflow-wrap:anywhere}.scb .scn{font-size:18px;font-weight:800}.scb .scs{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}.sck{display:inline-flex;gap:4px;direction:ltr}.sck b{min-width:20px;height:26px;line-height:26px;border-radius:4px;font-size:14px;padding:0 2px}.sck .yl{background:#ffd23f;color:#3b2a00}.sck .rd{background:#d32f2f;color:#fff}.sct{display:none}@media(max-width:699px){.sct{display:flex;gap:6px;margin:0 0 8px}.sct button{flex:1;font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:4px;border:1px solid #c9d6ce;border-radius:12px;background:#fff;color:#1f3b2d}.sct .on{background:#1f6b46;color:#fff;border-color:#1f6b46}.scg{grid-template-columns:minmax(0,1fr)}.scg>.scb{display:none!important}.scg[data-on="0"]>.g,.scg[data-on="1"]>.a,.scg[data-on="2"]>.c{display:block!important}}';
+  return h('div', { class: 'scw' }, h('style', null, css), N, G);
+}
 function viewScorers(d) {
 const v = cur.derived;
 if (!v.detailed) return [h('div', { class: 'card pad muted' }, 'لا توجد تفاصيل مباريات في هذا الملف. شغّل الأداة مع تفعيل «تفاصيل كل مباراة».')];
@@ -21103,7 +21118,7 @@ const mx = Math.max(1, ...v.bins), tot = v.bins.reduce((a, b) => a + b, 0);
 const hist = h('section', { class: 'card pad' }, h('h2', null, 'الأهداف حسب الدقيقة'), h('div', { class: 'hist' }, v.bins.map((n, i) => h('div', null, h('em', null, n), h('i', { style: 'height:' + Math.round(n / mx * 82) + '%' }), h('small', null, labels[i])))),
 h('div', { class: 'muted small', style: 'margin-top:6px' }, tot + ' هدف من ' + v.detailed + ' مباراة' + (v.og ? ' · ' + v.og + ' هدف عكسي غير محتسب للاعبين' : '')));
 const cards = v.cards.length ? h('section', { class: 'card pad' }, h('h2', null, 'الكروت'), h('div', { class: 'tw' }, h('table', null, h('thead', null, h('tr', null, h('th', { style: 'text-align:left;direction:ltr' }, 'اللاعب'), h('th', { class: 'num' }, 'أصفر'), h('th', { class: 'num' }, 'أحمر'))), h('tbody', null, v.cards.sort((a, b) => b.r - a.r || b.y - a.y).slice(0, 20).map(r => h('tr', null, tmc(crest(r.team, 22), h('span', { 'data-pid': String(pkey(r.p)) }, r.p.name)), h('td', { class: 'num' }, r.y), h('td', { class: 'num' }, r.r))))))) : null;
-const AB = achBtn(cur.data, b => b.closest('.achroot') || b.parentNode.parentNode); const sc = [rank(v.players, 'goals', 'الهدافون'), rank(v.players, 'assists', 'صنّاع الأهداف')]; return [AB ? h('div', { class: 'achroot' }, h('div', { class: 'row', style: 'gap:8px;margin:0 0 8px;flex-wrap:wrap' }, ...AB), ...sc) : null].concat(AB ? [] : sc, [hist, cards]);
+const AB = achBtn(cur.data, b => b.closest('.achroot') || b.parentNode.parentNode); const sc = [scoreBoxes(v)]; return [AB ? h('div', { class: 'achroot' }, h('div', { class: 'row', style: 'gap:8px;margin:0 0 8px;flex-wrap:wrap' }, ...AB), ...sc) : null].concat(AB ? [] : sc, [hist]);
 }
 function cellNode(c) {
 const wrap = h('span', { class: 'cellimg' });
@@ -24971,9 +24986,9 @@ W.__TMCOACHX={load,items:()=>{base();return IT},state:()=>ST,build,plan:()=>plan
 })();
 
 /* 🛟 الملاحظات اللي انصلحت: {رقم الملاحظة:'شو صار'} — بيتعبّى بعد كل تصليح، والمكتبة بتعرض ✅ جنب الملاحظة. معلومات كرة وشغل كود بس. */
-window.__TMNDONE={};
+window.__TMNDONE={my4fkbagqtm:'الهدافين والصنّاع والكروت صاروا ثلاث مربعات'};
 
-window.__TMBUILD="2026-12-25 19:29";
+window.__TMBUILD="2026-12-26 13:09";
 /* ===== ✏️ ساعدني (24/12): شفت غلط أو إشي بغلّب؟ كبسة وبتكمّل تدريبك =====
    الزر العائم ✏️ (بـshot.js) ← __TMHELP(): بتكبس على الغلط نفسه، وبتختار شو نوعه. الاسم بيتصلّح فورًا بكل المكتبة، والسؤال الغلط بيختفي، وكل ملاحظة
    بتنبعت لحالها على ريبو المزامنة الخاص (فرع notes، ملف inbox/…json) وبتتصلّح لما يقول «صلّح». __TMNDONE (notes_done.js) = الملاحظات اللي انصلحت.
